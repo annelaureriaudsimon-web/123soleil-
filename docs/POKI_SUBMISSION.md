@@ -1,4 +1,4 @@
-# Envoyer le jeu à Poki : tout ce qu'il faut (v2.6)
+# Envoyer le jeu à Poki : tout ce qu'il faut (v2.7)
 
 Ce dossier contient ce que Poki demande au moment de proposer le jeu : le titre, les descriptions, les commandes,
 les catégories, les images, la vidéo et la liste des règles à respecter. Les textes en anglais sont prêts à copier
@@ -171,8 +171,9 @@ D'après sdk.poki.com/requirements et les autres pages pour les développeurs (n
 |---|---|---|
 | Jouable sur téléphone et tablette, plein écran en portrait et en paysage | ✅ | Tests à 390×844, 844×390, 640×360, 836×470, 1031×580 ; plein écran : c'est le bouton de Poki (on n'en ajoute pas) |
 | Grands écrans (16:9, 1920×1080, 2560×1440…) | ✅ | Interface agrandie jusqu'à ×1,6 (test 25) |
-| Aucune requête externe (polices, images, sons, librairies) | ✅ | Tout est dessiné en code ; le build vérifie qu'aucune adresse externe sauf le SDK n'existe |
+| Aucune requête externe (polices, images, sons, librairies) | ✅ | Tout est dessiné en code, sauf 7 petites images d'effets (Kenney, CC0) rangées dans le code (data URI, v2.7) ; le build vérifie qu'aucune adresse externe sauf le SDK n'existe |
 | Aucun lien sortant | ✅ | Build (« aucun lien sortant ») ; le partage a été retiré |
+| Droits sur tout le contenu | ✅ | Tout est fait pour le jeu, sauf les 7 images d'effets du « Particle Pack » de Kenney : licence CC0 (domaine public, usage commercial permis, crédit non obligatoire). Crédit dans le README, sans lien dans le jeu |
 | Aucune pub en dehors du SDK Poki | ✅ | Le build vérifie que le SDK n'est appelé que depuis `js/platform/poki.js` |
 | Pas de logo ni d'écran de démarrage pendant les premiers pas | ✅ | 1re visite : directement le niveau 1, sans titre (test 1). Le logo n'apparaît qu'à l'accueil des joueurs qui reviennent |
 | Jouable avec un bloqueur de pub, sans message sur le bloqueur | ✅ | Mode de secours (test 10) ; les boutons 🎬 ne donnent rien mais ne disent rien de spécial |
