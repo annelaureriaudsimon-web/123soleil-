@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v2.6
+# 1, 2, 3… SOLEIL ! — v2.7
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -12,6 +12,8 @@ Le jeu se joue en **niveaux**, avec d'autres enfants qui courent contre toi :
 
 La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil.
 
+**Les graphismes** (v2.7) : ombres et reflets sur le coureur, les rivaux et le soleil, la lumière dorée du soleil couchant (ombres longues, liseré, horizon), et de vrais effets d'artiste (poussière, fumée, étincelles, scintillements) quand on court, quand on gagne et quand on est grillé. Les effets viennent du « Particle Pack » de Kenney, libre de droits (voir Crédits). La qualité automatique les allège sur les appareils lents. Voir `CHANGELOG.md`.
+
 **Les nouveaux pièges** (v2.5) : plus de « SO » nulle part (c'est le mot qui prévient) ; le « ding » du vrai retour dès le monde 1 ; le coucher du soleil (s'arrêter pour rien fait tomber la nuit) ; le recomptage (il compte en te regardant : il ment) ; la fausse alerte (un rival crie « IL REGARDE PAS ! ») ; le troupeau ; et sur la plage, les transats, la glace, l'avion menteur et le reflet. En course infinie : le recomptage dès 50 m, l'avion dès 90 m, le reflet dès 150 m. Voir `docs/TRAPS_DESIGN.md` et `docs/DIFFICULTY.md`.
 
 **Prêt pour Poki** (v2.2) : SDK Poki branché, vraie pause, premiers pas sans menu (on joue en moins de 3 secondes), et un build Poki vérifié automatiquement. Voir `docs/POKI_INTEGRATION.md`.
@@ -22,7 +24,7 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 
 ## Jouer
 
-- **Ouvrir :** double-clique sur `index.html`. Ça marche sans Internet et sans serveur : tout est dessiné et joué dans le navigateur, sans aucune image, police ou librairie téléchargée. Le seul fichier externe est le SDK Poki : sans lui (hors ligne, bloqueur de pub), le jeu marche pareil.
+- **Ouvrir :** double-clique sur `index.html`. Ça marche sans Internet et sans serveur : tout est dessiné et joué dans le navigateur, sans aucune image, police ou librairie téléchargée (les 7 petites images d'effets de Kenney sont rangées dans le code, v2.7). Le seul fichier externe est le SDK Poki : sans lui (hors ligne, bloqueur de pub), le jeu marche pareil.
 - **Téléphone :** maintiens le doigt sur l'écran pour courir, lâche pour t'arrêter. Pause : ⏸ en haut à droite.
 - **PC :** maintiens Espace (ou ↑, W, Entrée), ou le clic. Sur la carte : ← → et Entrée. Pendant une partie, **Échap ou P : pause**. Ailleurs, Échap : retour. M : son.
 - **Langue :** celle de l'appareil (sinon l'anglais), ou le bouton rond « FR » de l'accueil ; pour tester : `index.html?lang=de`.
@@ -43,11 +45,11 @@ js/core/          réglages, textes (FR/EN dans i18n.js, ES/PT/DE/IT dans lang/)
 js/platform/      Poki : la couche SDK (poki.js), le fil du jeu et les pauses pub (flow.js), le mode debug (debug.js) et la vitrine pour les miniatures (showcase.js), dev seulement
 js/audio/         sons 8-bit, voix (course infinie), musiques des boss
 js/game/          logique sans affichage : chant, soleil, coureur, physique, rivaux, moteur d'un niveau (match.js)
-js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel
+js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7)
 js/modes/         course infinie, défi du jour, 2 joueurs, niveaux
 js/ui/            accueil, choix de la langue, premiers pas, carte du monde, intro, résultats, pause, casier, icônes (SVG)
 levels/           les mondes et leurs niveaux (données)
-tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/) et tests automatiques
+tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py) et tests automatiques
 docs/             design des mondes 1 à 4, les pièges, la courbe de difficulté, résultats de la simulation, tests, notes pour la suite
 ```
 
@@ -86,3 +88,10 @@ Le jeu est un simple dossier de fichiers. N'importe quel hébergeur de pages sta
 - **itch.io** : compresse le dossier en `.zip`, crée un projet « HTML » et coche « This file will be played in the browser ».
 
 Pense à garder `index.html` à la racine.
+
+## Crédits
+
+- Le jeu (code, dessins, sons, musiques, textes) est fait pour ce projet.
+- **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
+  **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
+  `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.

@@ -4,8 +4,11 @@
    Le changement attend un moment CALME (jamais pendant que le soleil se retourne ou regarde).
    Ce qui baisse, du plus efficace au moins efficace : la résolution du canvas (devicePixelRatio limité), le nombre
    de particules et de confettis, la distance du décor (arbres, bancs, fleurs au loin).
+   v2.7 : les décorations baissent aussi. Qualité moyenne : sans l'ombrage en dégradés ni l'ombre longue des
+   personnages. Basse : ni reflets, ni liseré, ni lueur du soir, et les particules redeviennent des ronds
+   (les images de Kenney coûtent plus cher à dessiner).
    Ce qui ne baisse JAMAIS : tout ce qui sert à jouer (le soleil et son visage, le texte du chant, le coureur,
-   les rivaux, les tentations, l'œil du faux dos) : ils ne dépendent pas de ce fichier.
+   les rivaux, les tentations, l'œil du faux dos) : ils sont toujours dessinés, seules leurs décorations changent.
    Réglage du joueur (menu pause) : Auto (par défaut) / Haute / Basse, mémorisé (soleil.quality).
    La logique du jeu ne dépend pas de la qualité ni de la fluidité : pas fixe de 1/120 s (js/main.js). */
 (function (S) {

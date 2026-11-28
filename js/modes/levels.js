@@ -274,7 +274,7 @@ function events() {
         if (rv.cracked) {                         // le rival qui craque : un gros BOUM pour te faire sursauter
           rv.cracked = false; S.flash = 1; S.shake = Lt.U * 0.035; Sound.boom(); vibrate([40, 30, 60]);
           popup(L.boom, p.vis ? clamp(p.x, S.W * 0.2, S.W * 0.8) : Lt.cx, p.vis ? clamp(p.y - p.sc * 2.6, Lt.hy + 40, S.H * 0.7) : S.H * 0.5, '#FF7A3D', Math.min(Lt.U * 0.1, 54), 0.9);
-          if (p.vis) smokeAt(p.x, p.y - p.sc, p.sc * 1.6, 22, true);
+          if (p.vis) { smokeAt(p.x, p.y - p.sc, p.sc * 1.6, 22, true); S.flashAt(p.x, p.y - p.sc, p.sc * 2.4, '#FFB04A'); }   // v2.7 : l'éclair du BOUM
         }
         w.laugh = 1; w.angryUntil = S.gtime + 0.8;
         Sound.busted(); setTimeout(() => Sound.laugh(), 320); vibrate(12);
@@ -628,7 +628,7 @@ function onWin() {
   if (newBest) r.best = +res.time.toFixed(2);
   persist();
   if (coins) S.addStars(coins);
-  Sound.levelWin(); vibrate([30, 40, 60]); confetti(def.boss ? 120 : 70);
+  Sound.levelWin(); vibrate([30, 40, 60]); confetti(def.boss ? 120 : 70); S.winBurst(Lt.cx, Lt.yFeet - Lt.s * 1.1, Lt.s);   // v2.7 : gerbe et lueur
   if (def.scoops && scoops) LV.mountain = { n: scoops, t0: S.gtime, popped: [] };   // la montagne de glace
   const B = bossOf(def);
   if (def.boss) {                                 // les lunettes (le nez, le chapeau !) s'envolent !

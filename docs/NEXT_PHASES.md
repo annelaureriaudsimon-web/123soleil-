@@ -1,6 +1,6 @@
 # Notes pour les phases suivantes
 
-Ce fichier dit **où** et **comment** brancher la suite, sans avoir à tout relire. Il est à jour à la fin de la **v2.5.1** (la nuit et la 2e chance, la difficulté réglée sur un vrai joueur), après la v2.5 (les nouveaux pièges, le monde 3 « La plage »), après la v2.4 (étape Poki 3 : 6 langues, grands écrans, qualité), la v2.3 (étape Poki 2 : corrections et pubs récompensées), la v2.2 (étape Poki 1 : SDK Poki, pause, premiers pas, build Poki), la phase 2 (monde 2 « Le parc ») et la v2.1 (nouveau look).
+Ce fichier dit **où** et **comment** brancher la suite, sans avoir à tout relire. Il est à jour à la fin de la **v2.7** (les graphismes ; v2.6 : le monde 4 « La montagne »), après la **v2.5.1** (la nuit et la 2e chance, la difficulté réglée sur un vrai joueur), après la v2.5 (les nouveaux pièges, le monde 3 « La plage »), après la v2.4 (étape Poki 3 : 6 langues, grands écrans, qualité), la v2.3 (étape Poki 2 : corrections et pubs récompensées), la v2.2 (étape Poki 1 : SDK Poki, pause, premiers pas, build Poki), la phase 2 (monde 2 « Le parc ») et la v2.1 (nouveau look).
 
 ## L'architecture en 30 secondes
 
@@ -90,6 +90,36 @@ Tout est décrit dans `docs/POKI_INTEGRATION.md` (le tableau de chaque moment du
    | `soleil.lieSeen` (v2.5) | faux signaux déjà rencontrés en course infinie (`recount`, `planeGo`, `reflet`) : la bannière ne revient pas |
 
    Chaque nouvelle étoile rapporte des ⭐ pour le casier (`COINS`), plus 1 ⭐ par tentation résistée si on finit le niveau.
+
+## Les graphismes (v2.7)
+
+- **Effets d'artiste** : `S.sprite(g, clé, x, y, taille, couleur, opacité, rotation, ajout, étirement)` (`js/render/sprites.js`).
+  - Les 7 clés : `spark`, `twinkle`, `burst`, `glow`, `trace` (blanches, la couleur remplace le blanc) et `puff`, `smoke`
+    (grises, la couleur multiplie les gris).
+  - `sprite()` répond `false` tant que l'image n'est pas prête : dessinez alors l'ancien effet.
+  - Pour une nouvelle image : une ligne dans `SPRITES` (`tools/make_sprites.py`), puis relancez le script sur le pack.
+    **Seulement du CC0** (Kenney) ; ajoutez le crédit dans le README, jamais de lien dans le jeu.
+- **La lumière** :
+  - `pal.dusk` (`js/render/palette.js`) dit combien le soleil est bas : 0,45 le matin, 0 à midi, 1 le soir, 0 la nuit.
+  - `S.updateLight()` (`render/characters.js`) la calcule une fois par image, au début de `render()`.
+  - Un personnage du jeu la reçoit avec `lit: true` dans sa pose (`drawRunnerFig`) : liseré, ombre longue. Les menus et
+    le casier ne la reçoivent pas.
+- **La qualité** (`render/quality.js`) :
+  - haute : tout ;
+  - moyenne : sans les dégradés des personnages ni l'ombre longue ;
+  - basse : le dessin d'avant (particules en ronds).
+  - Un nouvel effet coûteux suit la même règle.
+- **La vitesse** : sans carte graphique, dessiner une image tournée coûte 2 fois plus cher.
+  - Les bouffées prennent une de leurs 4 copies déjà tournées (`rot` choisit la copie).
+  - Une image blanche ne tourne que si on lui donne un angle : les traits de vitesse, l'éclair du BOUM et le point du
+    regard qui brûle.
+  - Pour mesurer, comparez avant/après avec le même niveau et la même graine (voir `CHANGELOG.md`, v2.7).
+- **À ne jamais faire autour du soleil** (voir aussi la section suivante) :
+  - pas d'anneau ;
+  - rien qui tourne au repos ;
+  - rien par-dessus ses yeux : son reflet est dessiné sous le visage.
+- **Le hasard** : `Math.random()` dans les effets, jamais dans le jeu. `compare_frames.py` le vérifie : l'état de la
+  partie doit rester identique image par image.
 
 ## Le signal du vrai retour (« ding ») : à ne jamais imiter
 

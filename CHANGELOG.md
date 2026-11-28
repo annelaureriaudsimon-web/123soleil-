@@ -1,5 +1,85 @@
 # Journal des versions
 
+## v2.7 — les graphismes ✨
+
+La demande : retravailler les graphismes dans le code (le coureur, les rivaux, le soleil avec ombres, reflets et
+petites animations, la lumière du coucher de soleil, les effets quand on gagne ou qu'on est grillé), **et** prendre des
+images d'artistes gratuites (Kenney), avec des captures avant/après. « Fais tout ça ».
+
+### La règle qui change
+- Jusqu'ici : « tout est dessiné en code, rien n'est téléchargé ». Maintenant, le jeu contient **7 petites images
+  d'effets** du « Particle Pack » 1.1 de **Kenney** (kenney.nl). Elles sont en licence **CC0** (domaine public) : libres
+  pour un jeu publié, même vendu, sans obligation de citer. On les cite quand même, dans le README.
+- Elles sont réduites et rangées **dans le code** (`js/render/sprites-data.js`, 22 Ko). Toujours **rien à télécharger**
+  pendant le jeu, et le jeu marche toujours en double-cliquant sur `index.html`. `tools/make_sprites.py` refait ce
+  fichier à partir du pack (copie GitHub « Calinou/kenney-particle-pack » : le site de Kenney n'était pas joignable
+  depuis l'espace de travail).
+- **Pourquoi pas les personnages de Kenney** : ils ne vont pas avec le jeu, où le coureur est vu de dos, dans son propre
+  style. Les personnages restent dessinés en code ; on prend les effets.
+
+### Nouveau
+- **Les effets** (`js/render/effects.js`, avec `js/render/sprites.js` qui teint et dessine les images) :
+  - la poussière et la fumée en vraies bouffées (de la couleur du sol, avec le relief de l'image) ;
+  - des étincelles à 4 branches qui scintillent (étoiles ramassées, combos, feux d'artifice du boss, verglas) ;
+  - des traits de vitesse doux ;
+  - des confettis qui se retournent en tombant, et des confettis brillants ;
+  - les gouttes de boue et de sueur ont un reflet.
+- **Grillé** : des braises montent avec la fumée et le point où le regard brûle palpite. Trois petites étincelles
+  tournent autour de la tête (toi, les rivaux, le duo). Le BOUM d'un rival qui craque fait un éclair.
+- **Gagné** : une lueur dorée, une gerbe d'étincelles de toutes les couleurs et des scintillements autour du coureur
+  (fin de niveau, record battu en course infinie, manche gagnée à 2 joueurs).
+- **Le coureur et les rivaux** (`js/render/characters.js`) :
+  - un ombrage doux (le corps, les bras et les jambes ont l'air ronds) ;
+  - un reflet brillant sur les cheveux et les chaussures, et une ombre au sol plus douce ;
+  - un petit balancement d'un pied sur l'autre en courant, et l'épi qui rebondit.
+- **Le soleil** (`js/render/sun.js`) :
+  - des rayons en deux tons, comme du papier plié, et une ombre douce sur le bord ;
+  - un reflet brillant en haut à gauche, **sous** le visage pour ne rien cacher, et un 2e petit éclat dans les yeux ;
+  - de temps en temps, un scintillement sur le bord, toutes les 4,5 s, sans aucun rapport avec le jeu ;
+  - la Lune a les mêmes retouches, en plus doux.
+- **La lumière du soleil bas**, le soir et un peu le matin (`pal.dusk`, `js/render/palette.js`) :
+  - l'horizon s'allume, et une brume dorée couvre les collines ;
+  - le haut des personnages prend un liseré doré, et les ombres s'allongent vers nous ;
+  - la nuit, la Lune donne un liseré froid.
+
+### Ce qui ne change pas
+- **Les signaux** : les yeux, le demi-tour, les rayons qui tournent et l'anneau vert du « ding » restent les seuls
+  signaux. Rien de nouveau ne tourne au repos et il n'y a aucun anneau. Le reflet du soleil est sous son visage, loin de
+  l'œil du faux dos (à droite). Le scintillement du bord arrive toutes les 4,5 s, quoi qu'il se passe.
+- **Le jeu** : aucune règle, aucun réglage, aucun niveau ne change. `compare_frames.py` le vérifie maintenant image par
+  image : l'état de la partie est identique (voir Tests).
+
+### La vitesse et la qualité automatique
+- **Mesure.** Elle a été faite sur l'ordinateur de test, **sans carte graphique** : c'est le pire cas, car tout le
+  dessin passe par le processeur. Le dessin coûte **+22 à +38 %** en qualité haute, **+18 %** en moyenne et **+1 %** en
+  basse. Sur un téléphone ou un PC, le dessin passe d'habitude par la carte graphique, où ces effets coûtent bien moins.
+  Ce n'est pas encore vérifié sur un vrai téléphone.
+- **Ce qui disparaît en baissant la qualité** :
+  - en qualité moyenne : l'ombrage en dégradés et l'ombre longue ;
+  - en qualité basse : on revient au dessin d'avant. Plus de reflets, de liseré ni de lueur du soir, et les particules
+    redeviennent des ronds.
+  - La qualité automatique baisse d'elle-même si le téléphone ralentit (`js/render/quality.js`).
+- **Ce qui a été accéléré pendant la mise au point** :
+  - les bouffées ne tournent plus image par image : le jeu choisit l'une de 4 copies déjà tournées d'un quart de tour ;
+  - les images teintées sont gardées en ImageBitmap ;
+  - la lueur de l'horizon est rangée dans le dégradé du ciel.
+  - Résultat : les particules sont devenues presque 2 fois moins chères à dessiner.
+
+### Tests
+- `compare_frames.py` compare maintenant aussi **l'état du jeu** à chaque image : la position et la vitesse de chacun,
+  ce que fait le soleil, le résultat. Contre une version d'avant la v2.7, toutes les images changent, et c'est voulu :
+  ce sont les graphismes. Ce qui doit rester identique, c'est la partie. **Contre la v2.6 : 94 images différentes
+  (voulues), 94/94 états de partie identiques.** Pour la suite, comparer avec la v2.7.
+- `test_levels.py` : **140/140** (le temps par image : 7,84 à 7,86 ms pour 8 ms visées, au 1-7).
+- `test_poki.py` : **173/173**.
+- Simulation : **199/199**, mêmes chiffres qu'en v2.6.
+- Build Poki : TOUT EST OK, `game.js` 730 Ko (232 Ko compressé).
+
+### Pas encore vérifié
+- **Sur un vrai téléphone** : la fluidité en qualité haute, et la lisibilité. Le reflet du soleil et l'ombre longue ne
+  doivent jamais gêner pour voir s'il regarde.
+- Les captures avant/après ont été faites dans un navigateur de test, toujours en qualité haute.
+
 ## v2.6 — le monde 4 « La montagne » ⛰️
 
 La demande : « Maintenant, crée le monde 3, ou le 4 s'il est déjà créé. » La plage existait : voici la montagne. Les
