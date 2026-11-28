@@ -1,49 +1,136 @@
-/* js/render/characters.js — Le coureur et ses tenues (vu de dos), le fantôme */
+/* js/render/characters.js — Le coureur et ses tenues (vu de dos), le fantôme.
+   v2.7 : ombrage doux et reflets (cheveux, chaussures), petit balancement en courant, lumière du soleil bas
+   (liseré doré sur le haut du corps, ombre longue vers nous ; la nuit, liseré froid de la Lune), et les étincelles
+   qui tournent au-dessus de la tête quand on est grillé. Qualité haute : tout. Moyenne : reflets et liseré, sans
+   les dégradés ni l'ombre longue. Basse : le dessin d'avant (render/quality.js). Rien ici ne change ce qui sert à jouer. */
 (function (S) {
 'use strict';
-const { FONT, INK, SKIN, TAU, VMAX0, outfitById, OUTFITS, clamp, lerp, mix, hash, DAY, Lt, ghostZ, rrp, yAt } = S;   // déjà chargés
+const { FONT, INK, SKIN, TAU, VMAX0, outfitById, OUTFITS, clamp, lerp, mix, hash, DAY, Lt, ghostZ, rrp, yAt, pal } = S;   // déjà chargés
+
+// ---------- v2.7 : la lumière (calculée une fois par image, render/scene.js) ----------
+// Le soleil est droit devant : le soir (et un peu le matin), il est bas, les ombres s'allongent vers nous
+// et le haut des personnages s'allume d'un liseré doré. La nuit, la Lune fait pareil, en froid et plus discret.
+const light = { k: 0, rim: 'rgba(255,205,130,', len: 0, sx: 0, sy: 0 };
+function updateLight() {
+  const warm = clamp(pal.dusk || 0, 0, 1), cool = clamp(((pal.night || 0) - 0.5) / 0.5, 0, 1) * 0.6;
+  light.k = S.Q.level < 2 ? Math.max(warm, cool) : 0;
+  light.rim = warm >= cool ? 'rgba(255,205,130,' : 'rgba(205,222,255,';
+  light.len = warm * 1.25 + cool * 0.8;
+  light.sx = Lt.cx; light.sy = Lt.sunY + (S.watcher ? S.watcher.offY : 0) + (S.sunSink || 0);
+}
+
+// Les dégradés d'ombrage sont en mètres (le dessin du coureur est mis à l'échelle) : on les crée une fois par contexte.
+const SHADES = new WeakMap();
+function shadesOf(g) {
+  let sh = SHADES.get(g);
+  if (sh) return sh;
+  const side = g.createLinearGradient(-0.27, 0, 0.27, 0);          // le corps est rond : bords plus sombres, reflet à gauche
+  side.addColorStop(0, 'rgba(30,16,60,0.28)'); side.addColorStop(0.2, 'rgba(30,16,60,0.06)');
+  side.addColorStop(0.34, 'rgba(255,255,255,0.13)'); side.addColorStop(0.5, 'rgba(255,255,255,0)');
+  side.addColorStop(0.78, 'rgba(30,16,60,0.06)'); side.addColorStop(1, 'rgba(30,16,60,0.3)');
+  const sideDark = g.createLinearGradient(-0.27, 0, 0.27, 0);      // pareil sans reflet (le short)
+  sideDark.addColorStop(0, 'rgba(30,16,60,0.26)'); sideDark.addColorStop(0.3, 'rgba(30,16,60,0)');
+  sideDark.addColorStop(0.7, 'rgba(30,16,60,0)'); sideDark.addColorStop(1, 'rgba(30,16,60,0.28)');
+  const limb = g.createLinearGradient(-0.075, 0, 0.075, 0);         // bras et jambes : ronds aussi
+  limb.addColorStop(0, 'rgba(30,16,60,0.26)'); limb.addColorStop(0.32, 'rgba(30,16,60,0)'); limb.addColorStop(0.5, 'rgba(255,255,255,0.1)');
+  limb.addColorStop(0.68, 'rgba(30,16,60,0)'); limb.addColorStop(1, 'rgba(30,16,60,0.3)');
+  const low = g.createLinearGradient(0, -0.74, 0, -0.44);           // le bas du maillot, dans l'ombre
+  low.addColorStop(0, 'rgba(30,16,60,0)'); low.addColorStop(1, 'rgba(30,16,60,0.2)');
+  const head = g.createRadialGradient(-0.075, -0.085, 0.01, 0, 0, 0.225);   // la tête : reflet en haut à gauche, bord sombre
+  head.addColorStop(0, 'rgba(255,255,255,0.28)'); head.addColorStop(0.42, 'rgba(255,255,255,0)');
+  head.addColorStop(0.74, 'rgba(30,16,60,0)'); head.addColorStop(1, 'rgba(30,16,60,0.24)');
+  const contact = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.46);   // l'ombre au sol, douce
+  contact.addColorStop(0, 'rgba(20,10,40,0.3)'); contact.addColorStop(0.6, 'rgba(20,10,40,0.16)'); contact.addColorStop(1, 'rgba(20,10,40,0)');
+  sh = { side, sideDark, limb, low, head, contact };
+  SHADES.set(g, sh);
+  return sh;
+}
+
+// L'ombre longue du soir, vers nous (à l'opposé du soleil) : une lueur sombre étirée, aux bords doux.
+// On est déjà placé aux pieds, à l'échelle (1 = 1 m).
+function longShadow(g, x, y, k) {
+  const dx = x - light.sx, dy = Math.max(6, y - light.sy), d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+  const len = light.len * (1 + 0.15 * Math.abs(ux)), w = 0.6;
+  g.save(); g.rotate(Math.atan2(-ux, uy));
+  S.sprite(g, 'glow', 0, len * 0.4, w, '#3A2A4E', 0.36 * k, 0, false, (len * 0.95 + 0.22) / w);
+  g.restore();
+}
+
+// Grillé : trois petites étincelles qui tournent autour de la tête (en deux fois : celles de derrière avant le dessin du
+// personnage, celles de devant après). (cx, cy) = centre de la ronde, s = pixels par mètre, k = 0…1.
+function drawDizzy(g, cx, cy, s, k, back) {
+  if (k <= 0.02 || s < 7) return;
+  for (let i = 0; i < 3; i++) {
+    const a = S.gtime * 4.2 + i * TAU / 3, sn = Math.sin(a);
+    if ((sn < 0) !== back) continue;
+    const px = cx + Math.cos(a) * s * 0.3, py = cy + sn * s * 0.08, sz = s * (0.3 + 0.07 * sn) * k;
+    if (S.sprite(g, 'spark', px, py, sz, '#FFD166', 0.95 * k, 0)) S.sprite(g, 'spark', px, py, sz * 0.5, '#FFFFFF', k, 0);
+    else { g.fillStyle = `rgba(255,209,102,${(0.95 * k).toFixed(3)})`; g.beginPath(); g.arc(px, py, sz * 0.12, 0, TAU); g.fill(); }
+  }
+}
 
 /* ---------- 22. Dessin : le coureur et ses tenues (vu de dos) ---------- */
 // g = contexte, (x, y) = pieds, s = pixels par mètre, P = pose, O = tenue, ghostMode = fantôme transparent
+// P.lit : ce personnage reçoit la lumière du soir (le jeu : toi, les rivaux, le duo ; pas les menus)
 function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
   const sp = P.sp, ph = P.ph, st = P.st, tz = P.tz || 0, t = P.t || 0;
   const bob = Math.abs(Math.sin(ph)) * 0.06 * sp;
   const C = c => (ghostMode ? '#FFFFFF' : tz > 0 ? mix(c, '#2A2524', Math.min(1, tz)) : c);
   const lw = 0.04;
+  const gloss = !ghostMode && s >= 9 && S.Q.level < 2;          // v2.7 : reflets et liseré (qualité haute et moyenne)
+  const fancy = gloss && S.Q.level === 0;                        // v2.7 : ombrage en dégradés et ombre longue (qualité haute)
+  const sh = fancy ? shadesOf(g) : null, lk = P.lit && gloss ? light.k : 0;
   g.save();
   g.translate(x, y); g.scale(s, s * (1 + (P.breathe || 0)));
   if (ghostMode) g.globalAlpha *= 0.45;
   g.lineJoin = 'round'; g.lineCap = 'round';
   const ink = ghostMode ? 'rgba(43,45,66,0.55)' : INK;
   g.strokeStyle = ink; g.lineWidth = lw;
-  if (!ghostMode) { g.fillStyle = 'rgba(0,0,0,0.2)'; g.beginPath(); g.ellipse(0, 0, 0.42, 0.1, 0, 0, TAU); g.fill(); }
+  if (fancy && lk > 0.02 && light.len > 0.05) longShadow(g, x, y, lk);
+  if (sh) { g.fillStyle = sh.contact; g.beginPath(); g.ellipse(0, 0, 0.46, 0.12, 0, 0, TAU); g.fill(); }
+  else if (!ghostMode) { g.fillStyle = 'rgba(0,0,0,0.2)'; g.beginPath(); g.ellipse(0, 0, 0.42, 0.1, 0, 0, TAU); g.fill(); }
+  if (sp > 0.05 && st < 0.5) g.rotate(Math.sin(ph) * 0.03 * sp * (1 - st * 2));   // v2.7 : il se balance d'un pied sur l'autre
   const hipY = -0.5 - bob, top = -1.02 - bob, hy = top - 0.17;
   for (const sd of [-1, 1]) {                        // jambes
     const lift = Math.max(0, Math.sin(ph + (sd > 0 ? 0 : Math.PI))) * 0.2 * sp;
     const lx = sd * (0.11 + st * 0.05 + (P.slide || 0) * 0.06), fy = -0.03 - lift;
-    g.fillStyle = C(O.legs); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); g.fill(); g.stroke();
+    g.fillStyle = C(O.legs); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); g.fill();
+    if (sh) { g.save(); g.translate(lx, 0); g.fillStyle = sh.limb; rrp(g, -0.075, hipY, 0.15, fy - hipY, 0.07); g.fill(); g.restore(); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); }
+    g.stroke();
     g.fillStyle = C(O.shoes); g.beginPath(); g.ellipse(lx, fy, 0.11, 0.065, 0, 0, TAU); g.fill(); g.stroke();
+    if (gloss) { g.fillStyle = `rgba(255,255,255,${(0.38 * (1 - 0.7 * Math.min(1, tz))).toFixed(3)})`; g.beginPath(); g.ellipse(lx - 0.028, fy - 0.026, 0.042, 0.016, 0, 0, TAU); g.fill(); }
   }
   for (const sd of [-1, 1]) {                        // bras (en l'air quand il se fige)
     const swing = Math.sin(ph + (sd > 0 ? Math.PI : 0));
     const ang = lerp(0.2 + Math.max(0, swing) * 0.55 * sp, 2.35, st) + (P.slide || 0) * 1.1 * (1 - st);
     g.save(); g.translate(sd * 0.22, top + 0.12); g.rotate(-sd * ang);
-    g.fillStyle = C(O.body); rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.fill(); g.stroke();
+    g.fillStyle = C(O.body); rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.fill();
+    if (sh) { g.fillStyle = sh.limb; g.fill(); }
+    g.stroke();
     if (O.wrist) { g.fillStyle = C(O.wrist); g.fillRect(-0.066, 0.3, 0.132, 0.07); }
     g.fillStyle = C(O.hood ? O.body : SKIN); g.beginPath(); g.arc(0, 0.45, 0.075, 0, TAU); g.fill(); g.stroke();
     g.restore();
   }
   const bodyPath = () => rrp(g, -0.26, top, 0.52, -0.46 - bob - top, 0.17);
   g.fillStyle = C(O.body); bodyPath(); g.fill();
-  if (O.stripe || O.dots || O.stripes) {             // motifs du haut
+  if (O.stripe || O.dots || O.stripes || sh) {       // motifs du haut (v2.7 : puis l'ombrage, par-dessus)
     g.save(); bodyPath(); g.clip();
     if (O.stripe) { g.fillStyle = C(O.stripe); g.fillRect(-0.3, top + 0.09, 0.6, 0.05); g.fillRect(-0.3, top + 0.17, 0.6, 0.025); }
     if (O.stripes) { g.fillStyle = C(O.stripes); for (let i = -3; i <= 3; i++) g.fillRect(i * 0.09 - 0.017, top - 0.1, 0.034, 0.8); }
     if (O.dots) { g.fillStyle = C(O.dots); for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(-0.2 + (i % 3) * 0.2 + (i % 2) * 0.05, top + 0.08 + Math.floor(i / 3) * 0.17, 0.035, 0, TAU); g.fill(); } }
+    if (sh) { g.translate(0, -bob); g.fillStyle = sh.side; g.fillRect(-0.3, -1.1, 0.6, 0.7); g.fillStyle = sh.low; g.fillRect(-0.3, -1.1, 0.6, 0.7); }
     g.restore();
   }
   bodyPath(); g.stroke();
-  g.fillStyle = C(O.shorts); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.fill(); g.stroke();
+  if (lk > 0.02) {                                   // v2.7 : le liseré du soleil bas sur les épaules
+    g.strokeStyle = light.rim + (0.85 * lk).toFixed(3) + ')'; g.lineWidth = 0.032;
+    g.beginPath(); g.moveTo(-0.235, top + 0.11); g.quadraticCurveTo(-0.232, top + 0.022, -0.09, top + 0.02);
+    g.lineTo(0.09, top + 0.02); g.quadraticCurveTo(0.232, top + 0.022, 0.235, top + 0.11); g.stroke();
+    g.strokeStyle = ink; g.lineWidth = lw;
+  }
+  g.fillStyle = C(O.shorts); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.fill();
+  if (sh) { g.save(); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.clip(); g.fillStyle = sh.sideDark; g.fillRect(-0.3, -0.7, 0.6, 0.3); g.restore(); }
+  rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.stroke();
   if (O.stripes) { g.fillStyle = C(O.stripes); g.fillRect(-0.12, -0.6 - bob, 0.03, 0.16); g.fillRect(0.09, -0.6 - bob, 0.03, 0.16); }
   if (O.bib) {                                       // dossard = numéro du défi du jour
     g.fillStyle = C('#FFFFFF'); g.lineWidth = lw * 0.7; rrp(g, -0.15, top + 0.14, 0.3, 0.22, 0.04); g.fill(); g.stroke(); g.lineWidth = lw;
@@ -95,11 +182,23 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
     }
     g.closePath();
   } else g.arc(0, hy, 0.215, 0, TAU);
-  g.fill(); g.stroke();
+  g.fill();
+  const spiky = tz > 0.35 && !O.hood;
+  if (sh && !spiky) { g.save(); g.translate(0, hy); g.fillStyle = sh.head; g.beginPath(); g.arc(0, 0, 0.215, 0, TAU); g.fill(); g.restore(); g.beginPath(); g.arc(0, hy, 0.215, 0, TAU); }
+  g.stroke();
+  if (gloss && !spiky) {                             // v2.7 : le reflet des cheveux, et le liseré du soleil bas
+    g.strokeStyle = 'rgba(255,255,255,0.42)'; g.lineWidth = 0.03;
+    g.beginPath(); g.arc(0, hy, 0.145, Math.PI * 1.1, Math.PI * 1.38); g.stroke();
+    if (lk > 0.02) { g.strokeStyle = light.rim + (0.85 * lk).toFixed(3) + ')'; g.lineWidth = 0.034; g.beginPath(); g.arc(0, hy, 0.19, Math.PI * 1.13, Math.PI * 1.87); g.stroke(); }
+    g.strokeStyle = ink; g.lineWidth = lw;
+  }
   if (O.hood) {                                      // capuche de dino
     g.fillStyle = C(O.spikes);
     for (let i = 0; i < 3; i++) { const yy = hy - 0.24 + i * 0.13; g.beginPath(); g.moveTo(-0.055, yy + 0.08); g.lineTo(0, yy - 0.03); g.lineTo(0.055, yy + 0.08); g.closePath(); g.fill(); g.stroke(); }
-  } else if (!O.hat && !O.crown && tz <= 0.35) { g.beginPath(); g.moveTo(-0.05, hy - 0.2); g.quadraticCurveTo(0.02, hy - 0.32, 0.1, hy - 0.24); g.stroke(); }
+  } else if (!O.hat && !O.crown && tz <= 0.35) {      // l'épi (v2.7 : il rebondit quand il court)
+    const fl = Math.sin(ph * 2 + 0.6) * 0.035 * sp;
+    g.beginPath(); g.moveTo(-0.05, hy - 0.2); g.quadraticCurveTo(0.02 + fl, hy - 0.32 - Math.abs(fl), 0.1 + fl * 0.6, hy - 0.24); g.stroke();
+  }
   if (O.hat === 'cap') {                             // casquette à l'envers
     g.fillStyle = C(O.hatC);
     g.beginPath(); g.arc(0, hy - 0.01, 0.228, Math.PI * 1.03, Math.PI * 1.97); g.closePath(); g.fill(); g.stroke();
@@ -133,11 +232,14 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
 }
 
 function drawRunner() {
-  const r = S.runner;
-  drawRunnerFig(S.ctx, Lt.cx + r.jx * Lt.s, Lt.yFeet, Lt.s,
-    { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, slide: r.slide,
+  const r = S.runner, x = Lt.cx + r.jx * Lt.s;
+  const dz = (S.state === 'caught' || S.state === 'over' || S.lvCaught) ? clamp((r.toast - 0.3) / 0.4, 0, 1) : 0;   // grillé : ça tourne
+  drawDizzy(S.ctx, x, Lt.yFeet - Lt.s * 1.47, Lt.s, dz, true);
+  drawRunnerFig(S.ctx, x, Lt.yFeet, Lt.s,
+    { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, slide: r.slide, lit: S.state !== 'title',
       breathe: S.state === 'title' ? Math.sin(S.gtime * 3) * 0.015 : 0 },
     outfitById(S.wornOutfit()), false, S.state === 'title' || S.mode === 'daily' ? String(DAY) : '');
+  drawDizzy(S.ctx, x, Lt.yFeet - Lt.s * 1.47, Lt.s, dz, false);
 }
 
 function ghostPos(camZ) {                            // où dessiner le fantôme (à droite du chemin)
@@ -153,5 +255,5 @@ function drawGhost(gp) {
   drawRunnerFig(S.ctx, gp.x, gp.y, gp.s, { sp: clamp(v / VMAX0, 0, 1), ph: gp.gz * 1.6, st: 0, t: S.gtime }, OUTFITS[0], true);
 }
 
-Object.assign(S, { drawRunnerFig, drawRunner, ghostPos, drawGhost });
+Object.assign(S, { drawRunnerFig, drawRunner, ghostPos, drawGhost, updateLight, drawDizzy, light });
 })(window.Soleil);

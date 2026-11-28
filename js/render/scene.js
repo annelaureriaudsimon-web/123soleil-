@@ -13,11 +13,13 @@ function render() {
   const isDuo = S.mode === 'duo' && !!S.duo;
   const isLvl = S.state === 'level' && !!S.Levels.m;               // un niveau en cours
   const camZ = isDuo ? S.duoCam : S.runner.z - CAM_BACK;
+  S.updateLight();                                                 // v2.7 : la lumière du soleil bas (render/characters.js)
   drawSky();
   drawWatcher();
   drawCloud();
   S.drawPlane();                                                   // v2.5 : l'avion menteur, devant le soleil (jamais sur ses yeux)
   drawHills();
+  S.drawHaze();                                                    // v2.7 : la brume dorée du soir sur l'horizon
   drawGround(camZ);
   if (!isDuo && !isLvl) drawPatches(camZ);
   drawMarkers(camZ);

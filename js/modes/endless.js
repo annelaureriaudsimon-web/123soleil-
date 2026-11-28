@@ -37,7 +37,7 @@ function updateProgress() {
     S.starPop(1);
   }
   if (!S.passedRecord && S.recordAtStart >= 5 && z > S.recordAtStart) {
-    S.passedRecord = true; S.confetti(70); Sound.record(); vibrate(40);
+    S.passedRecord = true; S.confetti(70); S.winBurst(Lt.cx, Lt.yFeet - Lt.s * 1.1, Lt.s); Sound.record(); vibrate(40);   // v2.7 : gerbe et lueur
     S.popup(L.newRecord, Lt.cx, Lt.hy + (Lt.yFeet - Lt.hy) * 0.3, '#FFD166', S.fit(L.newRecord, Math.min(Lt.U * 0.09, 50), S.W * 0.9), 1.6);
   }
   while (S.runT >= S.ghostRec.length * 0.1) S.ghostRec.push(Math.round(z * 10));   // pour le futur fantôme

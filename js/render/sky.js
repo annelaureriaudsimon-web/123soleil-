@@ -1,13 +1,19 @@
 /* js/render/sky.js — Ciel, collines et nuage devant le soleil */
 (function (S) {
 'use strict';
-const { INK, TAU, clamp, css, easeOut, hash, pal, Lt } = S;   // déjà chargés
+const { INK, TAU, clamp, css, easeOut, hash, mixA, pal, Lt } = S;   // déjà chargés
    // projection d'un point du sol (+ pente)
 
 /* ---------- 21. Dessin : ciel, soleil, collines, sol ---------- */
+const GLOW_A = '#FFB27A', GLOW_B = '#FFE0A6';     // v2.7 : la lueur dorée de l'horizon quand le soleil est bas
 function drawSky() {
-  const g = S.ctx.createLinearGradient(0, 0, 0, Lt.hy);
-  g.addColorStop(0, css(pal.skyTop)); g.addColorStop(1, css(pal.skyBot));
+  const g = S.ctx.createLinearGradient(0, 0, 0, Lt.hy), dk = S.Q.level < 2 ? pal.dusk || 0 : 0;
+  g.addColorStop(0, css(pal.skyTop));
+  if (dk > 0.03) {                                   // v2.7 : le soleil bas allume l'horizon (soir, un peu le matin), dans le même dégradé
+    g.addColorStop(0.62, css(mixA(pal.skyTop, pal.skyBot, 0.62)));
+    g.addColorStop(0.88, css(mixA(mixA(pal.skyTop, pal.skyBot, 0.88), GLOW_A, 0.32 * dk)));
+    g.addColorStop(1, css(mixA(pal.skyBot, GLOW_B, 0.55 * dk)));
+  } else g.addColorStop(1, css(pal.skyBot));
   S.ctx.fillStyle = g; S.ctx.fillRect(-40, -40, S.W + 80, Lt.hy + 42);
   if (pal.night > 0.04) {                            // étoiles
     for (let i = 0; i < 70; i++) {
@@ -47,6 +53,15 @@ function drawHills() {
   }
 }
 
+// v2.7 : la brume dorée du soir sur les collines, juste au-dessus de l'horizon (pas en qualité basse)
+function drawHaze() {
+  const dk = S.Q.level < 2 ? pal.dusk || 0 : 0;
+  if (dk < 0.03) return;
+  const h = Lt.U * 0.1, y0 = Lt.hy - h, g = S.ctx.createLinearGradient(0, y0, 0, Lt.hy + 1);
+  g.addColorStop(0, 'rgba(255,196,140,0)'); g.addColorStop(1, `rgba(255,196,140,${(0.34 * dk).toFixed(3)})`);
+  S.ctx.fillStyle = g; S.ctx.fillRect(-40, y0, S.W + 80, h + 1);
+}
+
 // Nuage : en unités du nuage (u × demi-largeur, v × demi-hauteur, rayon × la plus petite des deux)
 const CLOUD_PUFFS = [[0, 0.18, 0.8], [-0.72, 0.35, 0.42], [-0.32, 0.42, 0.55], [0.12, 0.45, 0.55], [0.55, 0.38, 0.5], [0.86, 0.3, 0.32],
                      [-0.62, -0.05, 0.48], [-0.2, -0.22, 0.62], [0.28, -0.22, 0.6], [0.68, 0.0, 0.46],
@@ -75,5 +90,5 @@ function drawCloud() {                             // gros nuage devant le solei
   S.ctx.restore();
 }
 
-Object.assign(S, { drawSky, drawHills, CLOUD_PUFFS, drawCloud });
+Object.assign(S, { drawSky, drawHills, drawHaze, CLOUD_PUFFS, drawCloud });
 })(window.Soleil);

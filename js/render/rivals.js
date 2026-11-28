@@ -45,7 +45,10 @@ function drawRivals(near) {
       }
     }
     if (rv.state === 'done') g.translate(0, -Math.abs(Math.sin(S.gtime * 9 + rv.idx)) * 0.2 * p.sc);   // il saute de joie
-    drawRunnerFig(g, p.x, p.y, p.sc, { sp, ph, st: rv.statue, tz: rv.toast, t: S.gtime }, rivalOutfit(rv), false, '');
+    const dzk = rv.state === 'grilled' && p.sc > LABEL_SC * 0.6 ? clamp((rv.toast - 0.3) / 0.4, 0, 1) : 0;   // v2.7 : grillé, ça tourne
+    S.drawDizzy(g, p.x, p.y - 1.47 * p.sc, p.sc, dzk, true);
+    drawRunnerFig(g, p.x, p.y, p.sc, { sp, ph, st: rv.statue, tz: rv.toast, t: S.gtime, lit: true }, rivalOutfit(rv), false, '');
+    S.drawDizzy(g, p.x, p.y - 1.47 * p.sc, p.sc, dzk, false);
     g.restore();
     if (rv.state === 'grilled' && rv.anim === 'stomp' && rv.burnT > 0.4 && p.sc > LABEL_SC) {   // petite vapeur de colère
       const a = clamp(1 - (rv.burnT - 0.4) / 1.0, 0, 1);
@@ -90,6 +93,7 @@ function drawRivalBeams() {
       g.strokeStyle = `rgba(255,240,170,${0.9 * fade})`; g.lineWidth = lw * 0.1;
       g.beginPath(); g.moveTo(ex, ey); g.lineTo(ix, iy); g.stroke();
     }
+    if (grow >= 1) S.beamHit(tx, ty, lw * 1.2, fade, false);   // v2.7 : le point qui brûle (render/effects.js)
   }
 }
 

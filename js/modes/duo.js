@@ -134,6 +134,7 @@ function roundWon(i) {
   const d = S.duo;
   d.phase = 'roundEnd'; d.t = 0; d.winner = i; d.wins[i]++;
   confetti(60); Sound.record(); vibrate([40, 30, 40]);
+  const p = racerScreen(d.racers[i]); if (p.sc > 4) S.winBurst(p.x, p.y - p.sc * 1.1, Math.min(p.sc, Lt.s));   // v2.7 : gerbe et lueur sur le gagnant
 }
 function showDuoEnd() {                            // « J2 GAGNE ! 🏆 », score, revanche
   const d = S.duo, i = d.winner, el = $('duoEnd');
@@ -195,8 +196,11 @@ function drawRacers(camZ) {                        // J1 (rouge) à gauche, J2 (
     const dz = r.z - camZ;
     if (dz < 1.2) continue;
     const sc = Lt.F / dz, side = r.i ? 1 : -1, x = Lt.cx + (side * DUO_LANE + r.jx) * sc, y = yAt(dz);
-    drawRunnerFig(S.ctx, x, y, sc, { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime },
+    const dzk = clamp((r.toast - 0.3) / 0.4, 0, 1);  // v2.7 : grillé, des étincelles tournent autour de la tête
+    S.drawDizzy(S.ctx, x, y - 1.47 * sc, sc, dzk, true);
+    drawRunnerFig(S.ctx, x, y, sc, { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, lit: true },
                   OUTFITS[r.i], false, String(r.i + 1));
+    S.drawDizzy(S.ctx, x, y - 1.47 * sc, sc, dzk, false);
     const gap = Math.round(r.z - zMin), name = L.pName[r.i];
     if (S.duo.phase === 'over') continue;            // la carte « J2 GAGNE ! » est par-dessus
     S.ctx.textBaseline = 'middle';
@@ -227,6 +231,7 @@ function drawDuoBeams() {                          // le regard qui grille, vers
       S.ctx.strokeStyle = `rgba(255,240,170,${0.9 * fade})`; S.ctx.lineWidth = lw * 0.12;
       S.ctx.beginPath(); S.ctx.moveTo(ex, ey); S.ctx.lineTo(ix, iy); S.ctx.stroke();
     }
+    if (grow >= 1) S.beamHit(tx, ty, lw * 1.3, fade, moon);   // v2.7 : le point qui brûle (render/effects.js)
   }
 }
 function drawDuoHUD() {                            // distances, barres jusqu'à l'arrivée, score

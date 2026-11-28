@@ -1,4 +1,8 @@
-/* js/render/sun.js — Le soleil (et la Lune) : visage, regard, rayons */
+/* js/render/sun.js — Le soleil (et la Lune) : visage, regard, rayons.
+   v2.7 (si la qualité le permet) : rayons en deux tons comme du papier plié, ombre douce sur le bord, reflet brillant
+   en haut à gauche (sous le visage, pour ne jamais rien cacher), un 2e petit éclat dans les yeux, et de temps en temps
+   un scintillement sur le bord (toutes les 4,5 s, sans aucun rapport avec le jeu). Rien ne change dans ce qui prévient :
+   les yeux, le demi-tour, les rayons qui tournent et l'anneau vert du « ding » restent les seuls signaux. */
 (function (S) {
 'use strict';
 const { INK, PHASE_LEN, TAU, css, mix, mixA, smooth, MOONC, SUNC, Lt, viewZ, rrp } = S;   // déjà chargés
@@ -13,8 +17,11 @@ function watcherColors() {
   return { d1: mix(a.d1, b.d1, t), d2: mix(a.d2, b.d2, t), rays: mix(a.rays, b.rays, t), glow: mixA(a.glow, b.glow, t) };
 }
 
+const TWINKLE_EVERY = 4.5;      // s : le petit éclat sur le bord du soleil
+const TWINKLE_LEN = 0.55;      // s : sa durée
+
 function drawWatcher() {
-  const w = S.watcher, C = watcherColors(), moon = w.type === 'moon';
+  const w = S.watcher, C = watcherColors(), moon = w.type === 'moon', fancy = S.Q.level < 2;
   const R = Lt.R * (1 + w.bump * 0.05);
   const cx = Lt.cx + Math.sin(S.gtime * 38) * w.laugh * Lt.R * 0.05, cy = Lt.sunY + w.offY + S.sunSink - Math.abs(Math.sin(S.gtime * 19)) * w.laugh * Lt.R * 0.06;
   const danger = w.state === 'look' || w.state === 'caught' || w.state === 'peek';
@@ -22,27 +29,49 @@ function drawWatcher() {
   const g = S.ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, gr);
   g.addColorStop(0, css(w.boss ? '#FF6B6B' : C.glow, danger || w.boss ? 0.7 : 0.5)); g.addColorStop(1, css(C.glow, 0));
   S.ctx.fillStyle = g; S.ctx.beginPath(); S.ctx.arc(cx, cy, gr, 0, TAU); S.ctx.fill();
-  if (!moon) {                                       // rayons
+  if (!moon) {                                       // rayons (v2.7 : la moitié à l'ombre, la lumière vient d'en haut à gauche)
     S.ctx.strokeStyle = INK; S.ctx.lineWidth = Math.max(1.5, R * 0.035); S.ctx.lineJoin = 'round';
     for (let i = 0; i < 12; i++) {
       const a = w.rayA + i * TAU / 12;
       const len = R * (1.36 + (i & 1) * 0.16 + w.bump * 0.18 + (danger ? 0.07 * Math.sin(S.gtime * 24 + i * 2) : 0));
+      const ax = cx + Math.cos(a - 0.16) * R * 0.9, ay = cy + Math.sin(a - 0.16) * R * 0.9;
+      const bx = cx + Math.cos(a + 0.16) * R * 0.9, by = cy + Math.sin(a + 0.16) * R * 0.9;
+      const tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
+      const ray = () => { S.ctx.beginPath(); S.ctx.moveTo(ax, ay); S.ctx.lineTo(tx, ty); S.ctx.lineTo(bx, by); S.ctx.closePath(); };
       S.ctx.fillStyle = w.boss && i % 2 ? '#FF6B3D' : C.rays;
-      S.ctx.beginPath();
-      S.ctx.moveTo(cx + Math.cos(a - 0.16) * R * 0.9, cy + Math.sin(a - 0.16) * R * 0.9);
-      S.ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
-      S.ctx.lineTo(cx + Math.cos(a + 0.16) * R * 0.9, cy + Math.sin(a + 0.16) * R * 0.9);
-      S.ctx.closePath(); S.ctx.fill(); S.ctx.stroke();
+      ray(); S.ctx.fill();
+      if (fancy) {
+        const litA = 0.8 * Math.cos(a) - 0.6 * Math.sin(a) > 0;   // le côté « a − 0,16 » regarde-t-il la lumière ?
+        S.ctx.fillStyle = 'rgba(175,62,0,0.26)';
+        S.ctx.beginPath(); S.ctx.moveTo(cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9); S.ctx.lineTo(tx, ty);
+        if (litA) S.ctx.lineTo(bx, by); else S.ctx.lineTo(ax, ay);
+        S.ctx.closePath(); S.ctx.fill();
+      }
+      ray(); S.ctx.stroke();
     }
   }
   const dg = S.ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R * 1.05);
   dg.addColorStop(0, C.d1); dg.addColorStop(1, C.d2);
   S.ctx.fillStyle = dg; S.ctx.beginPath(); S.ctx.arc(cx, cy, R, 0, TAU); S.ctx.fill();
   S.ctx.save(); S.ctx.beginPath(); S.ctx.arc(cx, cy, R, 0, TAU); S.ctx.clip();
+  if (fancy) {                                       // v2.7 : ombre douce sur le bord, reflet brillant (sous le visage)
+    const sh = moon ? '70,82,140' : '190,62,0';
+    const rg = S.ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.32, R * 0.62, cx - R * 0.12, cy - R * 0.14, R * 1.18);
+    rg.addColorStop(0, `rgba(${sh},0)`); rg.addColorStop(1, `rgba(${sh},0.24)`);
+    S.ctx.fillStyle = rg; S.ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    S.ctx.fillStyle = `rgba(255,255,255,${moon ? 0.32 : 0.5})`;
+    S.ctx.save(); S.ctx.translate(cx - R * 0.5, cy - R * 0.52); S.ctx.rotate(-0.78);
+    S.ctx.beginPath(); S.ctx.ellipse(0, 0, R * 0.24, R * 0.085, 0, 0, TAU); S.ctx.fill(); S.ctx.restore();
+    S.ctx.beginPath(); S.ctx.arc(cx - R * 0.17, cy - R * 0.76, R * 0.045, 0, TAU); S.ctx.fill();
+  }
   drawFace(cx, cy, R, moon, C);
   S.ctx.restore();
   S.ctx.strokeStyle = INK; S.ctx.lineWidth = Math.max(2, R * 0.06);
   S.ctx.beginPath(); S.ctx.arc(cx, cy, R, 0, TAU); S.ctx.stroke();
+  if (fancy) {                                       // v2.7 : de temps en temps, un petit éclat sur le bord (décor, pas un signal)
+    const k = (S.gtime % TWINKLE_EVERY) / TWINKLE_LEN;
+    if (k < 1) S.sprite(S.ctx, 'twinkle', cx - R * 0.62, cy - R * 0.62, R * 0.6 * Math.sin(Math.PI * k), '#FFFFFF', 0.9, 0);
+  }
   if (w.bossFace === 'vacancier') S.drawVacancierFace(cx, cy, R);   // v2.5 : chapeau et lunettes en cœur (render/beach.js)
   if (w.bossFace === 'neiges') S.drawNeigesFace(cx, cy, R);          // v2.6 : bonnet à pompon et masque de ski (render/mountain.js)
 }
@@ -96,6 +125,7 @@ function drawFace(cx, cy, R, moon, C) {
     S.ctx.fillStyle = angry ? '#E5383B' : INK;
     S.ctx.beginPath(); S.ctx.ellipse(px, py, R * 0.085 * p.k, R * (angry ? 0.075 : 0.1), 0, 0, TAU); S.ctx.fill();
     S.ctx.fillStyle = '#FFFFFF'; S.ctx.beginPath(); S.ctx.arc(px - R * 0.03 * p.k, py - R * 0.035, R * 0.024, 0, TAU); S.ctx.fill();
+    if (S.Q.level < 2) { S.ctx.beginPath(); S.ctx.arc(px + R * 0.032 * p.k, py + R * 0.034, R * 0.012, 0, TAU); S.ctx.fill(); }   // v2.7 : 2e éclat
     if (w.lid > 0.02) {                              // paupière soupçonneuse
       S.ctx.save(); S.ctx.beginPath(); S.ctx.ellipse(p.x, p.y, ew, eh, 0, 0, TAU); S.ctx.clip();
       S.ctx.fillStyle = C.d2; S.ctx.fillRect(p.x - ew - 2, p.y - eh - 2, ew * 2 + 4, eh * 2 * w.lid + 2);
