@@ -160,11 +160,16 @@ version Godot n'est pas au moins aussi complète.
   - **les personnages souples** (`scripts/floppy.gd`, table `FLOPPY` de `character.gd`) : chaque os suit son animation au
     bout d'un ressort ; le corps qui s'arrête net donne de l'élan aux bras, à la tête, à l'épi et aux rubans. Un nouvel
     accessoire qui doit flotter (cape, queue…) = des os de plus dans `runner.py` (des parents vers les enfants) + leur
-    ligne dans `FLOPPY`. Le tremblement voulu d'un personnage passe par `set_jitter()` (il ne doit pas faire gigoter
+    ligne dans `FLOPPY` (le 6e réglage, le « vent », la fait partir en arrière quand on court ; `enable_springs()` ne
+    calcule que les os des accessoires que la tenue porte). Le tremblement voulu d'un personnage passe par `set_jitter()` (il ne doit pas faire gigoter
     les bras). Le labo (`?view=lab`) sert à régler et à filmer ; `test_godot.py` y vérifie qu'après un arrêt net, tout
     s'immobilise ;
   - **les animations** : une clé par image pour les boucles, et `export_anim_slide_to_zero` à l'export (sinon la 1re
     pose est tenue une image de trop, et chaque tour de boucle donne un à-coup que les ressorts amplifient) ;
+  - **les tenues spéciales** : leurs accessoires sont des morceaux du même modèle, montrés par `_accessories()`
+    (`character.gd`) ; `sleeves: "long"` (manches longues) n'existe que dans la version Godot ; les rayures et les pois
+    du t-shirt sont dessinés par le rendu (`pattern` de `cartoon.gdshader`). Une feuille à deux couleurs (cape, col) :
+    `shell()` dans `runner.py` (dehors et dedans tournés chacun de leur côté, sinon le contour noir passe devant) ;
 - **Le « ding » et le hasard** : les mêmes règles que la version web (voir plus haut et plus bas). L'anneau vert et les
   rayons qui tournent n'arrivent qu'au vrai retour (événement `clear`) et à la victoire. `randf()` seulement dans les
   effets ; le décor d'un niveau est tiré avec sa graine.

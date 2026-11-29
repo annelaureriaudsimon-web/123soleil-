@@ -6,12 +6,14 @@
 #   - fréquence (Hz) : plus c'est bas, plus c'est mou ; amortissement : moins de 1, ça rebondit ;
 #   - poids : tire le bout de l'os vers le bas (m/s²) ;
 #   - élan : la part du coup de frein ou d'accélération du corps que l'os ressent (0 : rien, 1 : tout) ;
-#   - angle max : l'os ne s'écarte jamais plus que ça de son animation (degrés).
+#   - angle max : l'os ne s'écarte jamais plus que ça de son animation (degrés) ;
+#   - vent : ce qui flotte (cape, rubans, bonnet, queue) part en arrière quand le corps avance (m/s² par m/s).
 # Calcul en petits pas de 1/120 s : reste stable même si une image est lente.
 class_name Floppy
 extends SkeletonModifier3D
 
-var config := {}                     # os → [fréquence, amortissement, poids, élan, angle max]
+var config := {}                     # os → [fréquence, amortissement, poids, élan, angle max, vent]
+const MAX_WIND := 8.0                # m/s : au-delà (le recul du « OUPS ! »), le vent ne souffle pas plus fort
 var _ids: Array = []                 # les os, des parents vers les enfants
 var _cfg: Array = []
 var _len: Array = []
@@ -98,6 +100,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		var w := TAU * float(c[0])
 		var z := float(c[1])
 		var grav := Vector3(0, -float(c[2]), 0)
+		if c.size() > 5 and float(c[5]) > 0.0:                    # le vent de la course
+			var hv := Vector3(_root_vel.x, 0.0, _root_vel.z).limit_length(MAX_WIND)
+			grav -= hv * float(c[5])
 		var vt: Vector3 = (t - (_t_prev[k] as Vector3)) / delta    # la vitesse de la cible (l'animation)
 		var p: Vector3 = _p[k]
 		var v: Vector3 = (_v[k] as Vector3) - kick * float(c[3])  # l'élan du corps

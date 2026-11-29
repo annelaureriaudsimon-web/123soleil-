@@ -27,13 +27,32 @@ les enfants de la cour, avec leurs tenues), refaits dans le même genre de style
 - **Corrigé** : pendant le « OUPS ! », tu reculais plus vite que la caméra et tu fonçais vers l'écran (la tête
   remplissait l'écran) ; la caméra recule maintenant avec toi. La visière des casquettes (Léo, Max) est relevée : on
   voit leurs yeux.
-- **Le labo des mouvements** (`?view=lab`) : il court puis s'arrête net, la toupie, la victoire, l'attente, et toi avec
-  les 5 enfants de la cour en rang ; avec ou sans la physique, sous plusieurs angles.
+- **Les 5 tenues spéciales du casier ont leurs accessoires** (les mêmes idées que dans la version web) :
+  - **paille** : grand chapeau de paille à ruban rouge, t-shirt orange à pois blancs ;
+  - **pyjama** : bonnet de nuit qui retombe sur le côté, pompon blanc qui rebondit, rayures, manches longues ;
+  - **vampire** : cape noire doublée de rouge, col rouge dressé derrière le cou ;
+  - **dino** : capuche verte à épines orange, épines dans le dos, gants verts, queue qui se balance ;
+  - **roi** : couronne dorée à pierre rouge, cape violette doublée de blanc, col d'hermine.
+- **Le vent de la course** : la cape, les rubans du bandeau, le bonnet de nuit et la queue partent en arrière quand tu
+  cours, et retombent en se balançant quand tu t'arrêtes.
+- **Le labo des mouvements** (`?view=lab`) : il court puis s'arrête net, la toupie, la victoire, l'attente, toi avec
+  les 5 enfants de la cour en rang, ou les 8 tenues du casier en rang (`&set=casier`) ; avec ou sans la physique, sous
+  plusieurs angles.
 
 ### Les chiffres
 - `tools/tests/test_godot.py` : moteur identique à la version web (**8/8**), le 1-1 joué jusqu'aux résultats dans les
-  6 langues et le « OUPS ! » au bon moment (**7/7**), et les personnages souples (**7/7**) : à l'arrêt net, les membres
-  partent sur leur lancée (pic d'environ 11 m/s), puis plus rien ne bouge (0,003 m/s, 3,2 s plus tard).
+  6 langues et le « OUPS ! » au bon moment (**7/7**), et les personnages souples (**11/11**) : à l'arrêt net, les
+  membres partent sur leur lancée (pic d'environ 11 m/s), puis plus rien ne bouge 3,2 s plus tard (0,003 m/s), pour
+  toi, Zoé et ses rubans, la cape du vampire, la queue du dino et le bonnet de nuit ; toutes les scènes du labo
+  tournent sans erreur.
+- La physique souple coûte environ 0,05 ms par personnage et par image sur ordinateur (mesuré avec les 8 tenues du
+  casier, capes comprises) ; elle ne calcule que les morceaux que la tenue porte.
+
+### Pas encore fait
+- Le casier lui-même (choisir sa tenue) n'existe pas encore dans la version Godot : les 8 tenues se voient dans le labo
+  et dans `?view=outfits&all=1`.
+- Les sons ; les autres niveaux, mondes et modes (voir l'étape 1).
+- Pas encore essayé sur un vrai téléphone (seulement dans Chrome, sans carte graphique).
 
 ## Godot, étape 1 — le jeu en 3D, avec Blender et Godot (la version web ne change pas)
 

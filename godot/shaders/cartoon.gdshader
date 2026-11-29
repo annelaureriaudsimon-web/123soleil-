@@ -13,12 +13,30 @@ uniform float edge = 0.06;           // la douceur de la limite ombre / lumière
 uniform float offset = -0.3;         // où tombe la limite (négatif : l'ombre n'est qu'un croissant sur le bord)
 uniform float lift = 0.0;            // un peu plus clair (les yeux)
 uniform float shine = 0.0;           // un petit reflet net (cheveux)
+uniform int pattern = 0;             // un motif sur le t-shirt : 0 rien, 1 rayures (pyjama), 2 pois (tenue paille)
+uniform vec4 pattern_color : source_color = vec4(1.0);
+
+varying vec3 body_pos;               // la position sur le personnage (repère du modèle) : le motif bouge avec lui
+
+void vertex() {
+	body_pos = VERTEX;
+}
 
 void fragment() {
 	vec3 n = normalize(NORMAL);
 	vec3 l = normalize(light_view);
 	float lit = smoothstep(offset - edge, offset + edge, dot(n, l));
-	vec3 col = albedo.rgb * mix(shade_tint.rgb, vec3(1.0), lit);
+	vec3 base = albedo.rgb;
+	if (pattern == 1) {                  // rayures verticales de 2 cm, tous les 9 cm (une au milieu, pas sur les flancs)
+		float u = abs(fract(body_pos.x / 0.09 + 0.5) - 0.5);
+		base = mix(base, pattern_color.rgb, smoothstep(0.13, 0.11, u));
+	} else if (pattern == 2) {           // pois : une grille de petites boules (12 cm), décalée une rangée sur deux
+		vec3 q = body_pos / 0.12;
+		q.x += 0.5 * mod(floor(q.y) + floor(q.z), 2.0);
+		float d = length(fract(q) - 0.5);
+		base = mix(base, pattern_color.rgb, smoothstep(0.27, 0.25, d));
+	}
+	vec3 col = base * mix(shade_tint.rgb, vec3(1.0), lit);
 	if (shine > 0.0) {
 		float s = pow(max(dot(n, normalize(l + VIEW)), 0.0), 40.0);
 		col = mix(col, vec3(1.0), smoothstep(0.55, 0.6, s) * shine);

@@ -33,7 +33,7 @@ tests/trace.gd  rejoue des essais pour les comparer à la version web (tools/tes
 ## Les personnages souples
 
 - **Le modèle** (`blender/runner.py`) : bras, jambes, cou et manches sont des tuyaux continus, pliés en douceur par le
-  squelette (25 os : colonne en 3 morceaux, cou, épaules, épi en 2 morceaux, rubans en 2 morceaux de chaque côté).
+  squelette (40 os : colonne en 3 morceaux, cou, épaules, épi et rubans en 2 morceaux, bonnet de nuit, cape et queue).
   Les animations (course, attente, statue bras en V, « OUPS ! », victoire) ont une clé par image : leurs boucles
   n'ont aucun à-coup (l'export met la 1re image à 0 s, `export_anim_slide_to_zero`).
 - **La physique** (`scripts/floppy.gd`, ajoutée par `Character.enable_springs()`) : le bout de chaque os suit son
@@ -43,9 +43,14 @@ tests/trace.gd  rejoue des essais pour les comparer à la version web (tools/tes
   les bras. Calcul en petits pas de 1/120 s, toujours stable.
 - **Le rendu** : `shaders/cartoon.gdshader` (couleur franche, ombre nette éclairée depuis la caméra, reflet net des
   cheveux) et `shaders/ink.gdshader` (le contour noir, d'épaisseur constante à l'écran).
+- **Les tenues spéciales** : chapeau de paille, bonnet de nuit (3 os), couronne, cape (3 bandes de 3 os), col du
+  vampire, hermine, capuche et épines du dino, queue (3 os), manches longues (`sleeves: "long"` dans `outfits.gd`) ;
+  les rayures du pyjama et les pois de la tenue paille sont dessinés par le rendu (`pattern` dans `cartoon.gdshader`).
+  Le « vent » (6e réglage de `FLOPPY`) fait partir en arrière ce qui flotte quand on court.
 - **Le labo** : `?view=lab&scene=stop` (il court puis s'arrête net), `scene=oops`, `win`, `idle`, `lineup` (toi et
-  les 5 enfants de la cour en rang) ; `?kid=zoe`, `?outfit=cap`, `?cam=side|front|game|back|wide`, `?springs=0`
-  (sans la physique, pour comparer), `?freq=1.5&damp=0.8&elan=1.2` (multiplie les réglages des ressorts).
+  les 5 enfants de la cour en rang ; `&set=casier` : les 8 tenues du casier) ; `?kid=zoe`, `?outfit=vampire`,
+  `?cam=side|front|game|back|wide|wideback`, `?springs=0` (sans la physique, pour comparer),
+  `?freq=1.5&damp=0.8&elan=1.2` (multiplie les réglages des ressorts).
   Les tests (`tools/tests/test_godot.py`) y vérifient que les membres partent sur leur lancée à l'arrêt net, puis
   que plus rien ne bouge.
 

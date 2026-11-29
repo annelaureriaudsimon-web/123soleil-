@@ -68,20 +68,21 @@ def lab(scene, extra=()):
     vals = dict(kv.split('=') for kv in rep.split()[2:]) if rep else {}
     return {k: float(v) for k, v in vals.items()}, errs
 ok3, total3 = 0, 0
-for kid in ['', 'zoe']:
+for who, extra in [('toi', []), ('Zoé, avec ses rubans', ['kid=zoe']), ('le vampire, avec sa cape', ['outfit=vampire']),
+                   ('le dino, avec sa queue', ['outfit=dino']), ('le pyjama, avec son bonnet de nuit', ['outfit=pyjama'])]:
     total3 += 1
-    v, errs = lab('stop', [f'kid={kid}'] if kid else [])
+    v, errs = lab('stop', extra)
     good = v.get('pic', 0) > 3.0 and v.get('reste', 9) < 0.05 and not errs
     ok3 += good
-    who = 'Zoé, avec ses rubans' if kid else 'toi'
     print(f"  {'✅' if good else '❌'} statue souple ({who}) : les membres partent sur leur lancée (pic {v.get('pic', 0):.1f} m/s),"
           f" puis plus rien ne bouge ({v.get('reste', 9):.3f} m/s)" + (f' — erreurs : {errs[:2]}' if errs else ''))
-for scene in ['oops', 'win', 'idle', 'lineup']:
+for scene, extra in [('oops', []), ('win', []), ('idle', []), ('lineup', []), ('lineup', ['set=casier'])]:
     total3 += 1
-    v, errs = lab(scene)
+    v, errs = lab(scene, extra)
     good = not errs
     ok3 += good
-    print(f"  {'✅' if good else '❌'} labo, scène « {scene} » : sans erreur" + (f' — erreurs : {errs[:2]}' if errs else ''))
+    print(f"  {'✅' if good else '❌'} labo, scène « {scene} »{' (les 8 tenues du casier)' if extra else ''} : sans erreur"
+          + (f' — erreurs : {errs[:2]}' if errs else ''))
 total3 += 1
 v, errs = lab('stop', ['springs=0'])
 good = not errs and not v        # sans la physique souple : rien à mesurer, et pas d'erreur

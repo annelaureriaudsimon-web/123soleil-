@@ -2,13 +2,15 @@
 # ?view=lab&scene=stop : il court, puis s'arrête net (la statue) ; scene=oops : la toupie du « OUPS ! » ;
 # scene=win : il saute de joie ; scene=idle : il attend ; scene=lineup : toi et les 5 enfants de la cour, en rang
 # (ils courent, se figent, repartent ; Hugo, le fonceur, se fait prendre et fait la toupie).
-# ?kid=leo (zoe, hugo, jade, max) : un enfant de la cour au lieu de toi ; ?outfit=cap : une tenue du casier.
-# ?springs=0 : sans la physique souple (pour comparer) ; ?cam=side|front|game|back|wide.
+# ?kid=leo (zoe, hugo, jade, max) : un enfant de la cour au lieu de toi ; ?outfit=cap : une tenue du casier ;
+# scene=lineup&set=casier : les 8 tenues du casier en rang (capes, queue, bonnet de nuit qui flottent).
+# ?springs=0 : sans la physique souple (pour comparer) ; ?cam=side|front|game|back|wide|wideback.
 # Avec Godot en « Movie Maker » (--write-movie), chaque image est rendue au même rythme : on peut comparer.
 class_name MotionLab
 extends Node3D
 
 const LINEUP := ["zoe", "hugo", "", "leo", "jade", "max"]   # "" : toi (la tenue classique), au milieu
+const CASIER := ["king", "dino", "classic", "vampire", "straw", "pyjama", "tennis", "cap"]   # ?set=casier : les 8 tenues
 const GAP := 1.15                                            # entre deux couloirs (m)
 
 var chars: Array[Character] = []
@@ -18,6 +20,7 @@ var t := 0.0
 var z := 0.0
 var v := 0.0
 var scene := "stop"
+var casier := false                  # la scène en rang avec les 8 tenues du casier (au lieu des enfants de la cour)
 var zs: Array[float] = []            # la scène en rang : chacun avance à sa vitesse
 var vs: Array[float] = []
 var debug := false                   # ?debug=1 : le labo écrit ce que fait la physique souple (lu par les tests)
@@ -36,7 +39,8 @@ func _ready() -> void:
 	gm.shader = preload("res://shaders/track.gdshader")
 	gm.set_shader_parameter("finish", 1000.0)
 	scene = Main.param("scene", "stop")
-	var who: Array = LINEUP if scene == "lineup" else [Main.param("kid", "")]
+	casier = Main.param("set", "cour") == "casier"
+	var who: Array = (CASIER if casier else LINEUP) if scene == "lineup" else [Main.param("kid", "")]
 	var half := GAP * who.size() * 0.5
 	gm.set_shader_parameter("x_left", -maxf(1.5, half))
 	gm.set_shader_parameter("x_right", maxf(1.5, half))
@@ -47,10 +51,13 @@ func _ready() -> void:
 		var k := String(who[i])
 		var ch := Character.new()
 		add_child(ch)
-		ch.setup(Outfits.kid(k) if k != "" else Outfits.make(Main.param("outfit", "classic")))
+		if casier and scene == "lineup":
+			ch.setup(Outfits.make(k))
+		else:
+			ch.setup(Outfits.kid(k) if k != "" else Outfits.make(Main.param("outfit", "classic")))
 		if Main.param("springs", "1") == "1":
 			ch.enable_springs()
-		ch.position.x = (float(i) - (who.size() - 1) * 0.5) * GAP
+		ch.position.x = (float(i) - (who.size() - 1) * 0.5) * (1.0 if casier else GAP)
 		chars.append(ch)
 		zs.append(0.0)
 		vs.append(0.0)
@@ -127,7 +134,7 @@ func _lineup(dt: float) -> void:
 	var go := t < 1.5 or (t >= 3.1 and t < 4.5) or t >= 6.4
 	for i in chars.size():
 		var ch := chars[i]
-		var hugo: bool = LINEUP[i] == "hugo"
+		var hugo: bool = i == 1                                     # le 2e du rang (Hugo, ou le dino) est un fonceur
 		var late := 0.04 * float(i % 3)                             # pas tous en même temps…
 		var late2 := 0.25 if hugo else late                         # … et le fonceur s'arrête trop tard la 2e fois
 		var running := go or (t >= 1.5 and t < 1.5 + late) or (t >= 4.5 and t < 4.5 + late2)
@@ -161,7 +168,9 @@ func _lineup(dt: float) -> void:
 
 func _frame() -> void:                 # la caméra suit : de côté, de trois quarts devant, ou comme dans le jeu
 	var off := {"side": Vector3(3.6, 0.95, 0.0), "front": Vector3(2.2, 1.0, -2.9), "game": Vector3(1.0, 2.0, 3.6),
-		"back": Vector3(2.2, 1.2, 2.9), "wide": Vector3(0.4, 1.45, -7.6)}.get(Main.param("cam", "wide" if scene == "lineup" else "side"),
+		"back": Vector3(2.2, 1.2, 2.9), "wide": Vector3(0.4, 1.45, -7.6), "wideback": Vector3(0.0, 2.2, 7.2)}.get(Main.param("cam", "wide" if scene == "lineup" else "side"),
 		Vector3(3.6, 0.95, 0.0)) as Vector3
+	if scene == "lineup" and off.z < 0.0:
+		off *= maxf(1.0, chars.size() / 6.0)             # de face, plus de monde : la caméra recule
 	cam.position = Vector3(0, 0, -z) + off
 	cam.look_at(Vector3(0, 0.72 if scene != "lineup" else 0.6, -z))
