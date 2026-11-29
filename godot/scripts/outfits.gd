@@ -1,5 +1,6 @@
 # scripts/outfits.gd — Les 8 tenues du casier (les mêmes couleurs que js/game/content.js) et les enfants de la cour.
 # Une tenue : body (t-shirt), shorts, legs (« skin » = jambes nues), shoes, hair, et des extras (hat, hatC, stripe, wrist…).
+# En plus de la version web : sleeves = "long" (manches longues : pyjama, vampire, dino, roi).
 class_name Outfits
 extends RefCounted
 
@@ -11,10 +12,10 @@ const LIST := {
 	"tennis": {"body": "#FFFFFF", "stripe": "#EF476F", "shorts": "#FFFFFF", "legs": SKIN, "shoes": "#FFFFFF", "hair": "#E0B04A", "bib": true,
 		"hat": "band", "hatC": "#EF476F", "wrist": "#EF476F"},
 	"straw": {"body": "#F4A261", "dots": "#FFFFFF", "shorts": "#2A9D8F", "legs": SKIN, "shoes": "#E76F51", "hair": "#5B3A29", "hat": "straw", "hatC": "#E9C46A", "ribbon": "#E63946"},
-	"pyjama": {"body": "#8EB8E5", "stripes": "#FFFFFF", "shorts": "#8EB8E5", "legs": "#8EB8E5", "shoes": "#F28482", "hair": "#5B3A29", "hat": "night", "hatC": "#8EB8E5"},
-	"vampire": {"body": "#22223B", "shorts": "#22223B", "legs": "#1B1B2F", "shoes": "#111111", "hair": "#111111", "cape": "#16161F", "capeIn": "#C1121F", "collar": true},
-	"dino": {"body": "#5DBB63", "shorts": "#5DBB63", "legs": "#4CA64F", "shoes": "#3E8E41", "hair": "#5DBB63", "hood": true, "spikes": "#F4A261", "tail": true},
-	"king": {"body": "#FFD166", "shorts": "#7B2CBF", "legs": "#2B2D42", "shoes": "#7B2CBF", "hair": "#5B3A29", "cape": "#7B2CBF", "capeIn": "#FFFFFF", "ermine": true, "crown": true},
+	"pyjama": {"body": "#8EB8E5", "stripes": "#FFFFFF", "shorts": "#8EB8E5", "legs": "#8EB8E5", "shoes": "#F28482", "hair": "#5B3A29", "hat": "night", "hatC": "#8EB8E5", "sleeves": "long"},
+	"vampire": {"body": "#22223B", "shorts": "#22223B", "legs": "#1B1B2F", "shoes": "#111111", "hair": "#111111", "cape": "#16161F", "capeIn": "#C1121F", "collar": true, "sleeves": "long"},
+	"dino": {"body": "#5DBB63", "shorts": "#5DBB63", "legs": "#4CA64F", "shoes": "#3E8E41", "hair": "#5DBB63", "hood": true, "spikes": "#F4A261", "tail": true, "sleeves": "long"},
+	"king": {"body": "#FFD166", "shorts": "#7B2CBF", "legs": "#2B2D42", "shoes": "#7B2CBF", "hair": "#5B3A29", "cape": "#7B2CBF", "capeIn": "#FFFFFF", "ermine": true, "crown": true, "sleeves": "long"},
 }
 
 # Les enfants de la cour (levels/world1.js, KIDS) : une tenue + d'autres couleurs

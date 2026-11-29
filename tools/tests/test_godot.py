@@ -3,6 +3,8 @@
 # 3. on compare ligne à ligne (mots du chant, regards, OUF, OUPS, rivaux grillés, positions toutes les 0,5 s, résultat).
 # 4. Le niveau 1-1 jouable (godot/scripts/level.gd), sans écran, dans les 6 langues : un cerveau le joue du début aux
 #    résultats, sans aucune erreur de script ; puis un « OUPS ! » (on court encore quand il se retourne).
+# 5. Les personnages souples (godot/scripts/floppy.gd) dans le labo des mouvements : à l'arrêt net, les membres partent
+#    sur leur lancée, puis tout s'immobilise ; toutes les scènes du labo tournent sans erreur.
 # Lance : python3 tools/tests/test_godot.py [chemin de Godot]
 import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,4 +55,38 @@ ok2 += good
 print(f"  {'✅' if good else '❌'} niveau en douceur : on court encore quand il se retourne → « OUPS ! » à 4,24 s, jamais grillé"
       + (f' — erreurs : {errs[:2]}' if errs else ''))
 print(f'BILAN : {ok2}/{total2} parties jouées sans écran')
-sys.exit(0 if ok == len(web) and ok2 == total2 else 1)
+
+# ---------- Les personnages souples (godot/scripts/floppy.gd), dans le labo des mouvements ----------
+# Arrêt net (la statue) : les bras, la tête et l'épi partent sur leur lancée (pic de vitesse par rapport à
+# l'animation), puis tout s'immobilise (3,2 s plus tard, plus rien ne bouge). Les autres scènes : aucune erreur.
+def lab(scene, extra=()):
+    r = subprocess.run([GODOT, '--headless', '--path', os.path.join(ROOT, 'godot'), '--fixed-fps', '60', '--quit-after', '330', '--',
+                        'view=lab', f'scene={scene}', 'debug=1'] + list(extra), capture_output=True, text=True, timeout=300)
+    out = r.stdout + r.stderr
+    errs = [l for l in out.splitlines() if 'SCRIPT ERROR' in l or 'Parse Error' in l]
+    rep = next((l for l in out.splitlines() if l.startswith('[labo]')), '')
+    vals = dict(kv.split('=') for kv in rep.split()[2:]) if rep else {}
+    return {k: float(v) for k, v in vals.items()}, errs
+ok3, total3 = 0, 0
+for who, extra in [('toi', []), ('Zoé, avec ses rubans', ['kid=zoe']), ('le vampire, avec sa cape', ['outfit=vampire']),
+                   ('le dino, avec sa queue', ['outfit=dino']), ('le pyjama, avec son bonnet de nuit', ['outfit=pyjama'])]:
+    total3 += 1
+    v, errs = lab('stop', extra)
+    good = v.get('pic', 0) > 3.0 and v.get('reste', 9) < 0.05 and not errs
+    ok3 += good
+    print(f"  {'✅' if good else '❌'} statue souple ({who}) : les membres partent sur leur lancée (pic {v.get('pic', 0):.1f} m/s),"
+          f" puis plus rien ne bouge ({v.get('reste', 9):.3f} m/s)" + (f' — erreurs : {errs[:2]}' if errs else ''))
+for scene, extra in [('oops', []), ('win', []), ('idle', []), ('lineup', []), ('lineup', ['set=casier'])]:
+    total3 += 1
+    v, errs = lab(scene, extra)
+    good = not errs
+    ok3 += good
+    print(f"  {'✅' if good else '❌'} labo, scène « {scene} »{' (les 8 tenues du casier)' if extra else ''} : sans erreur"
+          + (f' — erreurs : {errs[:2]}' if errs else ''))
+total3 += 1
+v, errs = lab('stop', ['springs=0'])
+good = not errs and not v        # sans la physique souple : rien à mesurer, et pas d'erreur
+ok3 += good
+print(f"  {'✅' if good else '❌'} labo sans la physique souple (?springs=0) : sans erreur")
+print(f'BILAN : {ok3}/{total3} essais des personnages souples')
+sys.exit(0 if ok == len(web) and ok2 == total2 and ok3 == total3 else 1)

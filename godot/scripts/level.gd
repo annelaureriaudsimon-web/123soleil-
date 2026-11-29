@@ -108,11 +108,13 @@ func _ready() -> void:
 	player = Character.new()
 	add_child(player)
 	player.setup(Outfits.make(Main.param("outfit", "classic")))
+	player.enable_springs()                       # souple : bras, tête, épi qui rebondissent (scripts/floppy.gd)
 	for i in (def["rivals"] as Array).size():
 		var rd: Dictionary = def["rivals"][i]
 		var c := Character.new()
 		add_child(c)
 		c.setup(Outfits.kid(String(rd["id"])) if KIDS.has(String(rd["id"])) else Outfits.make("classic", rd.get("look", {})))
+		c.enable_springs()
 		rival_chars.append(c)
 	sun = Sun3D.new()
 	add_child(sun)
@@ -518,6 +520,7 @@ func _present(dt: float) -> void:
 	statue += ((1.0 if eyes and float(pl["v"]) == 0.0 and phase == "play" else 0.0) - statue) * minf(1.0, dt * 12.0)
 	var jx := (randf() - 0.5) * 0.02 if statue > 0.5 else 0.0
 	player.position = Vector3(jx, 0, pz)
+	player.set_jitter(Vector3(jx, 0, 0))
 	player.model.rotation.y = PI + _oops_spin()
 	if phase == "win" or phase == "results":
 		player.play("win", 1.0, 0.12)
@@ -538,6 +541,7 @@ func _present(dt: float) -> void:
 		var r: Dictionary = m.rivals[i]
 		var c: Character = rival_chars[i]
 		c.position = Vector3(float(lane_x[i]), 0, -float(r["z"]))
+		c.set_jitter(Vector3.ZERO)
 		if r["state"] == "grilled":
 			c.play("caught", 1.0, 0.1)
 			c.set_face("dizzy")
@@ -546,7 +550,9 @@ func _present(dt: float) -> void:
 				c.set_toast(minf(1.0, (bt - 0.3) * 6.0))
 				if bt - dt < 0.3:
 					hud.smoke(hud.project(c.global_position + Vector3(0, 1.0, 0)), 12)
-			c.position.x += (randf() - 0.5) * 0.05 if bt < 0.8 else 0.0
+			var sh := (randf() - 0.5) * 0.05 if bt < 0.8 else 0.0
+			c.position.x += sh
+			c.set_jitter(Vector3(sh, 0, 0))
 		elif r["state"] == "done":
 			if float(r["v"]) < 1.5:
 				c.play("win", 1.0, 0.2)
@@ -607,6 +613,7 @@ func _camera(dt: float) -> void:
 	cam.fov = float(c["fov" + o])
 	var pz := maxf(-float(m.player["z"]), -(float(def["length"]) - 1.5))   # à l'arrivée, la caméra s'arrête avant l'arche :
 	cam_z = pz if dt == 0.0 or abs(cam_z - pz) > 8.0 else lerpf(cam_z, pz, minf(1.0, dt * 10.0))   # tu passes dessous en courant
+	cam_z = maxf(cam_z, pz)          # quand tu recules (« OUPS ! »), elle recule avec toi : tu ne fonces jamais sur l'écran
 	cam.rotation = Vector3(deg_to_rad(float(c["pitch" + o])), deg_to_rad(float(c["yaw" + o])), 0.0)
 	var dir := cam.project_ray_normal(Vector2(vp.x * float(c["rx" + o]), vp.y * float(c["ry" + o])))
 	cam.position = Vector3(0.0, 0.8, cam_z) - dir * float(c["dist" + o])
