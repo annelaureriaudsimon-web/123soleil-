@@ -59,6 +59,10 @@ Le dessin d'avant (en 2D) reste dans le jeu. Il revient tout seul dans ces cas :
   ralentissait.
 - **three.js et le hasard** : three.js tire ses identifiants internes au hasard. Il a maintenant son propre petit
   générateur, pour ne pas changer le hasard visuel du jeu.
+- **Corrigé avant la fusion** : à l'arrêt, au bout de quelques secondes, la tête vue de dos tournait de plus en plus, et
+  la cape, la queue, l'épi ou le bonnet ne revenaient plus en place. Le mélangeur d'animations de three.js ne réécrit un
+  os que si sa valeur change ; ce qu'on ajoutait par-dessus (la tête tournée, la physique souple) s'additionnait donc
+  d'une image à l'autre. Chaque os repart maintenant de la sortie de l'animation à chaque image.
 
 ### Les chiffres (ordinateur de test, sans carte graphique)
 - **Le modèle web** : 30 146 triangles, toutes les tenues comprises. Le modèle Godot en a 76 020. L'allègement vient
