@@ -1,5 +1,6 @@
 # scripts/main.gd — Le point de départ. Dans le navigateur, ?view=… choisit ce qu'on montre :
-#   (rien) ou game : le jeu (étape 1 : le niveau 1-1) ;  viewer : la vitrine des personnages (pour les captures).
+#   (rien) ou game : le jeu (étape 1 : le niveau 1-1) ;  viewer : la vitrine des personnages (pour les captures) ;
+#   lab : le labo des mouvements (la souplesse des personnages, scripts/lab.gd).
 # Réglages pour les captures et les essais : ?lang=de, ?auto=moyen (un cerveau joue à ta place), ?at=6.5 (tout se fige
 # à 6,5 s de jeu), ?speed=3 (le temps va 3 fois plus vite), ?phase=intro, ?yaw=34&dist=4.6&h=2.3 (la caméra)…
 class_name Main
@@ -15,6 +16,8 @@ func _ready() -> void:
 		_sun_view()
 	elif view == "outfits":
 		_outfits_view()
+	elif view == "lab":
+		add_child(MotionLab.new())
 	else:
 		var lv := LevelPlay.new()
 		lv.level_id = param("level", "w1-1")

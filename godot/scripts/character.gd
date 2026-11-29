@@ -55,11 +55,19 @@ func _color_for(mat_name: String) -> Variant:
 	return null
 
 
-const SHADER := preload("res://shaders/soft_toon.gdshader")
+const SHADER := preload("res://shaders/cartoon.gdshader")      # le rendu dessin animé (ombre nette)
+const INK := preload("res://shaders/ink.gdshader")             # le contour noir
+const NO_INK := ["Pupil", "Mouth", "Brow", "Cheek", "Shine"]   # les petits traits du visage : pas de contour
 
 
-# Chaque matériau du modèle devient le rendu « doux » (shaders/soft_toon.gdshader), avec la couleur de la tenue.
+# Chaque matériau du modèle devient le rendu dessin animé (shaders/cartoon.gdshader), avec la couleur de la tenue,
+# et reçoit le contour noir (shaders/ink.gdshader) en deuxième passe.
 func _apply_outfit() -> void:
+	var ink := ShaderMaterial.new()                 # un contour pour tout le personnage
+	ink.shader = INK
+	var ink_thin := ShaderMaterial.new()            # plus fin autour des yeux
+	ink_thin.shader = INK
+	ink_thin.set_shader_parameter("width_px", 1.5)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m3 := mi as MeshInstance3D
 		for i in m3.mesh.get_surface_count():
@@ -72,16 +80,17 @@ func _apply_outfit() -> void:
 			var c: Color = src.albedo_color if col == null else (col if col is Color else Color(String(col)))
 			m.set_shader_parameter("albedo", c)
 			match src.resource_name:
+				"Skin":
+					m.set_shader_parameter("shade_tint", Color(0.9, 0.74, 0.76))      # l'ombre de la peau : rosée
 				"Eye", "Shine":
-					m.set_shader_parameter("rim_strength", 0.0)
-					m.set_shader_parameter("spec_strength", 0.5)
-					m.set_shader_parameter("emission", 0.25)
-				"Pupil", "Mouth", "Brow":
-					m.set_shader_parameter("rim_strength", 0.0)
-					m.set_shader_parameter("spec_strength", 0.45)
+					m.set_shader_parameter("shade_tint", Color(0.88, 0.88, 0.96))
+				"Pupil", "Mouth", "Brow", "Cheek":
+					m.set_shader_parameter("shade_tint", Color(0.85, 0.85, 0.9))
 				"Hair":
-					m.set_shader_parameter("spec_strength", 0.14)      # un reflet doux sur les cheveux
-					m.set_shader_parameter("spec_size", 16.0)
+					m.set_shader_parameter("shade_tint", Color(0.66, 0.56, 0.66))
+					m.set_shader_parameter("shine", 0.22)                             # un petit reflet net
+			if not NO_INK.has(src.resource_name):
+				m.next_pass = ink_thin if src.resource_name == "Eye" else ink
 			m3.set_surface_override_material(i, m)
 			_mats.append(m)
 			_base.append(c)
@@ -100,6 +109,43 @@ func _show(node_name: String, on: bool) -> void:
 	var n := model.find_child(node_name, true, false) as Node3D
 	if n:
 		n.visible = on
+
+
+# La souplesse (scripts/floppy.gd) : chaque os suit son animation au bout d'un ressort qui vit dans le monde.
+# os → [fréquence (Hz : plus bas = plus mou), amortissement (moins de 1 : ça rebondit), poids vers le bas (m/s²),
+#       élan (part du coup de frein du corps ressentie), angle max (°)]
+const FLOPPY := {
+	"spine": [6.0, 0.45, 0.0, 0.2, 10.0], "chest": [5.5, 0.4, 0.0, 0.25, 12.0],
+	"neck": [4.5, 0.32, 0.0, 0.3, 16.0], "head": [3.4, 0.3, 0.0, 0.35, 22.0],
+	"shoulder.L": [5.0, 0.4, 0.0, 0.15, 18.0], "upperarm.L": [2.9, 0.26, 2.0, 0.4, 60.0],
+	"forearm.L": [2.6, 0.24, 2.0, 0.45, 70.0], "hand.L": [2.4, 0.24, 1.5, 0.45, 60.0],
+	"shoulder.R": [5.0, 0.4, 0.0, 0.15, 18.0], "upperarm.R": [2.9, 0.26, 2.0, 0.4, 60.0],
+	"forearm.R": [2.6, 0.24, 2.0, 0.45, 70.0], "hand.R": [2.4, 0.24, 1.5, 0.45, 60.0],
+	"cowlick.1": [3.4, 0.28, 0.0, 0.5, 50.0], "cowlick.2": [3.2, 0.26, 0.0, 0.5, 60.0],
+	"ribbon.L.1": [1.6, 0.3, 4.0, 0.8, 80.0], "ribbon.L.2": [1.5, 0.28, 4.0, 0.8, 80.0],
+	"ribbon.R.1": [1.6, 0.3, 4.0, 0.8, 80.0], "ribbon.R.2": [1.5, 0.28, 4.0, 0.8, 80.0],
+}
+var floppy: Floppy
+
+
+func enable_springs() -> void:
+	if Main.param("springs", "1") == "0":    # ?springs=0 : sans la physique souple (pour comparer)
+		return
+	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	floppy = Floppy.new()
+	sk.add_child(floppy)                     # après HeadTurn : le ressort part de la tête déjà tournée
+	var kf := float(Main.param("freq", "1"))  # le labo peut tout changer pour comparer
+	var kz := float(Main.param("damp", "1"))
+	var cfg := {}
+	for b in FLOPPY:
+		var c: Array = FLOPPY[b]
+		cfg[b] = [float(c[0]) * kf, float(c[1]) * kz, float(c[2]), float(c[3]) * float(Main.param("elan", "1")), float(c[4])]
+	floppy.setup(cfg)
+
+
+func set_jitter(j: Vector3) -> void:      # le tremblement de la statue (ou du grillé) ne fait pas gigoter les bras
+	if floppy != null:
+		floppy.jitter = j
 
 
 # normal · scared (figé, regardé) · dizzy (grillé) · happy (gagné)

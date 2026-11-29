@@ -18,7 +18,9 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 
 **La version 3D, avec Blender et Godot** (en préparation) : le jeu est refait en 3D « douce et colorée », par étapes.
 Étape 1 : le coureur et les enfants de la cour, le soleil (visage, rayons, expressions), la cour, et **le niveau 1-1
-jouable**, dans les 6 langues. Le jeu en ligne reste la version web tant que la version Godot n'est pas aussi complète.
+jouable**, dans les 6 langues. Étape 2 : des personnages de dessin animé (contour noir, ombre nette) et **souples** :
+les bras, la tête, l'épi et les rubans partent sur leur lancée quand on s'arrête net, puis s'immobilisent.
+Le jeu en ligne reste la version web tant que la version Godot n'est pas aussi complète.
 À essayer (une fois la PR fusionnée) : **https://annelaureriaudsimon-web.github.io/123soleil-/essai-godot/**.
 Voir `godot/README.md`.
 
