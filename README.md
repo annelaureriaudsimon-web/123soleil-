@@ -16,6 +16,12 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 
 **Les nouveaux pièges** (v2.5) : plus de « SO » nulle part (c'est le mot qui prévient) ; le « ding » du vrai retour dès le monde 1 ; le coucher du soleil (s'arrêter pour rien fait tomber la nuit) ; le recomptage (il compte en te regardant : il ment) ; la fausse alerte (un rival crie « IL REGARDE PAS ! ») ; le troupeau ; et sur la plage, les transats, la glace, l'avion menteur et le reflet. En course infinie : le recomptage dès 50 m, l'avion dès 90 m, le reflet dès 150 m. Voir `docs/TRAPS_DESIGN.md` et `docs/DIFFICULTY.md`.
 
+**La version 3D, avec Blender et Godot** (en préparation) : le jeu est refait en 3D « douce et colorée », par étapes.
+Étape 1 : le coureur et les enfants de la cour, le soleil (visage, rayons, expressions), la cour, et **le niveau 1-1
+jouable**, dans les 6 langues. Le jeu en ligne reste la version web tant que la version Godot n'est pas aussi complète.
+À essayer (une fois la PR fusionnée) : **https://annelaureriaudsimon-web.github.io/123soleil-/essai-godot/**.
+Voir `godot/README.md`.
+
 **Prêt pour Poki** (v2.2) : SDK Poki branché, vraie pause, premiers pas sans menu (on joue en moins de 3 secondes), et un build Poki vérifié automatiquement. Voir `docs/POKI_INTEGRATION.md`.
 
 **6 langues, grands écrans, qualité automatique, daltoniens** (v2.4) : français, anglais, espagnol, portugais, allemand et italien, chacune avec son chant (« RED LIGHT! », « ¡POLLITO! »…) au même rythme ; plus de partage. Pour envoyer le jeu à Poki : `docs/POKI_SUBMISSION.md`.
@@ -51,6 +57,8 @@ js/ui/            accueil, choix de la langue, premiers pas, carte du monde, int
 levels/           les mondes et leurs niveaux (données)
 tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py) et tests automatiques
 docs/             design des mondes 1 à 4, les pièges, la courbe de difficulté, résultats de la simulation, tests, notes pour la suite
+godot/            la version 3D en préparation (Godot 4.7 + modèles écrits pour Blender) : voir godot/README.md
+essai-godot/      cette version, exportée pour le web (à essayer en ligne ; pas dans le build Poki)
 ```
 
 Il n'y a qu'un seul objet global, `window.Soleil`. Chaque fichier prend ce dont il a besoin dedans et y range ce qu'il offre. Les explications sont dans `docs/NEXT_PHASES.md`.
@@ -95,3 +103,8 @@ Pense à garder `index.html` à la racine.
 - **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
   **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
   `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.
+- **La version 3D** (en préparation) : faite avec **Godot Engine** 4.7 (licence MIT, godotengine.org) et des modèles
+  écrits pour **Blender** 5.3 (gratuit ; seuls les modèles fabriqués sont dans le jeu). Police **Fredoka** (« The Fredoka
+  Project Authors », licence **SIL Open Font License 1.1**, texte de la licence dans `godot/assets/fonts/OFL-Fredoka.txt`),
+  prise dans le paquet npm `@fontsource/fredoka` 5.3.0. Ces licences sont livrées avec la version web Godot :
+  `essai-godot/LICENCES-GODOT.txt` (Godot et ses composants) et `essai-godot/OFL-Fredoka.txt`.

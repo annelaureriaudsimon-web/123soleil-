@@ -121,6 +121,51 @@ Tout est décrit dans `docs/POKI_INTEGRATION.md` (le tableau de chaque moment du
 - **Le hasard** : `Math.random()` dans les effets, jamais dans le jeu. `compare_frames.py` le vérifie : l'état de la
   partie doit rester identique image par image.
 
+## La version Godot (étape 1 faite)
+
+Le jeu est refait en 3D dans `godot/` (voir `godot/README.md`). La version web reste la référence tant que la
+version Godot n'est pas au moins aussi complète.
+
+- **Le moteur** (`godot/scripts/game/`) est une **traduction ligne à ligne** de `js/game/` : on ne l'« améliore » jamais
+  sans changer d'abord la version web. Les calculs sur 32 bits du hasard sont imités (`Rng.i32`, `urs` pour `>>>`,
+  `imul` coupé en deux moitiés de 16 bits) ; les dés sont tirés dans le même ordre (cycle : 16 dés de
+  `mixSeed(graine, 1000 + n)`, puis 16 de `7000 + n` et 24 de `5000 + n`) ; un pas = 1/120 s.
+  `tools/tests/test_godot.py` compare les deux moteurs : à relancer après chaque changement de `js/game/` ou de
+  `godot/scripts/game/`.
+- **Pas encore traduit** : le déroulé des tentations du monde 2 (leurs dés sont déjà tirés), la fonte des boules de
+  glace, la surveillance du verglas, la 2e chance. Pour les ajouter, ajouter aussi un essai de chaque dans
+  `tools/godot_trace.js` (les niveaux 1-4, 1-7 et 1-8 ont des tentations).
+- **Les données** ne s'écrivent qu'une fois : `levels/*.js` → `node tools/export_levels.js` → `godot/data/levels.json` ;
+  les textes → `node tools/export_i18n.js` → `godot/data/i18n.json` (les textes « à trous » deviennent des modèles :
+  `{p}` un prénom, `{n}` un nombre, `{m}` des mètres ; ceux qui changent avec le nombre, comme « 1er / 2e », sont copiés
+  pour chaque nombre).
+- **La mise en scène** (`godot/scripts/level.gd`) suit `js/modes/levels.js` : mêmes réglages (`HAND_LIFE`, `OOPS_WORD`,
+  `HALO_LIFE`, `WIN_DUR`…), mêmes indications du tutoriel (champ `hints` des niveaux). `hud.gd` suit
+  `js/render/hud.js`, `levelhud.js` et `tuto.js`.
+- **La 3D** :
+  - les personnages : un seul modèle (`runner.glb`), recoloré par le nom de ses matériaux (`Shirt`, `Shorts`, `Hair`…)
+    et des morceaux qu'on montre ou cache par leur nom (`acc_cap`, `acc_band`, `cowlick`…). Une nouvelle tenue spéciale
+    = des morceaux de plus dans `blender/runner.py` + leur nom dans `character.gd` ;
+  - **le soleil reste dans le ciel** : il est posé à 220 m dans la direction de l'écran voulue, juste au-dessus de
+    l'horizon de la caméra, et grandit pour garder la taille de la version web. Rien ne passe devant lui : les nuages
+    sont plus loin que lui, et `hud.popup()` fait descendre sous lui un texte qui tomberait sur son visage (sauf ses
+    propres petits mots, posés à côté : `by_sun`) ;
+  - **les couloirs** : en 3D, toi dans le couloir de droite (le plus près de la caméra) et les rivaux à ta gauche, dans
+    l'ordre de leurs voies (`lane_x`). La piste s'élargit avec le nombre de rivaux ;
+  - **la caméra** se règle par ce qu'on voit : son angle, puis l'endroit de l'écran où tu te tiens ; sa position s'en
+    déduit (`CAM_DEFAULT` dans `level.gd`, différents en portrait et en paysage) ;
+  - **la tête** tourne vers la caméra (`HeadTurn`, `scripts/head_turn.gd`) : c'est ce qui montre un peu le visage de côté.
+    Attention : à l'import, l'os « head » s'appelle « head_2 ».
+- **Le « ding » et le hasard** : les mêmes règles que la version web (voir plus haut et plus bas). L'anneau vert et les
+  rayons qui tournent n'arrivent qu'au vrai retour (événement `clear`) et à la victoire. `randf()` seulement dans les
+  effets ; le décor d'un niveau est tiré avec sa graine.
+- **Captures** : l'export web accepte `?auto=…&at=…` (on avance d'un coup jusqu'au moment voulu, puis tout se fige),
+  `?hold=…`, `?view=sun|outfits|viewer` ; pour une vidéo régulière, lancer le moteur avec `--fixed-fps 15`.
+- **Les prochaines étapes** : les sons ; les accessoires des 5 tenues spéciales ; les autres niveaux de la cour et le
+  boss ; le parc, la plage et la montagne (décors et mécaniques) ; la carte, le casier, les missions, la sauvegarde ;
+  la course infinie, le défi du jour et les 2 joueurs ; le SDK Poki ; un moteur Godot allégé pour le web ; puis la
+  bascule, quand tout est au moins aussi bien que la version web.
+
 ## Le signal du vrai retour (« ding ») : à ne jamais imiter
 
 - Il naît à **un seul endroit** : `trueReturn(m)` dans `match.js`, qui émet `return` puis `clear`. N'émettez jamais `clear` ailleurs.
