@@ -4,9 +4,18 @@
 # Un personnage = des morceaux (un objet par morceau), chacun attaché à un os du squelette (poids 1 : rigide).
 # Export : glTF binaire (.glb), lu directement par Godot.
 import math
+import os
 import bpy
 import bmesh
 from mathutils import Vector, Matrix, Quaternion
+
+# Le niveau de détail : 1 pour Godot ; RUNNER_LOD=0.6 pour la version web (moins de facettes, même forme)
+LOD = float(os.environ.get('RUNNER_LOD', '1'))
+
+
+def _n(k, lo=6):
+    """Un nombre de segments, réduit selon le niveau de détail."""
+    return max(lo, int(round(k * LOD)))
 
 
 def reset():
@@ -60,7 +69,7 @@ def blob(name, a, b, c, p=2.6, loc=(0, 0, 0), mat=None, segs=28, rings=16, taper
     """Ellipsoïde arrondi : demi-axes a (x), b (y), c (z) ; p = 2 : ellipsoïde, p plus grand : plus « boîte ».
     taper : s'élargit vers le haut (x), taper_y : pareil en profondeur ; bend : se courbe vers l'avant (−y) en haut."""
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=_n(segs, 8), v_segments=_n(rings, 6), radius=1.0)
     for v in bm.verts:
         d = v.co.normalized()
         t = (abs(d.x / a) ** p + abs(d.y / b) ** p + abs(d.z / c) ** p) ** (-1.0 / p)
@@ -80,7 +89,7 @@ def blob(name, a, b, c, p=2.6, loc=(0, 0, 0), mat=None, segs=28, rings=16, taper
 def ball(name, r, loc=(0, 0, 0), mat=None, scale=(1, 1, 1), segs=20, rings=12, rot=None):
     """Une sphère (étirée si scale)."""
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=r)
+    bmesh.ops.create_uvsphere(bm, u_segments=_n(segs, 8), v_segments=_n(rings, 6), radius=r)
     for v in bm.verts:
         v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
     ob = _obj(name, bm, mat)
@@ -97,7 +106,7 @@ def capsule(name, p0, p1, r0, r1=None, mat=None, segs=16, rings=10):
     axis = p1 - p0
     L = axis.length
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=_n(segs, 8), v_segments=_n(rings, 6), radius=1.0)
     for v in bm.verts:
         z = v.co.z
         r = r1 if z > 1e-6 else r0
@@ -114,7 +123,7 @@ def cone(name, p0, p1, r0, r1=0.0, mat=None, segs=14, smooth=True):
     p0, p1 = Vector(p0), Vector(p1)
     axis = p1 - p0
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r0, radius2=max(r1, 1e-4), depth=axis.length)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=_n(segs, 6), radius1=r0, radius2=max(r1, 1e-4), depth=axis.length)
     for v in bm.verts:
         v.co.z += axis.length / 2
     ob = _obj(name, bm, mat, smooth)
@@ -127,6 +136,7 @@ def cone(name, p0, p1, r0, r1=0.0, mat=None, segs=14, smooth=True):
 def torus(name, R, r, loc=(0, 0, 0), mat=None, rot=None, scale=(1, 1, 1), segs=32, ring_segs=10, arc=2 * math.pi, arc0=0.0):
     """Un anneau (bandeau, pneu…) : rayon R, épaisseur r ; arc < 2π : un morceau d'anneau."""
     bm = bmesh.new()
+    segs, ring_segs = _n(segs, 8), _n(ring_segs, 6)
     full = arc >= 2 * math.pi - 1e-6
     n = segs if full else segs + 1
     rings = []
@@ -349,6 +359,7 @@ def tube(name, pts, radii, mat=None, segs=18, step=0.01, caps=(True, True)):
     """Un tuyau lisse le long d'une ligne (bras, jambe, cou) : beaucoup d'anneaux, pour qu'il se plie en douceur.
     pts : les points de passage ; radii : le rayon à chaque point ; caps : bouts arrondis (début, fin)."""
     pts = [Vector(p) for p in pts]
+    segs, step = _n(segs, 8), step / max(0.3, LOD)
     cum = [0.0]
     for i in range(len(pts) - 1):
         cum.append(cum[-1] + (pts[i + 1] - pts[i]).length)

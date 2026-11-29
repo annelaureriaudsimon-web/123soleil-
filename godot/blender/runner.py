@@ -180,7 +180,19 @@ for sd, s in ((1, 'L'), (-1, 'R')):
 torso = blob('shirt', 0.235, 0.168, 0.235, 2.5, (0, 0.012, 0.72), M['Shirt'], taper=-0.1, taper_y=-0.06)
 add(torso, TORSO)
 add(torus('collar', 0.072, 0.022, (0, 0.012, 0.935), M['Shirt'], scale=(1.15, 1.0, 1.0)), 'chest')
-add(box('bib', (0.19, 0.016, 0.15), (0, 0.178, 0.75), M['Bib'], bevel=0.02, rot=(-0.12, 0, 0)), TORSO)
+def bib_mesh():
+    """Le dossard, épousant le dos arrondi (avant, le t-shirt passait à travers par endroits)."""
+    ob = box('bib', (0.19, 0.012, 0.15), (0, 0, 0.75), M['Bib'], bevel=0.015)
+    apply_transform(ob)
+    for v in ob.data.vertices:
+        u = (v.co.z - 0.72) / 0.235
+        a, b = 0.235 * (1 - 0.1 * u), 0.168 * (1 - 0.06 * u)
+        back = 0.012 + b * max(0.0, 1 - (abs(v.co.x) / a) ** 2.5) ** (1 / 2.5)   # le dos du t-shirt à cet endroit
+        v.co.y += back + 0.012                                                     # 6 mm d'épaisseur, 6 mm devant le dos
+    return ob
+
+
+add(bib_mesh(), TORSO)
 
 
 def band(name, z0, z1, scale, mat):
