@@ -311,10 +311,10 @@ function newInstance() {
   const mixer = new T.AnimationMixer(root), act = {};
   for (const c of clips) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); act[c.name] = { a, w: 0, t: 0, dur: c.duration }; }
   if (act.idle) act.idle.w = 1;
-  const bones = {};
-  root.traverse(o => { if (o.isBone) bones[o.name] = o; });
-  const inst = { root, mesh, line, body, ink, mixer, act, bones, skeleton, key: '', outfit: null, t: -1, used: 0,
-    fl: null, face: '', yaw: 0 };
+  const bones = {}, anim = [];
+  root.traverse(o => { if (o.isBone) { bones[o.name] = o; anim.push({ b: o, p: new T.Vector3(), q: new T.Quaternion(), s: new T.Vector3() }); } });
+  const inst = { root, mesh, line, body, ink, mixer, act, bones, anim, snap: false, skeleton, key: '', outfit: null, t: -1,
+    used: 0, fl: null, face: '', yaw: 0 };
   return inst;
 }
 
@@ -490,7 +490,14 @@ function pose(inst, P, dt, now) {
     A.a.time = A.t;
     A.a.setEffectiveWeight(tot > 0 ? A.w / tot : 0);
   }
+  // Le mélangeur d'animations ne réécrit un os que si sa valeur a changé depuis l'image d'avant : on remet donc chaque
+  // os à la sortie de l'animation précédente avant de mélanger, puis on garde la nouvelle sortie. Sinon, ce qu'on
+  // ajoute par-dessus (la tête tournée, la physique souple) s'additionnerait d'une image à l'autre : à l'arrêt, au bout
+  // de quelques secondes, la tête tournait de plus en plus et la cape, la queue ou l'épi ne revenaient plus en place.
+  if (inst.snap) for (const a of inst.anim) { a.b.position.copy(a.p); a.b.quaternion.copy(a.q); a.b.scale.copy(a.s); }
   inst.mixer.update(0);
+  for (const a of inst.anim) { a.p.copy(a.b.position); a.q.copy(a.b.quaternion); a.s.copy(a.b.scale); }
+  inst.snap = true;
   setFace(inst, tz > 0.3 ? 'dizzy' : P.win ? 'happy' : st > 0.5 ? 'scared' : 'normal');
   accessories(inst, tz > 0.35);
   inst.body.uniforms.toast.value = clamp(tz, 0, 1) * 0.85;
