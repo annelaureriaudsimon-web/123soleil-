@@ -9,6 +9,8 @@
    (les images de Kenney coûtent plus cher à dessiner).
    Ce qui ne baisse JAMAIS : tout ce qui sert à jouer (le soleil et son visage, le texte du chant, le coureur,
    les rivaux, les tentations, l'œil du faux dos) : ils sont toujours dessinés, seules leurs décorations changent.
+   v2.8 : les textes qui s'envolent (« 🛷 Inès s'assoit · encore 2 »…) non plus : avant, la qualité basse en retirait
+   au hasard comme les autres particules. Les personnages 3D (js/render/chars3d.js) ont leur propre filet de sécurité.
    Réglage du joueur (menu pause) : Auto (par défaut) / Haute / Basse, mémorisé (soleil.quality).
    La logique du jeu ne dépend pas de la qualité ni de la fluidité : pas fixe de 1/120 s (js/main.js). */
 (function (S) {
@@ -56,7 +58,10 @@ function apply(level) {
   if (level === Q.level) return;
   Q.level = level; Q.changes++;
   Q.cool = COOLDOWN; Q.slowT = 0; Q.fastT = 0; Q.pending = null;
-  if (S.particles && S.particles.length > Q.pmax) S.particles.length = Q.pmax;
+  if (S.particles && S.particles.length > Q.pmax) {   // moins de particules… mais on garde les textes (ils servent à jouer)
+    const keep = S.particles.filter((p, i) => i < Q.pmax || p.type === 'text');
+    S.particles.length = 0; for (const p of keep) S.particles.push(p);
+  }
   if (S.resize) S.resize();                        // nouvelle résolution du canvas
 }
 // Appelée à chaque image avec le VRAI temps écoulé (ms), avant tout plafonnement
