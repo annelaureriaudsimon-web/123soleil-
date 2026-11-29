@@ -121,7 +121,7 @@ Tout est décrit dans `docs/POKI_INTEGRATION.md` (le tableau de chaque moment du
 - **Le hasard** : `Math.random()` dans les effets, jamais dans le jeu. `compare_frames.py` le vérifie : l'état de la
   partie doit rester identique image par image.
 
-## La version Godot (étape 1 faite)
+## La version Godot (étapes 1 et 2 faites)
 
 Le jeu est refait en 3D dans `godot/` (voir `godot/README.md`). La version web reste la référence tant que la
 version Godot n'est pas au moins aussi complète.
@@ -155,13 +155,27 @@ version Godot n'est pas au moins aussi complète.
   - **la caméra** se règle par ce qu'on voit : son angle, puis l'endroit de l'écran où tu te tiens ; sa position s'en
     déduit (`CAM_DEFAULT` dans `level.gd`, différents en portrait et en paysage) ;
   - **la tête** tourne vers la caméra (`HeadTurn`, `scripts/head_turn.gd`) : c'est ce qui montre un peu le visage de côté.
-    Attention : à l'import, l'os « head » s'appelle « head_2 ».
+    Attention : un morceau du modèle ne doit jamais porter le nom d'un os (le maillage de la tête s'appelle `skull`,
+    celui du cou `neckskin`), sinon Godot renomme l'os à l'import (« head » devenait « head_2 ») ;
+  - **les personnages souples** (`scripts/floppy.gd`, table `FLOPPY` de `character.gd`) : chaque os suit son animation au
+    bout d'un ressort ; le corps qui s'arrête net donne de l'élan aux bras, à la tête, à l'épi et aux rubans. Un nouvel
+    accessoire qui doit flotter (cape, queue…) = des os de plus dans `runner.py` (des parents vers les enfants) + leur
+    ligne dans `FLOPPY` (le 6e réglage, le « vent », la fait partir en arrière quand on court ; `enable_springs()` ne
+    calcule que les os des accessoires que la tenue porte). Le tremblement voulu d'un personnage passe par `set_jitter()` (il ne doit pas faire gigoter
+    les bras). Le labo (`?view=lab`) sert à régler et à filmer ; `test_godot.py` y vérifie qu'après un arrêt net, tout
+    s'immobilise ;
+  - **les animations** : une clé par image pour les boucles, et `export_anim_slide_to_zero` à l'export (sinon la 1re
+    pose est tenue une image de trop, et chaque tour de boucle donne un à-coup que les ressorts amplifient) ;
+  - **les tenues spéciales** : leurs accessoires sont des morceaux du même modèle, montrés par `_accessories()`
+    (`character.gd`) ; `sleeves: "long"` (manches longues) n'existe que dans la version Godot ; les rayures et les pois
+    du t-shirt sont dessinés par le rendu (`pattern` de `cartoon.gdshader`). Une feuille à deux couleurs (cape, col) :
+    `shell()` dans `runner.py` (dehors et dedans tournés chacun de leur côté, sinon le contour noir passe devant) ;
 - **Le « ding » et le hasard** : les mêmes règles que la version web (voir plus haut et plus bas). L'anneau vert et les
   rayons qui tournent n'arrivent qu'au vrai retour (événement `clear`) et à la victoire. `randf()` seulement dans les
   effets ; le décor d'un niveau est tiré avec sa graine.
 - **Captures** : l'export web accepte `?auto=…&at=…` (on avance d'un coup jusqu'au moment voulu, puis tout se fige),
   `?hold=…`, `?view=sun|outfits|viewer` ; pour une vidéo régulière, lancer le moteur avec `--fixed-fps 15`.
-- **Les prochaines étapes** : les sons ; les accessoires des 5 tenues spéciales ; les autres niveaux de la cour et le
+- **Les prochaines étapes** : les sons ; les autres niveaux de la cour et le
   boss ; le parc, la plage et la montagne (décors et mécaniques) ; la carte, le casier, les missions, la sauvegarde ;
   la course infinie, le défi du jour et les 2 joueurs ; le SDK Poki ; un moteur Godot allégé pour le web ; puis la
   bascule, quand tout est au moins aussi bien que la version web.

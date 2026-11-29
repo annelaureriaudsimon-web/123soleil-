@@ -1,5 +1,59 @@
 # Journal des versions
 
+## Godot, étape 2 — les personnages souples (la version web ne change pas)
+
+La demande : se concentrer sur les personnages (le soleil reste comme il est), avec une capture et une vidéo du jeu
+Poki « Plonky » : des personnages « très ressemblants à l'image », et surtout des **articulations et des mouvements
+flasques, pas raides**, comme dans la vidéo ; n'importe quel logiciel gratuit ; « passe tout le temps qu'il faut ».
+
+**Ce qui n'est pas fait, exprès** : copier le héros de Plonky, même avec quelques changements. Il appartient à un autre
+jeu, et Poki peut refuser (ou retirer) un jeu dont le héros copie celui d'un autre. On garde **nos** personnages (toi et
+les enfants de la cour, avec leurs tenues), refaits dans le même genre de style, avec le même genre de mouvements.
+
+### Ce qui est fait
+- **Le rendu de dessin animé** : un contour noir d'épaisseur constante à l'écran (`shaders/ink.gdshader`), des couleurs
+  franches et une ombre nette, éclairée depuis la caméra (`shaders/cartoon.gdshader`) ; les cheveux ont un petit reflet
+  net. Le soleil et les décors ne changent pas.
+- **Un modèle qui se plie** (`blender/runner.py`) : bras, jambes, cou et manches sont des tuyaux continus, pliés en
+  douceur ; 25 os (colonne en 3 morceaux, cou, épaules, l'épi en 2 morceaux, les rubans du bandeau en 2 morceaux).
+- **La souplesse** (`scripts/floppy.gd`) : chaque os suit son animation au bout d'un ressort. Quand le corps s'arrête
+  net, démarre ou fait la toupie, les bras, la tête, l'épi et les rubans partent sur leur lancée, dépassent et
+  reviennent en tremblotant. À vitesse constante, rien ne traîne ; le tremblement de la statue secoue le corps sans
+  faire gigoter les bras.
+- **Les animations refaites** : la course (bras mous, avant-bras en retard), la statue **bras levés en V** comme dans la
+  version web (les bras tremblotent en arrivant, puis plus rien ne bouge), la victoire (grand V à chaque saut, les bras
+  retombent mollement), le « OUPS ! » tout mou. Les boucles n'ont plus d'à-coup : l'export tenait la 1re pose une image
+  de trop, et la physique amplifiait cet à-coup à chaque foulée.
+- **Corrigé** : pendant le « OUPS ! », tu reculais plus vite que la caméra et tu fonçais vers l'écran (la tête
+  remplissait l'écran) ; la caméra recule maintenant avec toi. La visière des casquettes (Léo, Max) est relevée : on
+  voit leurs yeux.
+- **Les 5 tenues spéciales du casier ont leurs accessoires** (les mêmes idées que dans la version web) :
+  - **paille** : grand chapeau de paille à ruban rouge, t-shirt orange à pois blancs ;
+  - **pyjama** : bonnet de nuit qui retombe sur le côté, pompon blanc qui rebondit, rayures, manches longues ;
+  - **vampire** : cape noire doublée de rouge, col rouge dressé derrière le cou ;
+  - **dino** : capuche verte à épines orange, épines dans le dos, gants verts, queue qui se balance ;
+  - **roi** : couronne dorée à pierre rouge, cape violette doublée de blanc, col d'hermine.
+- **Le vent de la course** : la cape, les rubans du bandeau, le bonnet de nuit et la queue partent en arrière quand tu
+  cours, et retombent en se balançant quand tu t'arrêtes.
+- **Le labo des mouvements** (`?view=lab`) : il court puis s'arrête net, la toupie, la victoire, l'attente, toi avec
+  les 5 enfants de la cour en rang, ou les 8 tenues du casier en rang (`&set=casier`) ; avec ou sans la physique, sous
+  plusieurs angles.
+
+### Les chiffres
+- `tools/tests/test_godot.py` : moteur identique à la version web (**8/8**), le 1-1 joué jusqu'aux résultats dans les
+  6 langues et le « OUPS ! » au bon moment (**7/7**), et les personnages souples (**11/11**) : à l'arrêt net, les
+  membres partent sur leur lancée (pic d'environ 11 m/s), puis plus rien ne bouge 3,2 s plus tard (0,003 m/s), pour
+  toi, Zoé et ses rubans, la cape du vampire, la queue du dino et le bonnet de nuit ; toutes les scènes du labo
+  tournent sans erreur.
+- La physique souple coûte environ 0,05 ms par personnage et par image sur ordinateur (mesuré avec les 8 tenues du
+  casier, capes comprises) ; elle ne calcule que les morceaux que la tenue porte.
+
+### Pas encore fait
+- Le casier lui-même (choisir sa tenue) n'existe pas encore dans la version Godot : les 8 tenues se voient dans le labo
+  et dans `?view=outfits&all=1`.
+- Les sons ; les autres niveaux, mondes et modes (voir l'étape 1).
+- Pas encore essayé sur un vrai téléphone (seulement dans Chrome, sans carte graphique).
+
 ## Godot, étape 1 — le jeu en 3D, avec Blender et Godot (la version web ne change pas)
 
 La demande : des personnages plus « souples », dans un vrai style de dessin animé, faits avec **Blender** et

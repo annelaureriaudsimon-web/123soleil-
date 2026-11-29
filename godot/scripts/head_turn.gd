@@ -5,24 +5,22 @@ extends SkeletonModifier3D
 
 var yaw := 0.0          # radians : la tête tourne autour du cou
 var pitch := 0.0        # radians : elle lève le menton (vers le soleil)
-var _bone := -1
-var _spine := -1
+const SHARE := {"chest": 0.2, "neck": 0.35, "head": 0.45}     # le mouvement est réparti : ça reste souple
+var _bones := {}
 
 
 func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	if _bone < 0:                  # à l'import, l'os « head » devient « head_2 » (un objet s'appelle déjà « head »)
-		for i in sk.get_bone_count():
-			if sk.get_bone_name(i).begins_with("head"):
-				_bone = i
-		_spine = sk.find_bone("spine")
-	if _bone < 0:
-		return
-	# un tiers du mouvement dans le dos, le reste dans le cou : ça reste souple
-	if _spine >= 0:
-		var qs := sk.get_bone_pose_rotation(_spine)
-		sk.set_bone_pose_rotation(_spine, qs * Quaternion(Vector3.UP, yaw * 0.3))
-	var q := sk.get_bone_pose_rotation(_bone)
-	sk.set_bone_pose_rotation(_bone, q * Quaternion(Vector3.UP, yaw * 0.7) * Quaternion(Vector3.RIGHT, -pitch))
+	if _bones.is_empty():
+		for n in SHARE:
+			var i := sk.find_bone(n)
+			if i >= 0:
+				_bones[n] = i
+	for n in _bones:
+		var i: int = _bones[n]
+		var q := sk.get_bone_pose_rotation(i) * Quaternion(Vector3.UP, yaw * float(SHARE[n]))
+		if n == "head":
+			q = q * Quaternion(Vector3.RIGHT, -pitch)
+		sk.set_bone_pose_rotation(i, q)

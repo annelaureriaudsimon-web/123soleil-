@@ -319,10 +319,15 @@ def finish_action(arm, act, cyclic=True):
             kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
         if cyclic:
             fc.modifiers.new('CYCLES')
+        fc.update()                           # poignées recalculées en tenant compte de la boucle (pas d'à-coup au raccord)
     track = arm.animation_data.nla_tracks.new()
     track.name = act.name
     start = int(min((kp.co.x for fc in fcurves for kp in fc.keyframe_points), default=1))
-    track.strips.new(act.name, start, act)
+    end = int(max((kp.co.x for fc in fcurves for kp in fc.keyframe_points), default=start + 1))
+    strip = track.strips.new(act.name, start, act)
+    # Une boucle va de la 1re à la dernière clé (qui est la même pose) : sans ça, Blender exporte une image de plus
+    # et Godot fait un petit saut en arrière à chaque tour (un à-coup que la physique souple amplifie).
+    strip.action_frame_start, strip.action_frame_end = start, end
     arm.animation_data.action = None
     act.use_fake_user = True
 
@@ -330,4 +335,120 @@ def finish_action(arm, act, cyclic=True):
 def export_glb(path):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True,
                               export_animations=True, export_animation_mode='NLA_TRACKS', export_skins=True,
-                              export_morph=False, export_optimize_animation_size=True, export_force_sampling=True)
+                              export_morph=False, export_optimize_animation_size=True, export_force_sampling=True,
+                              export_anim_slide_to_zero=True)   # l'image 1 tombe à 0 s : pas de pose tenue au début de chaque tour
+
+
+# ---------- Membres souples (v2) ----------
+def _smooth(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def tube(name, pts, radii, mat=None, segs=18, step=0.01, caps=(True, True)):
+    """Un tuyau lisse le long d'une ligne (bras, jambe, cou) : beaucoup d'anneaux, pour qu'il se plie en douceur.
+    pts : les points de passage ; radii : le rayon à chaque point ; caps : bouts arrondis (début, fin)."""
+    pts = [Vector(p) for p in pts]
+    cum = [0.0]
+    for i in range(len(pts) - 1):
+        cum.append(cum[-1] + (pts[i + 1] - pts[i]).length)
+    total = cum[-1]
+
+    def at(s):
+        for i in range(len(pts) - 1):
+            if s <= cum[i + 1] + 1e-9 or i == len(pts) - 2:
+                u = min(1.0, max(0.0, (s - cum[i]) / max(1e-9, cum[i + 1] - cum[i])))
+                return pts[i].lerp(pts[i + 1], u), radii[i] + (radii[i + 1] - radii[i]) * u
+        return pts[-1], radii[-1]
+
+    n = max(2, int(math.ceil(total / step)))
+    rings = []                                       # (centre, rayon, tangente)
+    for k in range(n + 1):
+        s = total * k / n
+        c, r = at(s)
+        c0, _ = at(max(0.0, s - 0.02))
+        c1, _ = at(min(total, s + 0.02))
+        rings.append((c, r, (c1 - c0).normalized()))
+    ref = Vector((1, 0, 0)) if abs(rings[0][2].x) < 0.9 else Vector((0, 1, 0))
+    bm = bmesh.new()
+    loops = []
+
+    def ring_verts(c, r, t, sc=1.0, off=0.0):
+        a = (ref - t * ref.dot(t)).normalized()
+        b = t.cross(a)
+        return [bm.verts.new(c + t * off + (a * math.cos(2 * math.pi * j / segs) + b * math.sin(2 * math.pi * j / segs)) * r * sc)
+                for j in range(segs)]
+
+    c, r, t = rings[0]
+    if caps[0]:
+        for k in (4, 3, 2, 1):                       # le bout arrondi du début (une demi-sphère)
+            th = k / 5 * math.pi / 2
+            loops.append(ring_verts(c, r, t, math.cos(th), -r * math.sin(th)))
+    for c, r, t in rings:
+        loops.append(ring_verts(c, r, t))
+    c, r, t = rings[-1]
+    if caps[1]:
+        for k in (1, 2, 3, 4):
+            th = k / 5 * math.pi / 2
+            loops.append(ring_verts(c, r, t, math.cos(th), r * math.sin(th)))
+    for i in range(len(loops) - 1):
+        A, B = loops[i], loops[i + 1]
+        for j in range(segs):
+            bm.faces.new((A[j], A[(j + 1) % segs], B[(j + 1) % segs], B[j]))
+    for loop, sign in ((loops[0], -1), (loops[-1], 1)):   # les pôles
+        cen = sum((v.co for v in loop), Vector()) / segs
+        tt = rings[0][2] if sign < 0 else rings[-1][2]
+        rr = rings[0][1] if sign < 0 else rings[-1][1]
+        pole = bm.verts.new(cen + tt * sign * rr * 0.12)
+        for j in range(segs):
+            f = (loop[j], loop[(j + 1) % segs], pole) if sign > 0 else (loop[(j + 1) % segs], loop[j], pole)
+            bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _obj(name, bm, mat)
+
+
+def bind_weights(ob, arm, fn):
+    """Attache un morceau avec des poids calculés pour chaque sommet : fn(position) → {os: poids}."""
+    apply_transform(ob)
+    groups = {}
+    for v in ob.data.vertices:
+        ws = fn(v.co)
+        tot = sum(ws.values())
+        for b, w in ws.items():
+            if w / tot > 1e-3:
+                if b not in groups:
+                    groups[b] = ob.vertex_groups.new(name=b)
+                groups[b].add([v.index], w / tot, 'REPLACE')
+    mod = ob.modifiers.new('Squelette', 'ARMATURE')
+    mod.object = arm
+    ob.parent = arm
+
+
+def chain_weights(chain, blend=0.04):
+    """Des poids lisses le long d'une chaîne d'os [(os, tête, queue), …] : à chaque jointure, un fondu de ±blend m.
+    Renvoie la fonction pour bind_weights."""
+    segs = [(name, Vector(h), Vector(t)) for name, h, t in chain]
+    lens = [(t - h).length for _, h, t in segs]
+    cum = [0.0]
+    for L in lens:
+        cum.append(cum[-1] + L)
+
+    def fn(co):
+        best = None
+        for i, (_, h, t) in enumerate(segs):
+            d = t - h
+            L2 = d.length_squared
+            u = max(0.0, min(1.0, (co - h).dot(d) / L2)) if L2 > 0 else 0.0
+            dist = (co - (h + d * u)).length
+            if best is None or dist < best[0] - 1e-9:
+                best = (dist, cum[i] + u * lens[i])
+        s = best[1]
+        out = {}
+        for i, (name, _, _) in enumerate(segs):
+            a = 1.0 if i == 0 else _smooth((s - cum[i]) / (2 * blend) + 0.5)
+            b = 1.0 if i == len(segs) - 1 else 1.0 - _smooth((s - cum[i + 1]) / (2 * blend) + 0.5)
+            w = min(a, b)
+            if w > 0:
+                out[name] = out.get(name, 0.0) + w
+        return out or {segs[0][0]: 1.0}
+    return fn
