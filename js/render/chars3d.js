@@ -26,6 +26,11 @@ const SLOW_MS = 9, SLOW_FOR = 2.5;    // appareil trop lent : déjà en qualité
 const STEP = 1 / 120, MAX_KICK = 3.0, MAX_WIND = 8.0;   // la physique souple (comme godot/scripts/floppy.gd)
 const CHARCOAL = [0x2A / 255, 0x25 / 255, 0x24 / 255];  // grillé : tout tourne au charbon
 const SHARE = { chest: 0.2, neck: 0.35, head: 0.45 };   // la tête tournée vers la caméra, répartie sur le cou
+const LEG = 0.415;                    // de la hanche à la cheville (m) : des jambes plus longues soulèvent le corps
+// L'atelier du personnage : quels morceaux le visage et la carrure déplacent (voir shapeMove)
+const FACE_PART = { eyes_open: 1, eyes_x: 1, brows: 2, cheeks: 3, mouth_smile: 4, mouth_o: 4, nose: 5, earsL: 6, earsR: 6,
+  shirt: 7, collar: 7, bib: 7, stripe: 7, acc_spikes: 7, acc_ermine: 7, acc_collar: 7, acc_cape: 7,
+  shorts: 8, shortlegL: 8, shortlegR: 8 };
 
 // La souplesse de chaque os : [fréquence (Hz), amortissement, poids (m/s²), élan, angle max (°), vent]
 // (la même table que godot/scripts/character.gd)
@@ -61,11 +66,44 @@ const SKIN_VS = `
   attribute float aMat;
   attribute float aPart;
   uniform float partVis[64];
+  // v2.8 — l'atelier du personnage : le visage et la carrure se règlent ici, avant le squelette (aFace dit quoi,
+  // aPiv autour de quel point). 1 yeux, 2 sourcils, 3 joues, 4 bouche, 5 nez, 6 oreilles, 7 torse, 8 short.
+  attribute float aFace;
+  attribute vec3 aPiv;
+  uniform vec4 faceA;   // yeux : taille, écart (rad, sur la courbe de la tête) ; sourcils : hauteur (m), taille
+  uniform vec4 faceB;   // tailles : bouche, joues, nez, oreilles
+  uniform vec2 bodyW;   // carrure : le torse, le short
+  uniform vec3 headC;   // le centre de la tête
+  vec3 shapeMove(vec3 p, inout vec3 n) {
+    int f = int(aFace + 0.5);
+    if (f == 0) return p;
+    vec3 k = vec3(1.0);
+    float lift = 0.0, spin = 0.0;
+    if (f == 1) { k = vec3(faceA.x); spin = faceA.y; }
+    else if (f == 2) { k = vec3(faceA.w); spin = faceA.y; lift = faceA.z; }
+    else if (f == 3) k = vec3(faceB.y);
+    else if (f == 4) k = vec3(faceB.x);
+    else if (f == 5) k = vec3(faceB.z);
+    else if (f == 6) k = vec3(faceB.w);
+    else if (f == 7) k = vec3(bodyW.x, 1.0, bodyW.x);
+    else k = vec3(bodyW.y, 1.0, bodyW.y);
+    vec3 q = aPiv + (p - aPiv) * k;
+    n = normalize(n / k);
+    q.y += lift;
+    if (spin != 0.0) {
+      float a = spin * sign(aPiv.x - headC.x), c = cos(a), s = sin(a);
+      vec2 d = q.xz - headC.xz;
+      q.xz = headC.xz + vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
+      n.xz = vec2(n.x * c + n.z * s, -n.x * s + n.z * c);
+    }
+    return q;
+  }
 `;
 const SKIN_BODY = `
   #include <skinbase_vertex>
   #include <begin_vertex>
   #include <beginnormal_vertex>
+  transformed = shapeMove(transformed, objectNormal);
   #include <skinnormal_vertex>
   #include <skinning_vertex>
 `;
@@ -160,7 +198,8 @@ function watch(now) {
   C3.acc = 0; C3.last = now;
 }
 let renderer = null, glCanvas = null, scene = null, cam = null, proto = null, geo = null;
-let MATS = [], PARTS = [], clips = [], bindTop = null, BIB = null;
+let MATS = [], PARTS = [], clips = [], bindTop = null, BIB0 = null, BIB_INV = null, HEADC = [0, 1.2, 0];
+const ZC = { shirt: 0, shorts: 0 };
 
 function wanted() {
   if (!T || !window.SoleilModel) return false;
@@ -273,6 +312,9 @@ function prepare(gltf) {
   geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
   geo.setAttribute('aMat', new T.BufferAttribute(am, 1));
   geo.setAttribute('aPart', new T.BufferAttribute(ap, 1));
+  const shp = shapeData(pos, ap, nv);
+  geo.setAttribute('aFace', new T.BufferAttribute(shp.face, 1));
+  geo.setAttribute('aPiv', new T.BufferAttribute(shp.piv, 3));
   geo.setIndex(new T.BufferAttribute(idx, 1));
   C3.tris = ni / 3; C3.verts = nv;                 // pour info (les tests l'affichent)
   bindTop = skel;
@@ -282,8 +324,37 @@ function prepare(gltf) {
   if (bi >= 0 && bone >= 0) {
     const c = new T.Vector3(); let n = 0;
     for (let i = 0; i < nv; i++) if (ap[i] === bi) { c.x += pos[i * 3]; c.y += pos[i * 3 + 1]; c.z += pos[i * 3 + 2]; n++; }
-    if (n) BIB = c.divideScalar(n).applyMatrix4(skel.boneInverses[bone]);
+    if (n) { BIB0 = c.divideScalar(n); BIB_INV = skel.boneInverses[bone]; }
   }
+}
+
+// Le code de chaque sommet (aFace) et son centre (aPiv) : chaque œil, sourcil et joue autour de son propre centre, la
+// bouche, le nez et les oreilles autour du leur, le torse et le short autour de l'axe du corps
+function shapeData(pos, ap, nv) {
+  const face = new Float32Array(nv), piv = new Float32Array(nv * 3), sum = new Map();
+  const mean = key => { const m = sum.get(key); return m ? [m[0] / m[3], m[1] / m[3], m[2] / m[3]] : [0, 0, 0]; };
+  const add = (key, i) => { let m = sum.get(key); if (!m) sum.set(key, m = [0, 0, 0, 0]);
+    m[0] += pos[i * 3]; m[1] += pos[i * 3 + 1]; m[2] += pos[i * 3 + 2]; m[3]++; };
+  const skull = PARTS.indexOf('skull');
+  for (let i = 0; i < nv; i++) if (ap[i] === skull) add('skull', i);
+  HEADC = mean('skull');
+  const keyOf = i => {                                            // les yeux, sourcils et joues : un centre par côté
+    const part = PARTS[ap[i]], f = FACE_PART[part] || 0;
+    return f <= 3 ? part + (pos[i * 3] > HEADC[0] ? ':g' : ':d') : part;
+  };
+  for (let i = 0; i < nv; i++) {
+    const part = PARTS[ap[i]];
+    face[i] = FACE_PART[part] || 0;
+    if (face[i] && face[i] < 7) add(keyOf(i), i);
+    else if (part === 'shirt' || part === 'shorts') add(part, i);       // l'axe du corps : le milieu du t-shirt, du short
+  }
+  ZC.shirt = mean('shirt')[2]; ZC.shorts = mean('shorts')[2];
+  for (let i = 0; i < nv; i++) {
+    if (!face[i]) continue;
+    if (face[i] >= 7) piv.set([0, pos[i * 3 + 1], face[i] === 7 ? ZC.shirt : ZC.shorts], i * 3);
+    else piv.set(mean(keyOf(i)), i * 3);
+  }
+  return { face, piv };
 }
 
 // ---------- Un personnage ----------
@@ -294,7 +365,9 @@ function newInstance() {
   root.traverse(o => { if (o.isSkinnedMesh) { skeleton = skeleton || o.skeleton; dead.push(o); } });
   dead.forEach(o => o.parent.remove(o));
   const U = () => ({
-    partVis: { value: new Float32Array(64).fill(1) }
+    partVis: { value: new Float32Array(64).fill(1) },
+    faceA: { value: { x: 1, y: 0, z: 0, w: 1 } }, faceB: { value: { x: 1, y: 1, z: 1, w: 1 } },
+    bodyW: { value: { x: 1, y: 1 } }, headC: { value: new T.Vector3(...HEADC) }
   });
   const body = new T.ShaderMaterial({
     uniforms: Object.assign(U(), {
@@ -314,7 +387,7 @@ function newInstance() {
     }),
     vertexShader: INK_VS, fragmentShader: INK_FS, side: T.BackSide
   });
-  ink.uniforms.partVis = body.uniforms.partVis;                  // les morceaux cachés le sont aussi pour le contour
+  for (const k of ['partVis', 'faceA', 'faceB', 'bodyW']) ink.uniforms[k] = body.uniforms[k];   // pareil pour le contour
   MATS.forEach((m, i) => { ink.uniforms.inkW.value[i] = NO_INK.includes(m) ? 0 : m === 'Eye' ? 0.6 : 1; });
   const mesh = new T.SkinnedMesh(geo, body), line = new T.SkinnedMesh(geo, ink);
   for (const o of [mesh, line]) { o.frustumCulled = false; root.add(o); o.bind(skeleton, new T.Matrix4()); }
@@ -343,12 +416,14 @@ function applyOutfit(inst, O, ghost) {
   const color = m => {
     if (ghost) return '#FFFFFF';
     switch (m) {
-      case 'Skin': return S.SKIN;
+      case 'Skin': return O.skin || S.SKIN;
       case 'Shirt': return O.body; case 'Shorts': return O.shorts; case 'Legs': return O.legs; case 'Shoes': return O.shoes;
       case 'Hair': return O.hair; case 'Stripe': return O.stripe || O.body;
       case 'AccA': return O.hatC || O.wrist || '#FFD166';
       case 'AccB': { const c = rgb(O.hatC || '#E8B84A'); return c.map(x => x * 0.82); }
-      case 'Hand': return hood ? O.body : S.SKIN;
+      case 'Hand': return hood ? O.body : O.skin || S.SKIN;
+      case 'Pupil': return O.eyes || FIXED.Pupil; case 'Brow': return O.browC || FIXED.Brow;
+      case 'Cheek': return O.cheekC || FIXED.Cheek;
       case 'Cape': return O.cape || '#16161F'; case 'CapeIn': return O.capeIn || '#C1121F';
       case 'Spike': return O.spikes || '#F4A261'; case 'Ribbon': return O.ribbon || '#E63946';
     }
@@ -366,6 +441,11 @@ function applyOutfit(inst, O, ghost) {
   const pc = rgb(O.stripes || O.dots || '#FFFFFF');
   u.patternColor.value.set(pc[0], pc[1], pc[2]);
   inst.ink.uniforms.inkColor.value.set(...(ghost ? [0.55, 0.58, 0.68] : [0.13, 0.10, 0.14]));
+  const F = O.face || {}, SH = O.shape || {}, w = num(SH.build, 1);   // l'atelier du personnage (rien : comme avant)
+  Object.assign(u.faceA.value, { x: num(F.eye, 1), y: num(F.gap, 0), z: num(F.browY, 0), w: num(F.brow, 1) });
+  Object.assign(u.faceB.value, { x: num(F.mouth, 1), y: num(F.cheek, 1), z: num(F.nose, 1), w: num(F.ear, 1) });
+  Object.assign(u.bodyW.value, { x: w, y: 1 + (w - 1) * 0.6 });
+  inst.root.position.y = 0;
   inst.outfit = O; inst.ghost = ghost;
   inst.spiky = null;
   inst.fl = makeFloppy(inst, O);
@@ -374,7 +454,9 @@ function applyOutfit(inst, O, ghost) {
 function accessories(inst, spiky) {
   if (inst.spiky === spiky) return;
   inst.spiky = spiky;
-  const O = inst.outfit, hat = O.hat || '', hood = !!O.hood, long = !!(O.cape || O.hood || O.stripes);
+  const O = inst.outfit, hat = O.hat || '', hood = !!O.hood, F = O.face || {};
+  const long = O.sleeves ? O.sleeves === 'long' : !!(O.cape || O.hood || O.stripes);
+  const style = O.hairStyle || '', sp = spiky || style === 'spiky', bald = style === 'none';
   vis(inst, 'acc_cap', !spiky && hat === 'cap'); vis(inst, 'acc_band', !spiky && hat === 'band');
   vis(inst, 'acc_straw', !spiky && hat === 'straw');
   for (const n of ['acc_night', 'nightcone', 'pompom']) vis(inst, n, !spiky && hat === 'night');
@@ -384,11 +466,13 @@ function accessories(inst, spiky) {
   vis(inst, 'acc_wristL', !!O.wrist); vis(inst, 'acc_wristR', !!O.wrist);
   vis(inst, 'longsleeveL', long); vis(inst, 'longsleeveR', long);
   vis(inst, 'stripe', !!O.stripe); vis(inst, 'bib', !!O.bib);
-  vis(inst, 'hair_spiky', spiky && !hood); vis(inst, 'hair', !spiky && !hood);
+  vis(inst, 'hair_spiky', sp && !hood && !bald); vis(inst, 'hair', !sp && !hood && !bald);
   vis(inst, 'earsL', !hood); vis(inst, 'earsR', !hood);
-  vis(inst, 'cowlick', hasCowlick(O) && !spiky);
+  vis(inst, 'cowlick', hasCowlick(O) && !sp);
+  vis(inst, 'brows', F.browOn !== false); vis(inst, 'cheeks', F.cheekOn !== false);
 }
-const hasCowlick = O => (!O.hat || O.hat === 'band') && !O.crown && !O.hood;
+const hasCowlick = O => (!O.hat || O.hat === 'band') && !O.crown && !O.hood && O.cowlick !== false && O.hairStyle !== 'none';
+const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
 function setFace(inst, f) {
   if (inst.face === f) return;
@@ -502,12 +586,14 @@ function pose(inst, P, dt, now) {
   }
   // Le mélangeur d'animations ne réécrit un os que si sa valeur a changé depuis l'image d'avant : on remet donc chaque
   // os à la sortie de l'animation précédente avant de mélanger, puis on garde la nouvelle sortie. Sinon, ce qu'on
-  // ajoute par-dessus (la tête tournée, la physique souple) s'additionnerait d'une image à l'autre : à l'arrêt, au bout
-  // de quelques secondes, la tête tournait de plus en plus et la cape, la queue ou l'épi ne revenaient plus en place.
+  // ajoute par-dessus (la tête tournée, la physique souple, la forme du corps) s'additionnerait d'une image à l'autre : à
+  // l'arrêt, au bout de quelques secondes, la tête tournait de plus en plus et la cape, la queue ou l'épi ne revenaient
+  // plus en place.
   if (inst.snap) for (const a of inst.anim) { a.b.position.copy(a.p); a.b.quaternion.copy(a.q); a.b.scale.copy(a.s); }
   inst.mixer.update(0);
   for (const a of inst.anim) { a.p.copy(a.b.position); a.q.copy(a.b.quaternion); a.s.copy(a.b.scale); }
   inst.snap = true;
+  if (inst.outfit && inst.outfit.shape) shapeBones(inst, inst.outfit.shape);
   setFace(inst, tz > 0.3 ? 'dizzy' : P.win ? 'happy' : st > 0.5 ? 'scared' : 'normal');
   accessories(inst, tz > 0.35);
   inst.body.uniforms.toast.value = clamp(tz, 0, 1) * 0.85;
@@ -520,6 +606,26 @@ function pose(inst, P, dt, now) {
   if (P.look && inst.bones.head) inst.bones.head.quaternion.multiply(_q.setFromAxisAngle(_v.set(1, 0, 0), -P.look));
   inst.root.rotation.y = P.yaw || 0;
   inst.root.updateMatrixWorld(true);
+}
+
+// La forme du corps (l'atelier du personnage), refaite à chaque image après l'animation : la tête plus grosse, les bras
+// et les jambes plus longs (on écarte les jointures, sans étirer les mains ni les pieds), les épaules et les hanches
+// suivent la carrure, et le corps est soulevé pour garder les pieds au sol.
+function shapeBones(inst, SH) {
+  const B = inst.bones, size = num(SH.size, 1), head = num(SH.head, 1), w = num(SH.build, 1);
+  const arms = num(SH.arms, 1), legs = num(SH.legs, 1);
+  if (B.head && head !== 1) B.head.scale.multiplyScalar(head);
+  for (const s of ['L', 'R']) {
+    if (arms !== 1) { if (B['forearm' + s]) B['forearm' + s].position.multiplyScalar(arms); if (B['hand' + s]) B['hand' + s].position.multiplyScalar(arms); }
+    if (legs !== 1) { if (B['shin' + s]) B['shin' + s].position.multiplyScalar(legs); if (B['foot' + s]) B['foot' + s].position.multiplyScalar(legs); }
+    if (w !== 1) {
+      if (B['upperarm' + s]) B['upperarm' + s].position.multiplyScalar(1 + (w - 1) * 1.25);   // l'épaule suit le torse
+      if (B['thigh' + s]) B['thigh' + s].position.x *= 1 + (w - 1) * 0.6;                     // la hanche suit le short
+    }
+  }
+  // la taille : par l'os des hanches (pas par la racine : le contour noir ne suivait plus au-delà de 1,05)
+  if (B.hips && size !== 1) { B.hips.scale.multiplyScalar(size); B.hips.position.multiplyScalar(size); }
+  inst.root.position.y = (legs - 1) * LEG * size;
 }
 
 // ---------- Dessiner un personnage dans le canvas 2D ----------
@@ -546,7 +652,7 @@ function draw(g, x, y, s, P, O, ghostMode, bibText) {
     const dt = inst.t < 0 ? 0 : clamp(now - inst.t, 0, 0.05);
     const front = P.view === 'front';
     pose(inst, Object.assign({ turn: front ? 0 : P.turn != null ? P.turn : -0.85, look: front ? 0 : 0.12 }, P), dt, now);
-    floppyStep(inst, dt, _root.set(-(P.lane || 0), 0, P.z || 0));
+    floppyStep(inst, dt, _root.set(P.rootX != null ? P.rootX : -(P.lane || 0), 0, P.z || 0));   // rootX : l'atelier
     inst.t = now;
     C3.cpu += performance.now() - t0; C3.cpuN++;                // le temps des poses et de la physique (pour les tests)
     if (C3.dry) return true;                                     // pour les tests : tout sauf le dessin (la carte graphique)
@@ -571,7 +677,7 @@ function render(g, x, y, s, P, inst, front, ghostMode, bibText) {
   // la taille de l'image : les pixels réels du canvas 2D (avec sa mise à l'échelle), plafonnée
   const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1;
   let ppm = s * k * (S.Q && S.Q.level >= 2 ? 0.75 : 1);
-  ppm = Math.min(ppm, MAX_TILE / VIEW_H);
+  ppm = Math.min(ppm, (C3.maxTile || MAX_TILE) / VIEW_H);
   const tw = Math.max(8, Math.ceil(VIEW_W * ppm)), th = Math.max(8, Math.ceil(VIEW_H * ppm));
   if (tw > glCanvas.width || th > glCanvas.height) {
     renderer.setSize(Math.max(glCanvas.width, Math.min(2048, tw + 64)), Math.max(glCanvas.height, Math.min(2048, th + 64)), false);
@@ -594,14 +700,16 @@ function render(g, x, y, s, P, inst, front, ghostMode, bibText) {
   if (ghostMode) g.globalAlpha *= 0.5;
   g.drawImage(glCanvas, 0, H - th, tw, th, x - fu * dw, y - fv * dh, dw, dh);
   g.restore();
-  if (bibText && !front && !ghostMode && s > 14 && inst.outfit.bib && Math.cos(P.yaw || 0) > 0.3) drawBib(g, x, y, s, fu, fv, dw, dh, inst, bibText);
+  if (bibText && !front && !ghostMode && s > 14 && inst.outfit.bib && !inst.outfit.cape && Math.cos(P.yaw || 0) > 0.3) drawBib(g, x, y, s, fu, fv, dw, dh, inst, bibText);
   return true;
 }
 
 // Le numéro du défi du jour sur le dossard (dans le dos) : écrit en 2D, à l'endroit où le dossard est dessiné
 function drawBib(g, x, y, s, fu, fv, dw, dh, inst, text) {
-  const b = inst.bones.spine; if (!b || !BIB) return;
-  _v.copy(BIB).applyMatrix4(b.matrixWorld).project(cam);            // le milieu du dossard, sur le dos
+  const b = inst.bones.spine; if (!b || !BIB0) return;
+  const w = num((inst.outfit.shape || {}).build, 1);
+  _v.set(BIB0.x * w, BIB0.y, ZC.shirt + (BIB0.z - ZC.shirt) * w)    // le milieu du dossard, sur le dos (et sa carrure)
+    .applyMatrix4(BIB_INV).applyMatrix4(b.matrixWorld).project(cam);
   const px = x - fu * dw + (_v.x + 1) / 2 * dw, py = y - fv * dh + (1 - _v.y) / 2 * dh;
   g.save();
   g.font = `900 ${Math.max(7, 0.13 * s)}px ${S.FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
