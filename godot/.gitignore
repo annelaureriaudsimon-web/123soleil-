@@ -1,0 +1,4 @@
+# Godot : le cache d'import se refait tout seul (les fichiers .import, eux, se gardent)
+.godot/
+# les traces des tests (refaites à chaque lancement de tools/tests/test_godot.py)
+tests/trace_*.json

@@ -1,0 +1,4006 @@
+{
+ "note": "Fabriqué par tools/export_levels.js à partir de levels/*.js : ne pas modifier à la main.",
+ "sunTraps": [
+  "SOLDES !",
+  "SOUPE !",
+  "SODA !",
+  "SOMBRERO !",
+  "SOFA !",
+  "SOURIS !",
+  "SORBET !",
+  "SOLO !",
+  "SOUCOUPE !",
+  "SOLDAT !",
+  "SORCIÈRE !",
+  "SOMMET !"
+ ],
+ "worlds": [
+  {
+   "id": 1,
+   "emoji": "🏫",
+   "color": "#FFD166",
+   "name": {
+    "fr": "La cour de récré",
+    "en": "The playground"
+   },
+   "levels": [
+    {
+     "id": "w1-1",
+     "emoji": "👟",
+     "name": {
+      "fr": "Premiers pas",
+      "en": "First steps"
+     },
+     "tip": {
+      "fr": "Maintiens pour courir. Lâche avant « SOLEIL ! »",
+      "en": "Hold to run. Let go before “RED LIGHT!”"
+     },
+     "length": 135,
+     "seed": 1101,
+     "sky": 0.3,
+     "rivals": [
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.62,
+       0.72
+      ],
+      "turn": [
+       0.7,
+       0.76
+      ],
+      "look": [
+       1.2,
+       1.7
+      ],
+      "pause": [
+       0.6,
+       1
+      ]
+     },
+     "script": {
+      "1": {
+       "turn": 1,
+       "look": 1.4
+      },
+      "2": {
+       "traps": 1
+      }
+     },
+     "soft": {
+      "back": 6
+     },
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "MAINTIENS",
+        "en": "HOLD"
+       },
+       "hand": "hold",
+       "until": "press"
+      },
+      {
+       "on": "trigger",
+       "cycle": 1,
+       "text": {
+        "fr": "LÂCHE !",
+        "en": "LET GO!"
+       },
+       "hand": "release"
+      },
+      {
+       "on": "return",
+       "cycle": 1,
+       "text": {
+        "fr": "REPARS !",
+        "en": "GO!"
+       },
+       "hand": "hold",
+       "until": "press"
+      },
+      {
+       "on": "reveal",
+       "cycle": 2,
+       "banner": "trap"
+      },
+      {
+       "on": "near",
+       "text": {
+        "fr": "Touche le soleil ! ☀️",
+        "en": "Touch the sun! ☀️"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "noTrap"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals"
+     ],
+     "world": 1,
+     "num": 1
+    },
+    {
+     "id": "w1-2",
+     "emoji": "😶",
+     "name": {
+      "fr": "Les hésitations",
+      "en": "The hesitations"
+     },
+     "tip": {
+      "fr": "Il fait durer le « 3… » : attends le mot !",
+      "en": "He stretches the “3…”: wait for the word!"
+     },
+     "length": 140,
+     "seed": 1202,
+     "sky": 0.45,
+     "rivals": [
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.58,
+       0.68
+      ],
+      "turn": [
+       0.77,
+       0.82
+      ],
+      "hesitate": 0.6,
+      "hesLen": [
+       1,
+       1.8
+      ],
+      "hesOnTrap": 0.35,
+      "traps": 0.2
+     },
+     "script": {
+      "1": {
+       "hes": 1.4
+      },
+      "3": {
+       "traps": 1,
+       "hes": 1.9,
+       "hesAt": 0
+      }
+     },
+     "hints": [
+      {
+       "on": "hes",
+       "banner": "hes"
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 30
+     },
+     "mechanics": [
+      "hold",
+      "hesitate",
+      "traps",
+      "rivals"
+     ],
+     "world": 1,
+     "num": 2
+    },
+    {
+     "id": "w1-3",
+     "emoji": "🌅",
+     "name": {
+      "fr": "Avant la nuit",
+      "en": "Before nightfall"
+     },
+     "tip": {
+      "fr": "Le soleil se couche : lis vite et cours à travers les pièges !",
+      "en": "The sun is setting: read fast and run through the traps!"
+     },
+     "length": 150,
+     "night": 37.5,
+     "seed": 1303,
+     "sky": 0.6,
+     "rivals": [
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.55,
+       0.65
+      ],
+      "turn": [
+       0.635,
+       0.685
+      ],
+      "traps": 0.8,
+      "double": 0.45,
+      "words": [
+       0,
+       1,
+       4,
+       2,
+       5,
+       6,
+       7,
+       8,
+       3
+      ]
+     },
+     "script": {
+      "1": {
+       "traps": 2
+      }
+     },
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Arrive avant la nuit ! 🌅",
+        "en": "Get there before nightfall! 🌅"
+       },
+       "pop": true
+      },
+      {
+       "on": "reveal",
+       "cycle": 1,
+       "banner": "trap"
+      }
+     ],
+     "goal": {
+      "type": "avoid",
+      "n": 3
+     },
+     "challenge": {
+      "type": "noTrap"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "night"
+     ],
+     "world": 1,
+     "num": 3
+    },
+    {
+     "id": "w1-4",
+     "emoji": "🔁",
+     "name": {
+      "fr": "Le recomptage",
+      "en": "The recount"
+     },
+     "tip": {
+      "fr": "Il recompte en te regardant ? Il ment ! Attends le « ding » 🔔",
+      "en": "Counting while looking at you? He’s lying! Wait for the “ding” 🔔"
+     },
+     "length": 145,
+     "night": 41,
+     "seed": 1404,
+     "sky": 1.3,
+     "rivals": [
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       },
+       "brain": {
+        "speed": 1.18,
+        "greed": [
+         0.12,
+         0.1
+        ]
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.54,
+       0.64
+      ],
+      "turn": [
+       0.695,
+       0.745
+      ],
+      "traps": 0.3,
+      "hesitate": 0.2,
+      "tempt": {
+       "recount": 0.2,
+       "max": 1
+      }
+     },
+     "script": {
+      "2": {
+       "tempt": [
+        "recount"
+       ]
+      }
+     },
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Bats Max ! ⚡",
+        "en": "Beat Max! ⚡"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "beat",
+      "who": "max"
+     },
+     "challenge": {
+      "type": "time",
+      "s": 34
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "tempt:recount"
+     ],
+     "world": 1,
+     "num": 4
+    },
+    {
+     "id": "w1-5",
+     "emoji": "🥴",
+     "name": {
+      "fr": "Le bégaiement",
+      "en": "The stutter"
+     },
+     "tip": {
+      "fr": "« 2… 2… 3… » : ne compte pas, écoute !",
+      "en": "“2… 2… 3…”: don’t count, listen!"
+     },
+     "length": 145,
+     "night": 37.5,
+     "seed": 1505,
+     "sky": 1.45,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.54,
+       0.64
+      ],
+      "turn": [
+       0.61,
+       0.66
+      ],
+      "stutter": 0.7,
+      "stutterRush": 0.6,
+      "traps": 0.25
+     },
+     "script": {
+      "1": {
+       "stutter": true
+      }
+     },
+     "hints": [
+      {
+       "on": "stutter",
+       "banner": "stutter"
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "combo",
+      "n": 2
+     },
+     "mechanics": [
+      "hold",
+      "stutter",
+      "traps",
+      "rivals"
+     ],
+     "world": 1,
+     "num": 5
+    },
+    {
+     "id": "w1-6",
+     "emoji": "🚀",
+     "name": {
+      "fr": "Le chant express",
+      "en": "Express chant"
+     },
+     "tip": {
+      "fr": "Tout va deux fois plus vite. Sois prêt !",
+      "en": "Everything goes twice as fast. Be ready!"
+     },
+     "length": 130,
+     "night": 38,
+     "seed": 1606,
+     "sky": 1.6,
+     "rivals": [
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       }
+      },
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.66,
+       0.71
+      ],
+      "express": 0.65,
+      "traps": 0.25
+     },
+     "script": {
+      "1": {
+       "express": true
+      }
+     },
+     "hints": [
+      {
+       "on": "express",
+       "banner": "express"
+      }
+     ],
+     "goal": {
+      "type": "oufs",
+      "n": 2
+     },
+     "challenge": {
+      "type": "top",
+      "n": 1
+     },
+     "mechanics": [
+      "hold",
+      "express",
+      "traps",
+      "rivals"
+     ],
+     "world": 1,
+     "num": 6
+    },
+    {
+     "id": "w1-7",
+     "emoji": "🏃",
+     "name": {
+      "fr": "La grande course",
+      "en": "The big race"
+     },
+     "tip": {
+      "fr": "5 rivaux… et l’un d’eux crie « VAS-Y ! » pour te piéger !",
+      "en": "5 rivals… and one of them shouts “RUN!” to trick you!"
+     },
+     "length": 145,
+     "night": 40.5,
+     "seed": 1707,
+     "sky": 2.15,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.5,
+       0.6
+      ],
+      "turn": [
+       0.625,
+       0.675
+      ],
+      "traps": 0.4,
+      "double": 0.2,
+      "hesitate": 0.3,
+      "stutter": 0.3,
+      "express": 0.3,
+      "tempt": {
+       "alarm": 0.25,
+       "max": 1
+      }
+     },
+     "script": {
+      "2": {
+       "tempt": [
+        "alarm"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "stutter",
+      "express",
+      "rivals",
+      "tempt:alarm"
+     ],
+     "world": 1,
+     "num": 7
+    },
+    {
+     "id": "w1-8",
+     "emoji": "😎",
+     "boss": true,
+     "name": {
+      "fr": "Le Soleil Cool",
+      "en": "The Cool Sun"
+     },
+     "tip": {
+      "fr": "Il met ses lunettes et sort tous ses coups spéciaux !",
+      "en": "He puts on his shades and pulls every trick!"
+     },
+     "length": 180,
+     "night": 49,
+     "seed": 1808,
+     "sky": 2.35,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.48,
+       0.56
+      ],
+      "turn": [
+       0.62,
+       0.67
+      ],
+      "look": [
+       1.1,
+       1.8
+      ],
+      "pause": [
+       0.45,
+       0.85
+      ],
+      "traps": 0.5,
+      "double": 0.35,
+      "hesitate": 0.4,
+      "hesLen": [
+       1,
+       2
+      ],
+      "stutter": 0.35,
+      "express": 0.45,
+      "tempt": {
+       "recount": 0.15,
+       "alarm": 0.15,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "hes": 2,
+       "traps": 0,
+       "move": {
+        "fr": "LA GRANDE HÉSITATION",
+        "en": "THE BIG HESITATION"
+       }
+      },
+      "2": {
+       "traps": 2,
+       "hes": false,
+       "express": false,
+       "move": {
+        "fr": "DOUBLE PIÈGE",
+        "en": "DOUBLE TRAP"
+       }
+      },
+      "3": {
+       "express": true,
+       "traps": 0,
+       "stutter": false,
+       "move": {
+        "fr": "SUPER EXPRESS",
+        "en": "SUPER EXPRESS"
+       }
+      },
+      "4": {
+       "stutter": true,
+       "traps": 1,
+       "express": false,
+       "move": {
+        "fr": "BÉGAIEMENT PIÉGÉ",
+        "en": "TRAPPED STUTTER"
+       }
+      },
+      "5": {
+       "express": true,
+       "hes": 1.4,
+       "traps": 1,
+       "hesAt": 1,
+       "move": {
+        "fr": "EXPRESS HÉSITANT",
+        "en": "HESITANT EXPRESS"
+       }
+      },
+      "6": {
+       "express": true,
+       "traps": 2,
+       "move": {
+        "fr": "TOUT EN MÊME TEMPS",
+        "en": "EVERYTHING AT ONCE"
+       }
+      },
+      "7": {
+       "tempt": [
+        "recount"
+       ],
+       "traps": 1,
+       "move": {
+        "fr": "LE RECOMPTAGE",
+        "en": "THE RECOUNT"
+       }
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "oufs",
+      "n": 3
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "stutter",
+      "express",
+      "rivals",
+      "tempt:recount",
+      "tempt:alarm",
+      "boss"
+     ],
+     "world": 1,
+     "num": 8
+    }
+   ],
+   "soon": false
+  },
+  {
+   "id": 2,
+   "emoji": "🌳",
+   "color": "#06D6A0",
+   "name": {
+    "fr": "Le parc",
+    "en": "The park"
+   },
+   "levels": [
+    {
+     "id": "w2-1",
+     "emoji": "⭐",
+     "name": {
+      "fr": "L’étoile tentatrice",
+      "en": "The tempting star"
+     },
+     "tip": {
+      "fr": "Tant qu’il te regarde, NE BOUGE PAS. Attends le « ding » !",
+      "en": "While he looks at you, DON’T MOVE. Wait for the “ding”!"
+     },
+     "length": 150,
+     "night": 41.5,
+     "seed": 2101,
+     "sky": 0.55,
+     "rivals": [
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.54,
+       0.64
+      ],
+      "turn": [
+       0.645,
+       0.695
+      ],
+      "traps": 0.2,
+      "tempt": {
+       "star": 0.6,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "star"
+       ]
+      }
+     },
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Attends le « ding » pour repartir 🔔",
+        "en": "Wait for the “ding” to run again 🔔"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "quick",
+      "n": 2
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "tempt:star"
+     ],
+     "world": 2,
+     "num": 1
+    },
+    {
+     "id": "w2-2",
+     "emoji": "🙃",
+     "name": {
+      "fr": "Le faux retour",
+      "en": "The fake turn"
+     },
+     "tip": {
+      "fr": "Il fait semblant de se retourner… « HA ! » Attends le « ding » !",
+      "en": "He pretends to turn away… “HA!” Wait for the “ding”!"
+     },
+     "length": 150,
+     "night": 41.5,
+     "seed": 2202,
+     "sky": 0.7,
+     "rivals": [
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.54,
+       0.64
+      ],
+      "turn": [
+       0.65,
+       0.7
+      ],
+      "traps": 0.2,
+      "tempt": {
+       "fakeRet": 0.3,
+       "star": 0.2,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "fakeRet"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "quick",
+      "n": 3
+     },
+     "challenge": {
+      "type": "time",
+      "s": 36
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "tempt:fakeRet",
+      "tempt:star"
+     ],
+     "world": 2,
+     "num": 2
+    },
+    {
+     "id": "w2-3",
+     "emoji": "🪰",
+     "name": {
+      "fr": "La mouche et les moqueries",
+      "en": "The fly and the teasing"
+     },
+     "tip": {
+      "fr": "Il te nargue, une mouche se pose sur toi… Garde ton calme !",
+      "en": "He teases you, a fly lands on you… Stay calm!"
+     },
+     "length": 150,
+     "night": 44,
+     "seed": 2303,
+     "sky": 0.9,
+     "rivals": [
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.62,
+       0.67
+      ],
+      "traps": 0.25,
+      "hesitate": 0.2,
+      "tempt": {
+       "fly": 0.5,
+       "taunt": 0.6,
+       "alarm": 0.2,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "fly"
+       ]
+      },
+      "2": {
+       "tempt": [
+        "taunt"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "oufs",
+      "n": 3
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "tempt:fly",
+      "tempt:taunt",
+      "tempt:alarm"
+     ],
+     "world": 2,
+     "num": 3
+    },
+    {
+     "id": "w2-4",
+     "emoji": "🟤",
+     "name": {
+      "fr": "Les flaques de boue",
+      "en": "Mud puddles"
+     },
+     "tip": {
+      "fr": "Dans la boue, on repart au ralenti : garde ton élan !",
+      "en": "In the mud you restart slowly: keep your speed!"
+     },
+     "length": 135,
+     "night": 47,
+     "seed": 2404,
+     "sky": 1.2,
+     "rivals": [
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      }
+     ],
+     "mud": [
+      [
+       12,
+       21
+      ],
+      [
+       40,
+       48
+      ],
+      [
+       66,
+       76
+      ],
+      [
+       95,
+       103
+      ],
+      [
+       120,
+       130
+      ]
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.595,
+       0.645
+      ],
+      "traps": 0.25,
+      "tempt": {
+       "star": 0.5,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "mud",
+       "banner": "mud"
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "mud",
+      "tempt:star"
+     ],
+     "world": 2,
+     "num": 4
+    },
+    {
+     "id": "w2-5",
+     "emoji": "👀",
+     "name": {
+      "fr": "Le faux dos",
+      "en": "The fake back"
+     },
+     "tip": {
+      "fr": "Il se met de dos… mais un œil dépasse. L’œil n’est pas le « ding » !",
+      "en": "He turns away… but an eye peeks. The eye is not the “ding”!"
+     },
+     "length": 145,
+     "night": 48.5,
+     "seed": 2505,
+     "sky": 1.45,
+     "rivals": [
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.62,
+       0.67
+      ],
+      "traps": 0.25,
+      "fakeBack": 0.5,
+      "tempt": {
+       "star": 0.2,
+       "recount": 0.15,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "fakeBack": true
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "quick",
+      "n": 3
+     },
+     "challenge": {
+      "type": "time",
+      "s": 38
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "fakeBack",
+      "tempt:star",
+      "tempt:recount"
+     ],
+     "world": 2,
+     "num": 5
+    },
+    {
+     "id": "w2-6",
+     "emoji": "🎭",
+     "name": {
+      "fr": "Le grand jeu du Farceur",
+      "en": "The Prankster’s game"
+     },
+     "tip": {
+      "fr": "Faux dos, éternuements, rivaux qui craquent… Toi, tu ne bouges pas.",
+      "en": "Fake backs, sneezes, rivals cracking… You don’t move."
+     },
+     "length": 152,
+     "night": 49,
+     "seed": 2606,
+     "sky": 1.7,
+     "rivals": [
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.605,
+       0.655
+      ],
+      "traps": 0.25,
+      "fakeBack": 0.35,
+      "tempt": {
+       "star": 0.25,
+       "fakeRet": 0.15,
+       "sneeze": 0.15,
+       "crack": 0.2,
+       "recount": 0.1,
+       "alarm": 0.1,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "sneeze"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "oufs",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 42
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "fakeBack",
+      "tempt:star",
+      "tempt:fakeRet",
+      "tempt:sneeze",
+      "tempt:crack",
+      "tempt:recount",
+      "tempt:alarm"
+     ],
+     "world": 2,
+     "num": 6
+    },
+    {
+     "id": "w2-7",
+     "emoji": "🏃",
+     "name": {
+      "fr": "La grande course du parc",
+      "en": "The big park race"
+     },
+     "tip": {
+      "fr": "5 rivaux… s’ils repartent tous ensemble, ne les suis pas !",
+      "en": "5 rivals… if they all run off together, don’t follow them!"
+     },
+     "length": 136,
+     "night": 49.5,
+     "seed": 2707,
+     "sky": 2.1,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       },
+       "z0": 10
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       },
+       "z0": 16
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       },
+       "z0": 22
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      }
+     ],
+     "mud": [
+      [
+       30,
+       38
+      ],
+      [
+       88,
+       97
+      ],
+      [
+       134,
+       142
+      ]
+     ],
+     "sun": {
+      "word": [
+       0.5,
+       0.6
+      ],
+      "turn": [
+       0.6,
+       0.65
+      ],
+      "traps": 0.35,
+      "double": 0.15,
+      "hesitate": 0.25,
+      "stutter": 0.25,
+      "express": 0.25,
+      "fakeBack": 0.3,
+      "tempt": {
+       "star": 0.3,
+       "fakeRet": 0.25,
+       "sneeze": 0.25,
+       "taunt": 0.3,
+       "fly": 0.25,
+       "crack": 0.25,
+       "herd": 0.3,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "traps": 1,
+       "tempt": [
+        "taunt"
+       ]
+      },
+      "2": {
+       "tempt": [
+        "herd"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "stutter",
+      "express",
+      "rivals",
+      "mud",
+      "fakeBack",
+      "tempt:star",
+      "tempt:fakeRet",
+      "tempt:sneeze",
+      "tempt:taunt",
+      "tempt:fly",
+      "tempt:crack",
+      "tempt:herd"
+     ],
+     "world": 2,
+     "num": 7
+    },
+    {
+     "id": "w2-8",
+     "emoji": "🤡",
+     "boss": true,
+     "bossKind": "farceur",
+     "name": {
+      "fr": "Le Soleil Farceur",
+      "en": "The Prankster Sun"
+     },
+     "tip": {
+      "fr": "Ses regards sont longs et pleins de farces. Attends toujours le « ding » !",
+      "en": "His looks are long and full of pranks. Always wait for the “ding”!"
+     },
+     "length": 155,
+     "night": 56.5,
+     "seed": 2808,
+     "sky": 2.3,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.5,
+       0.58
+      ],
+      "turn": [
+       0.63,
+       0.68
+      ],
+      "look": [
+       1.5,
+       2.2
+      ],
+      "pause": [
+       0.45,
+       0.85
+      ],
+      "traps": 0.3,
+      "hesitate": 0.25,
+      "express": 0.25,
+      "fakeBack": 0.3,
+      "tempt": {
+       "star": 0.4,
+       "fakeRet": 0.35,
+       "sneeze": 0.3,
+       "taunt": 0.4,
+       "fly": 0.3,
+       "crack": 0.3,
+       "recount": 0.15,
+       "alarm": 0.1,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "sneeze"
+       ],
+       "move": {
+        "fr": "L’ÉTERNUEMENT GÉANT",
+        "en": "THE GIANT SNEEZE"
+       }
+      },
+      "2": {
+       "tempt": [
+        "fakeRet",
+        "star"
+       ],
+       "move": {
+        "fr": "LE FAUX RETOUR ÉTOILÉ",
+        "en": "THE STARRY FAKE TURN"
+       }
+      },
+      "3": {
+       "fakeBack": true,
+       "tempt": [
+        "fly"
+       ],
+       "move": {
+        "fr": "LE FAUX DOS DE LA MOUCHE",
+        "en": "THE FLY’S FAKE BACK"
+       }
+      },
+      "4": {
+       "tempt": [
+        "crack",
+        "taunt"
+       ],
+       "move": {
+        "fr": "LA PANIQUE",
+        "en": "PANIC TIME"
+       }
+      },
+      "5": {
+       "express": true,
+       "tempt": [
+        "fakeRet"
+       ],
+       "move": {
+        "fr": "EXPRESS FARCEUR",
+        "en": "PRANKSTER EXPRESS"
+       }
+      },
+      "6": {
+       "fakeBack": true,
+       "tempt": [
+        "sneeze",
+        "star"
+       ],
+       "move": {
+        "fr": "TOUT EN MÊME TEMPS",
+        "en": "EVERYTHING AT ONCE"
+       }
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "quick",
+      "n": 4
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "express",
+      "rivals",
+      "fakeBack",
+      "tempt:*",
+      "boss"
+     ],
+     "world": 2,
+     "num": 8
+    }
+   ],
+   "soon": false,
+   "need": {
+    "world": 1,
+    "stars": 12
+   }
+  },
+  {
+   "id": 3,
+   "emoji": "🏖️",
+   "color": "#4CC9F0",
+   "name": {
+    "fr": "La plage",
+    "en": "The beach"
+   },
+   "levels": [
+    {
+     "id": "w3-1",
+     "emoji": "🏖️",
+     "name": {
+      "fr": "Les transats",
+      "en": "The deckchairs"
+     },
+     "tip": {
+      "fr": "Il y a un transat de moins que d’enfants : le dernier arrivé a perdu !",
+      "en": "One deckchair fewer than kids: the last one in loses!"
+     },
+     "length": 150,
+     "chairs": 3,
+     "night": 44,
+     "seed": 3101,
+     "sky": 0.5,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       },
+       "z0": 10
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       },
+       "z0": 18
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.695,
+       0.745
+      ],
+      "traps": 0.4,
+      "hesitate": 0.3,
+      "fakeBack": 0.2,
+      "tempt": {
+       "star": 0.4,
+       "recount": 0.35,
+       "fakeRet": 0.25,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Prends un transat ! 🏖️",
+        "en": "Grab a deckchair! 🏖️"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 34
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "chairs",
+      "night",
+      "fakeBack",
+      "tempt:star",
+      "tempt:recount",
+      "tempt:fakeRet"
+     ],
+     "world": 3,
+     "num": 1
+    },
+    {
+     "id": "w3-2",
+     "emoji": "🍦",
+     "name": {
+      "fr": "La glace qui fond",
+      "en": "The melting ice cream"
+     },
+     "tip": {
+      "fr": "Ta glace fond : chaque boule qui reste à l’arrivée vaut une étoile !",
+      "en": "Your ice cream is melting: every scoop left at the finish is a star!"
+     },
+     "length": 150,
+     "night": 41,
+     "scoops": 12,
+     "melt": 4,
+     "seed": 3202,
+     "sky": 0.7,
+     "rivals": [
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.615,
+       0.665
+      ],
+      "traps": 0.4,
+      "double": 0.25,
+      "hesitate": 0.2,
+      "tempt": {
+       "fakeRet": 0.35,
+       "alarm": 0.3,
+       "star": 0.3,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Vite, avant qu’elle fonde ! 🍦",
+        "en": "Hurry, before it melts! 🍦"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "scoops",
+      "n": 4
+     },
+     "challenge": {
+      "type": "scoops",
+      "n": 5
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "scoops",
+      "tempt:fakeRet",
+      "tempt:alarm",
+      "tempt:star"
+     ],
+     "world": 3,
+     "num": 2
+    },
+    {
+     "id": "w3-3",
+     "emoji": "✈️",
+     "name": {
+      "fr": "L’avion menteur",
+      "en": "The lying plane"
+     },
+     "tip": {
+      "fr": "Un avion passe avec une banderole… Seul le soleil compte !",
+      "en": "A plane flies by with a banner… Only the sun counts!"
+     },
+     "length": 150,
+     "night": 43.5,
+     "seed": 3303,
+     "sky": 0.9,
+     "rivals": [
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.595,
+       0.645
+      ],
+      "traps": 0.4,
+      "hesitate": 0.25,
+      "planeStop": 0.5,
+      "tempt": {
+       "planeGo": 0.55,
+       "recount": 0.15,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "planeStop": true
+      },
+      "2": {
+       "tempt": [
+        "planeGo"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 36
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "plane",
+      "tempt:planeGo",
+      "tempt:recount"
+     ],
+     "world": 3,
+     "num": 3
+    },
+    {
+     "id": "w3-4",
+     "emoji": "🏐",
+     "name": {
+      "fr": "Le volley de plage",
+      "en": "Beach volleyball"
+     },
+     "tip": {
+      "fr": "4 rivaux, 4 transats… et des avions menteurs. Ne sois pas le dernier !",
+      "en": "4 rivals, 4 deckchairs… and lying planes. Don’t be last!"
+     },
+     "length": 155,
+     "chairs": 4,
+     "night": 43.5,
+     "seed": 3404,
+     "sky": 1.2,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       },
+       "z0": 8
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.615,
+       0.665
+      ],
+      "traps": 0.35,
+      "stutter": 0.25,
+      "planeStop": 0.25,
+      "tempt": {
+       "planeGo": 0.35,
+       "alarm": 0.3,
+       "star": 0.3,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "top",
+      "n": 1
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "stutter",
+      "rivals",
+      "chairs",
+      "night",
+      "plane",
+      "tempt:planeGo",
+      "tempt:alarm",
+      "tempt:star"
+     ],
+     "world": 3,
+     "num": 4
+    },
+    {
+     "id": "w3-5",
+     "emoji": "💧",
+     "name": {
+      "fr": "Le reflet dans l’eau",
+      "en": "The reflection"
+     },
+     "tip": {
+      "fr": "Un nuage cache le soleil : regarde son reflet dans l’eau !",
+      "en": "A cloud hides the sun: watch his reflection in the water!"
+     },
+     "length": 150,
+     "night": 48.5,
+     "seed": 3505,
+     "sky": 1.4,
+     "rivals": [
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.6,
+       0.65
+      ],
+      "traps": 0.3,
+      "cloud": 0.5,
+      "fakeBack": 0.4,
+      "tempt": {
+       "star": 0.25,
+       "fakeRet": 0.2,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "cloud": true
+      },
+      "2": {
+       "cloud": true,
+       "fakeBack": true
+      }
+     },
+     "hints": [
+      {
+       "on": "cloud",
+       "banner": "cloud"
+      }
+     ],
+     "goal": {
+      "type": "quick",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 37
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "night",
+      "cloud",
+      "fakeBack",
+      "tempt:star",
+      "tempt:fakeRet"
+     ],
+     "world": 3,
+     "num": 5
+    },
+    {
+     "id": "w3-6",
+     "emoji": "🏰",
+     "name": {
+      "fr": "Le château de sable",
+      "en": "The sandcastle"
+     },
+     "tip": {
+      "fr": "Nuages, avions, recomptages… et ta glace qui fond !",
+      "en": "Clouds, planes, recounts… and your ice cream melting!"
+     },
+     "length": 160,
+     "night": 51,
+     "scoops": 14,
+     "melt": 4,
+     "seed": 3606,
+     "sky": 1.65,
+     "rivals": [
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       }
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.51,
+       0.61
+      ],
+      "turn": [
+       0.59,
+       0.64
+      ],
+      "traps": 0.35,
+      "double": 0.2,
+      "hesitate": 0.25,
+      "cloud": 0.3,
+      "planeStop": 0.2,
+      "fakeBack": 0.25,
+      "tempt": {
+       "recount": 0.35,
+       "planeGo": 0.2,
+       "sneeze": 0.15,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [],
+     "goal": {
+      "type": "scoops",
+      "n": 5
+     },
+     "challenge": {
+      "type": "scoops",
+      "n": 6
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "scoops",
+      "cloud",
+      "plane",
+      "fakeBack",
+      "tempt:recount",
+      "tempt:planeGo",
+      "tempt:sneeze"
+     ],
+     "world": 3,
+     "num": 6
+    },
+    {
+     "id": "w3-7",
+     "emoji": "🏃",
+     "name": {
+      "fr": "La grande course de la plage",
+      "en": "The big beach race"
+     },
+     "tip": {
+      "fr": "5 rivaux, 5 transats, des faux signaux partout. Ne suis personne !",
+      "en": "5 rivals, 5 deckchairs, fake signals everywhere. Follow nobody!"
+     },
+     "length": 155,
+     "chairs": 5,
+     "night": 50,
+     "seed": 3707,
+     "sky": 2,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       },
+       "z0": 8
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       },
+       "z0": 14
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       },
+       "z0": 20
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.5,
+       0.6
+      ],
+      "turn": [
+       0.605,
+       0.655
+      ],
+      "traps": 0.35,
+      "double": 0.15,
+      "hesitate": 0.25,
+      "stutter": 0.2,
+      "express": 0.2,
+      "cloud": 0.25,
+      "planeStop": 0.2,
+      "fakeBack": 0.25,
+      "tempt": {
+       "herd": 0.35,
+       "alarm": 0.3,
+       "recount": 0.25,
+       "planeGo": 0.2,
+       "star": 0.2,
+       "max": 1
+      }
+     },
+     "script": {
+      "2": {
+       "tempt": [
+        "herd"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "stutter",
+      "express",
+      "rivals",
+      "chairs",
+      "night",
+      "cloud",
+      "plane",
+      "fakeBack",
+      "tempt:herd",
+      "tempt:alarm",
+      "tempt:recount",
+      "tempt:planeGo",
+      "tempt:star"
+     ],
+     "world": 3,
+     "num": 7
+    },
+    {
+     "id": "w3-8",
+     "emoji": "🏖️",
+     "boss": true,
+     "bossKind": "vacancier",
+     "name": {
+      "fr": "Le Soleil Vacancier",
+      "en": "The Holiday Sun"
+     },
+     "tip": {
+      "fr": "Chapeau de paille et lunettes en cœur : il veut garder la plage pour lui !",
+      "en": "Straw hat and heart shades: he wants the beach all to himself!"
+     },
+     "length": 165,
+     "night": 58,
+     "scoops": 16,
+     "melt": 4,
+     "seed": 3808,
+     "sky": 2.3,
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.49,
+       0.58
+      ],
+      "turn": [
+       0.61,
+       0.66
+      ],
+      "look": [
+       1.3,
+       2
+      ],
+      "pause": [
+       0.45,
+       0.85
+      ],
+      "traps": 0.35,
+      "double": 0.2,
+      "hesitate": 0.25,
+      "express": 0.2,
+      "cloud": 0.25,
+      "planeStop": 0.2,
+      "fakeBack": 0.25,
+      "tempt": {
+       "recount": 0.25,
+       "planeGo": 0.2,
+       "alarm": 0.2,
+       "star": 0.2,
+       "fakeRet": 0.2,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "tempt": [
+        "planeGo"
+       ],
+       "move": {
+        "fr": "L’AVION PUBLICITAIRE",
+        "en": "THE BANNER PLANE"
+       }
+      },
+      "2": {
+       "cloud": true,
+       "fakeBack": true,
+       "move": {
+        "fr": "LA SIESTE AU SOLEIL",
+        "en": "THE SUNNY NAP"
+       }
+      },
+      "3": {
+       "tempt": [
+        "recount"
+       ],
+       "traps": 1,
+       "move": {
+        "fr": "LE RECOMPTAGE",
+        "en": "THE RECOUNT"
+       }
+      },
+      "4": {
+       "planeStop": true,
+       "tempt": [
+        "alarm"
+       ],
+       "move": {
+        "fr": "LA FAUSSE ALERTE",
+        "en": "THE FALSE ALARM"
+       }
+      },
+      "5": {
+       "express": true,
+       "tempt": [
+        "star",
+        "fakeRet"
+       ],
+       "move": {
+        "fr": "EXPRESS DES VACANCES",
+        "en": "HOLIDAY EXPRESS"
+       }
+      },
+      "6": {
+       "cloud": true,
+       "tempt": [
+        "recount"
+       ],
+       "move": {
+        "fr": "TOUT EN MÊME TEMPS",
+        "en": "EVERYTHING AT ONCE"
+       }
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "scoops",
+      "n": 5
+     },
+     "challenge": {
+      "type": "first"
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "express",
+      "rivals",
+      "night",
+      "scoops",
+      "cloud",
+      "plane",
+      "fakeBack",
+      "tempt:*",
+      "boss"
+     ],
+     "world": 3,
+     "num": 8
+    }
+   ],
+   "soon": false,
+   "need": {
+    "world": 2,
+    "stars": 12
+   }
+  },
+  {
+   "id": 4,
+   "emoji": "⛰️",
+   "color": "#F4A261",
+   "name": {
+    "fr": "La montagne",
+    "en": "The mountain"
+   },
+   "levels": [
+    {
+     "id": "w4-1",
+     "emoji": "⛷️",
+     "name": {
+      "fr": "La descente",
+      "en": "Downhill"
+     },
+     "tip": {
+      "fr": "Dans la descente, tu vas plus vite… mais tu freines mal : lâche dès le « 3 » !",
+      "en": "Downhill you go faster… but you brake badly: let go at “3”!"
+     },
+     "length": 150,
+     "night": 44,
+     "seed": 4101,
+     "sky": 0.5,
+     "slope": [
+      [
+       22,
+       34
+      ],
+      [
+       70,
+       82
+      ],
+      [
+       114,
+       126
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       }
+      },
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.62,
+       0.67
+      ],
+      "traps": 0.45,
+      "double": 0.2,
+      "hesitate": 0.3,
+      "fakeBack": 0.2,
+      "tempt": {
+       "star": 0.3,
+       "fakeRet": 0.25,
+       "recount": 0.2,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "slope",
+       "banner": "slope"
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 36
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "slope",
+      "fakeBack",
+      "tempt:star",
+      "tempt:fakeRet",
+      "tempt:recount"
+     ],
+     "world": 4,
+     "num": 1
+    },
+    {
+     "id": "w4-2",
+     "emoji": "🧊",
+     "name": {
+      "fr": "Le verglas",
+      "en": "Ice patches"
+     },
+     "tip": {
+      "fr": "Sur le verglas, tu glisses longtemps : lâche dès le « 3 » !",
+      "en": "On ice you slide a long way: let go at “3”!"
+     },
+     "length": 150,
+     "night": 44,
+     "seed": 4202,
+     "sky": 0.7,
+     "ice": [
+      [
+       26,
+       33
+      ],
+      [
+       62,
+       69
+      ],
+      [
+       98,
+       105
+      ],
+      [
+       128,
+       135
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.53,
+       0.63
+      ],
+      "turn": [
+       0.61,
+       0.66
+      ],
+      "traps": 0.45,
+      "double": 0.25,
+      "hesitate": 0.25,
+      "tempt": {
+       "fakeRet": 0.3,
+       "alarm": 0.3,
+       "star": 0.25,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "ice",
+       "banner": "ice"
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 36
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "ice",
+      "tempt:fakeRet",
+      "tempt:alarm",
+      "tempt:star"
+     ],
+     "world": 4,
+     "num": 2
+    },
+    {
+     "id": "w4-3",
+     "emoji": "🛷",
+     "name": {
+      "fr": "Les luges",
+      "en": "The sleds"
+     },
+     "tip": {
+      "fr": "Il y a une luge de moins que d’enfants : le dernier arrivé a perdu !",
+      "en": "One sled fewer than kids: the last one in loses!"
+     },
+     "length": 150,
+     "chairs": 3,
+     "night": 46,
+     "seed": 4303,
+     "sky": 0.9,
+     "slope": [
+      [
+       30,
+       41
+      ],
+      [
+       100,
+       111
+      ]
+     ],
+     "ice": [
+      [
+       66,
+       73
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       },
+       "z0": 10
+      },
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       },
+       "z0": 16
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.605,
+       0.655
+      ],
+      "traps": 0.45,
+      "double": 0.2,
+      "hesitate": 0.3,
+      "fakeBack": 0.2,
+      "tempt": {
+       "star": 0.3,
+       "recount": 0.3,
+       "fakeRet": 0.2,
+       "max": 1
+      }
+     },
+     "script": {},
+     "hints": [
+      {
+       "on": "start",
+       "text": {
+        "fr": "Attrape une luge ! 🛷",
+        "en": "Grab a sled! 🛷"
+       },
+       "pop": true
+      }
+     ],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 36
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "chairs",
+      "night",
+      "slope",
+      "ice",
+      "fakeBack",
+      "tempt:star",
+      "tempt:recount",
+      "tempt:fakeRet"
+     ],
+     "world": 4,
+     "num": 3
+    },
+    {
+     "id": "w4-4",
+     "emoji": "❄️",
+     "name": {
+      "fr": "Le lac gelé",
+      "en": "The frozen lake"
+     },
+     "tip": {
+      "fr": "Un nuage cache le soleil : regarde son reflet sur le lac gelé !",
+      "en": "A cloud hides the sun: watch his reflection on the frozen lake!"
+     },
+     "length": 145,
+     "night": 46.5,
+     "seed": 4404,
+     "sky": 1.2,
+     "ice": [
+      [
+       40,
+       47
+      ],
+      [
+       90,
+       97
+      ],
+      [
+       124,
+       130
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      },
+      {
+       "id": "lila",
+       "name": "Lila",
+       "kind": "prudent",
+       "look": {
+        "outfit": "vampire",
+        "cape": "#3A0CA3",
+        "capeIn": "#F72585",
+        "body": "#3A0CA3"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.52,
+       0.62
+      ],
+      "turn": [
+       0.645,
+       0.695
+      ],
+      "traps": 0.4,
+      "double": 0.2,
+      "cloud": 0.5,
+      "fakeBack": 0.35,
+      "tempt": {
+       "star": 0.25,
+       "fakeRet": 0.2,
+       "max": 1
+      }
+     },
+     "script": {
+      "1": {
+       "cloud": true
+      },
+      "2": {
+       "cloud": true,
+       "fakeBack": true
+      }
+     },
+     "hints": [
+      {
+       "on": "cloud",
+       "banner": "cloud"
+      }
+     ],
+     "goal": {
+      "type": "quick",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 38
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "rivals",
+      "night",
+      "ice",
+      "cloud",
+      "fakeBack",
+      "tempt:star",
+      "tempt:fakeRet"
+     ],
+     "world": 4,
+     "num": 4
+    },
+    {
+     "id": "w4-5",
+     "emoji": "🚩",
+     "name": {
+      "fr": "Le slalom",
+      "en": "The slalom"
+     },
+     "tip": {
+      "fr": "Descentes et verglas, l’un après l’autre… et une luge de moins que d’enfants !",
+      "en": "Slopes and ice, one after the other… and one sled fewer than kids!"
+     },
+     "length": 145,
+     "chairs": 4,
+     "night": 47.5,
+     "seed": 4505,
+     "sky": 1.4,
+     "slope": [
+      [
+       16,
+       27
+      ],
+      [
+       84,
+       95
+      ]
+     ],
+     "ice": [
+      [
+       48,
+       54
+      ],
+      [
+       116,
+       122
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       }
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       },
+       "z0": 8
+      },
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       },
+       "z0": 14
+      },
+      {
+       "id": "tom",
+       "name": "Tom",
+       "kind": "prudent",
+       "look": {
+        "outfit": "pyjama",
+        "body": "#F4A261",
+        "shorts": "#F4A261",
+        "legs": "#F4A261",
+        "hatC": "#F4A261"
+       },
+       "z0": 22
+      }
+     ],
+     "sun": {
+      "word": [
+       0.51,
+       0.61
+      ],
+      "turn": [
+       0.62,
+       0.67
+      ],
+      "traps": 0.5,
+      "double": 0.3,
+      "hesitate": 0.25,
+      "planeStop": 0.2,
+      "fakeBack": 0.25,
+      "tempt": {
+       "alarm": 0.35,
+       "recount": 0.35,
+       "planeGo": 0.2,
+       "star": 0.25,
+       "fakeRet": 0.25,
+       "max": 2
+      }
+     },
+     "script": {},
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "time",
+      "s": 39
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "chairs",
+      "night",
+      "slope",
+      "ice",
+      "plane",
+      "fakeBack",
+      "tempt:alarm",
+      "tempt:recount",
+      "tempt:planeGo",
+      "tempt:star",
+      "tempt:fakeRet"
+     ],
+     "world": 4,
+     "num": 5
+    },
+    {
+     "id": "w4-6",
+     "emoji": "🏠",
+     "name": {
+      "fr": "Le chalet",
+      "en": "The chalet"
+     },
+     "tip": {
+      "fr": "Nuages, verglas, faux dos : garde ton sang-froid jusqu’au chalet !",
+      "en": "Clouds, ice, fake backs: keep your cool all the way to the chalet!"
+     },
+     "length": 145,
+     "night": 47.5,
+     "seed": 4606,
+     "sky": 1.65,
+     "slope": [
+      [
+       20,
+       31
+      ],
+      [
+       84,
+       95
+      ]
+     ],
+     "ice": [
+      [
+       50,
+       57
+      ],
+      [
+       112,
+       118
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "zoe",
+       "name": "Zoé",
+       "kind": "prudent",
+       "look": {
+        "outfit": "tennis",
+        "stripe": "#7B2CBF",
+        "hatC": "#7B2CBF",
+        "wrist": "#7B2CBF",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.51,
+       0.61
+      ],
+      "turn": [
+       0.6,
+       0.65
+      ],
+      "traps": 0.45,
+      "double": 0.3,
+      "hesitate": 0.25,
+      "cloud": 0.3,
+      "fakeBack": 0.3,
+      "tempt": {
+       "recount": 0.35,
+       "sneeze": 0.25,
+       "fakeRet": 0.25,
+       "star": 0.2,
+       "max": 2
+      }
+     },
+     "script": {},
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 39
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "night",
+      "slope",
+      "ice",
+      "cloud",
+      "fakeBack",
+      "tempt:recount",
+      "tempt:sneeze",
+      "tempt:fakeRet",
+      "tempt:star"
+     ],
+     "world": 4,
+     "num": 6
+    },
+    {
+     "id": "w4-7",
+     "emoji": "🏂",
+     "name": {
+      "fr": "La grande course de la montagne",
+      "en": "The big mountain race"
+     },
+     "tip": {
+      "fr": "5 rivaux, 5 luges, des pentes et du verglas. Ne suis personne !",
+      "en": "5 rivals, 5 sleds, slopes and ice. Follow nobody!"
+     },
+     "length": 145,
+     "chairs": 5,
+     "night": 49,
+     "seed": 4707,
+     "sky": 2,
+     "slope": [
+      [
+       18,
+       29
+      ],
+      [
+       78,
+       89
+      ]
+     ],
+     "ice": [
+      [
+       48,
+       55
+      ],
+      [
+       110,
+       117
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       },
+       "z0": 8
+      },
+      {
+       "id": "sam",
+       "name": "Sam",
+       "kind": "regulier",
+       "look": {
+        "outfit": "dino",
+        "body": "#4CC9F0",
+        "shorts": "#4CC9F0",
+        "legs": "#3AA8CC",
+        "shoes": "#277DA1",
+        "hair": "#4CC9F0",
+        "spikes": "#FFD166"
+       },
+       "z0": 14
+      },
+      {
+       "id": "jade",
+       "name": "Jade",
+       "kind": "regulier",
+       "look": {
+        "outfit": "classic",
+        "body": "#00BBF9",
+        "shorts": "#FFFFFF",
+        "hair": "#E0B04A"
+       },
+       "z0": 20
+      },
+      {
+       "id": "leo",
+       "name": "Léo",
+       "kind": "prudent",
+       "look": {
+        "outfit": "cap",
+        "body": "#06D6A0",
+        "hatC": "#FFFFFF",
+        "shoes": "#FFFFFF"
+       },
+       "z0": 24
+      },
+      {
+       "id": "max",
+       "name": "Max",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "cap",
+        "body": "#E63946",
+        "hatC": "#2B2D42",
+        "shoes": "#FFD166",
+        "hair": "#E0B04A"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.5,
+       0.6
+      ],
+      "turn": [
+       0.595,
+       0.645
+      ],
+      "traps": 0.45,
+      "double": 0.3,
+      "hesitate": 0.25,
+      "cloud": 0.25,
+      "planeStop": 0.15,
+      "fakeBack": 0.25,
+      "tempt": {
+       "herd": 0.35,
+       "alarm": 0.3,
+       "recount": 0.3,
+       "planeGo": 0.15,
+       "star": 0.2,
+       "fakeRet": 0.2,
+       "max": 2
+      }
+     },
+     "script": {
+      "2": {
+       "tempt": [
+        "herd"
+       ]
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 3
+     },
+     "challenge": {
+      "type": "time",
+      "s": 40
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "rivals",
+      "chairs",
+      "night",
+      "slope",
+      "ice",
+      "cloud",
+      "plane",
+      "fakeBack",
+      "tempt:herd",
+      "tempt:alarm",
+      "tempt:recount",
+      "tempt:planeGo",
+      "tempt:star",
+      "tempt:fakeRet"
+     ],
+     "world": 4,
+     "num": 7
+    },
+    {
+     "id": "w4-8",
+     "emoji": "❄️",
+     "boss": true,
+     "bossKind": "neiges",
+     "name": {
+      "fr": "Le Soleil des Neiges",
+      "en": "The Snow Sun"
+     },
+     "tip": {
+      "fr": "Bonnet à pompon et masque de ski : il fait glisser tout le monde !",
+      "en": "Bobble hat and ski goggles: he makes everyone slip!"
+     },
+     "length": 150,
+     "night": 57,
+     "seed": 4808,
+     "sky": 2.3,
+     "slope": [
+      [
+       16,
+       28
+      ],
+      [
+       56,
+       68
+      ],
+      [
+       96,
+       108
+      ]
+     ],
+     "ice": [
+      [
+       36,
+       44
+      ],
+      [
+       76,
+       84
+      ],
+      [
+       116,
+       124
+      ],
+      [
+       134,
+       142
+      ]
+     ],
+     "rivals": [
+      {
+       "id": "ines",
+       "name": "Inès",
+       "kind": "regulier",
+       "look": {
+        "outfit": "straw",
+        "body": "#9B5DE5",
+        "dots": "#FFFFFF",
+        "shorts": "#3A3F66",
+        "hatC": "#FFD166"
+       }
+      },
+      {
+       "id": "hugo",
+       "name": "Hugo",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "classic",
+        "body": "#FF9F1C",
+        "shorts": "#2B2D42",
+        "hair": "#2B1B12"
+       }
+      },
+      {
+       "id": "nino",
+       "name": "Nino",
+       "kind": "fonceur",
+       "look": {
+        "outfit": "tennis",
+        "body": "#FFFFFF",
+        "stripe": "#06D6A0",
+        "hatC": "#06D6A0",
+        "wrist": "#06D6A0",
+        "hair": "#5B3A29"
+       }
+      }
+     ],
+     "sun": {
+      "word": [
+       0.49,
+       0.58
+      ],
+      "turn": [
+       0.58,
+       0.63
+      ],
+      "look": [
+       1.3,
+       2
+      ],
+      "pause": [
+       0.45,
+       0.85
+      ],
+      "traps": 0.45,
+      "double": 0.3,
+      "hesitate": 0.3,
+      "cloud": 0.3,
+      "planeStop": 0.15,
+      "fakeBack": 0.35,
+      "tempt": {
+       "recount": 0.35,
+       "alarm": 0.3,
+       "herd": 0.3,
+       "star": 0.3,
+       "fakeRet": 0.3,
+       "sneeze": 0.2,
+       "max": 2
+      }
+     },
+     "script": {
+      "1": {
+       "cloud": true,
+       "tempt": [
+        "fakeRet"
+       ],
+       "move": {
+        "fr": "LE NUAGE DE NEIGE",
+        "en": "THE SNOW CLOUD"
+       }
+      },
+      "2": {
+       "traps": 2,
+       "hes": true,
+       "tempt": [
+        "star"
+       ],
+       "move": {
+        "fr": "L’AVALANCHE DE PIÈGES",
+        "en": "TRAP AVALANCHE"
+       }
+      },
+      "3": {
+       "tempt": [
+        "recount",
+        "fakeRet"
+       ],
+       "move": {
+        "fr": "LE RECOMPTAGE GLACÉ",
+        "en": "THE ICY RECOUNT"
+       }
+      },
+      "4": {
+       "tempt": [
+        "herd",
+        "star"
+       ],
+       "move": {
+        "fr": "LE TROUPEAU DE SKIEURS",
+        "en": "THE SKIER HERD"
+       }
+      },
+      "5": {
+       "express": true,
+       "turn": 0.8,
+       "tempt": [
+        "sneeze",
+        "star"
+       ],
+       "move": {
+        "fr": "LA DESCENTE EXPRESS",
+        "en": "THE EXPRESS RUN"
+       }
+      },
+      "6": {
+       "cloud": true,
+       "fakeBack": true,
+       "tempt": [
+        "alarm",
+        "star",
+        "fakeRet"
+       ],
+       "move": {
+        "fr": "CACHE-CACHE",
+        "en": "HIDE AND SEEK"
+       }
+      }
+     },
+     "hints": [],
+     "goal": {
+      "type": "top",
+      "n": 2
+     },
+     "challenge": {
+      "type": "time",
+      "s": 48
+     },
+     "mechanics": [
+      "hold",
+      "traps",
+      "hesitate",
+      "express",
+      "rivals",
+      "night",
+      "slope",
+      "ice",
+      "cloud",
+      "plane",
+      "fakeBack",
+      "tempt:*",
+      "boss"
+     ],
+     "world": 4,
+     "num": 8
+    }
+   ],
+   "soon": false,
+   "need": {
+    "world": 3,
+    "stars": 12
+   }
+  },
+  {
+   "id": 5,
+   "emoji": "🌙",
+   "color": "#9B5DE5",
+   "name": {
+    "fr": "La nuit",
+    "en": "The night"
+   },
+   "levels": [],
+   "soon": true
+  }
+ ]
+}

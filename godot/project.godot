@@ -1,0 +1,24 @@
+; Le projet Godot de « 1, 2, 3… SOLEIL ! » (étape 1 : d'abord le moteur des niveaux, sans affichage).
+; Moteur : Godot 4.7 (gratuit). Rendu « Compatibility » (WebGL 2) : c'est celui qui marche sur le web (Poki).
+
+config_version=5
+
+[application]
+
+config/name="1, 2, 3… SOLEIL !"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=390
+window/size/viewport_height=844
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+textures/vram_compression/import_etc2_astc=true
