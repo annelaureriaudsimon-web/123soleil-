@@ -1,5 +1,107 @@
 # Journal des versions
 
+## v2.8 — les personnages 3D dans la version web 🧍
+
+La demande : « tu peux pas mettre les personnages sur la version web ». Après l'étape 2 de Godot, les personnages
+souples n'existaient que dans `essai-godot/`. Le choix fait avant de commencer : **les vrais personnages 3D**, avec les
+mêmes modèles et la même physique souple que la version Godot, **partout** : la course, les rivaux, le casier, la
+carte, les 2 joueurs, le fantôme et l'accueil.
+
+### Ce qui est fait
+- **Les personnages de la version Godot, dans le jeu web** (`js/render/chars3d.js`). Le modèle vient de
+  `godot/blender/runner.py`, allégé pour le web. Il a le même contour noir, la même ombre nette et les 8 tenues avec
+  leurs accessoires (couronne et cape du roi, cape du vampire, capuche et queue du dino, bonnet de nuit, chapeau de
+  paille…). Le numéro du dossard est écrit dans le dos (défi du jour, J1 et J2).
+- **La souplesse** : la physique de `godot/scripts/floppy.gd`, traduite en JavaScript avec la même table de réglages.
+  Quand tu démarres, quand tu t'arrêtes net au « SOLEIL ! » ou pendant la toupie du « OUPS ! », les bras, la tête, l'épi,
+  les rubans, la cape, le bonnet et la queue partent sur leur lancée, puis reviennent en tremblotant. En courant, la
+  cape et les rubans flottent derrière.
+- **Les animations** :
+  - la course, au rythme de la foulée du jeu ;
+  - la statue, bras levés en V ;
+  - le « OUPS ! » ;
+  - grillé : tout le corps tourne au charbon ;
+  - la victoire : toi à la fin d'un niveau, et les rivaux qui font la fête une fois arrivés ;
+  - la toupie du « OUPS ! » fait vraiment tourner le corps.
+- **Partout** :
+  - toi, de dos ;
+  - les rivaux, chacun vu depuis son couloir ;
+  - les 2 joueurs ;
+  - le fantôme, transparent ;
+  - de face : le casier et sa fiche, l'icône de la carte et l'accueil.
+- **Comment ça marche** :
+  - three.js (licence MIT) dessine chaque personnage dans un petit canvas hors de l'écran.
+  - L'image est ensuite recopiée dans le canvas du jeu, à la place et à la taille du dessin d'avant. L'ordre de dessin,
+    les ombres au sol, les étincelles, les prénoms et les bulles ne changent donc pas.
+  - Tous les morceaux d'un personnage forment un seul maillage : 2 dessins par personnage (la couleur, puis le contour).
+- **Toujours rien à télécharger pendant le jeu.** Le jeu marche encore en double-cliquant sur `index.html` :
+  - three.js est réduit à ce qui sert (`js/vendor/three-lite.js`, 585 Ko, avec ses licences) ;
+  - le modèle est compressé et rangé dans le code (`js/render/chars3d-model.js`, 425 Ko) ;
+  - `tools/web3d/build.js` refait ces deux fichiers.
+- **Le build Poki** : `game.js` passe de 713 Ko à 1 756 Ko, et le ZIP de 233 Ko à 522 Ko. C'est moins que les 2 à
+  2,5 Mo annoncés avant de commencer. Toujours « TOUT EST OK » : sous 8 Mo, aucune adresse externe, aucun `console.log`.
+
+### Le filet de sécurité : le dessin d'avant
+Le dessin d'avant (en 2D) reste dans le jeu. Il revient tout seul dans ces cas :
+- sans WebGL 2 (vieux appareils), ou si le chargement rate ;
+- **sans vraie carte graphique**, quand WebGL est dessiné par le processeur (SwiftShader, llvmpipe…). La 3D y serait
+  très lente, donc le modèle n'est même pas chargé ;
+- **si l'appareil est trop lent** : il est déjà en qualité basse et la 3D prend encore plus de 9 ms par image pendant
+  2,5 s. Le dessin d'avant revient alors jusqu'au rechargement de la page ;
+- `?chars=2d` dans l'adresse force le dessin d'avant ; `?chars=3d` force la 3D (pour les essais).
+
+### Aussi
+- **Le dossard suit maintenant le dos arrondi.** Avant, la chemise passait au travers. C'est corrigé aussi dans la
+  version Godot : `runner.glb` et `essai-godot/` ont été refaits.
+- **Corrigé (le défaut existait depuis la v2.4)** : en qualité moyenne et basse, les textes qui s'envolent
+  (« 🛷 Inès s'assoit · encore 2 », « Max GRILLÉ ! »…) étaient retirés au hasard, comme la poussière. Ces textes servent
+  à jouer : ils ne sont plus jamais retirés. Le défaut a été trouvé parce qu'un test ratait quand l'ordinateur de test
+  ralentissait.
+- **three.js et le hasard** : three.js tire ses identifiants internes au hasard. Il a maintenant son propre petit
+  générateur, pour ne pas changer le hasard visuel du jeu.
+
+### Les chiffres (ordinateur de test, sans carte graphique)
+- **Le modèle web** : 30 146 triangles, toutes les tenues comprises. Le modèle Godot en a 76 020. L'allègement vient
+  de `RUNNER_LOD=0.6` (`godot/blender/toolkit.py`).
+- **Le travail du processeur** (les poses et la physique souple) : de 0,10 à 0,16 ms par personnage et par image.
+- **Le dessin 3D lui-même** n'a pas pu être mesuré sur une vraie carte graphique. Sans elle, il prend environ 22 ms par
+  personnage : c'est pour ça que le jeu garde le dessin d'avant sur ces machines.
+- **Le chargement** : sur l'ordinateur de test, les personnages 3D sont prêts en même temps que la page, vers 0,35 s.
+  Sans carte graphique, la page met environ 10 ms de plus à se charger qu'en v2.7.
+
+### Tests
+- `test_levels.py` : 143 vérifications, dont 3 nouvelles. La 3D est forcée (cet ordinateur n'a pas de vraie carte
+  graphique) et le test vérifie trois choses :
+  - toi et les rivaux du 1-7 sont bien dessinés en 3D ;
+  - les poses et la physique demandent moins de 0,5 ms par personnage ;
+  - l'image coûte au plus 1,5 ms de plus que le dessin d'avant, les deux étant mesurés en alternance.
+  - **Résultat : 142/143.** Le seul rouge est l'ancien test du temps par image (8 ms visées au 1-7) : 9,5 ms. Il est
+    rouge aussi pour la v2.7 sur cette machine aujourd'hui. En alternance, 4 essais chacun : v2.7 de 8,5 à 10,2 ms,
+    v2.8 de 8,2 à 9,6 ms. Le chemin du dessin d'avant est identique (voir `compare_frames.py`) : c'est la machine,
+    comme en v2.6.
+- `test_poki.py` : **173/173**. Un défaut du test est corrigé : l'attente du chargement regardait à chaque image du
+  navigateur, alors que certains tests coupent les images. Elle ne pouvait donc réussir qu'au tout premier coup d'œil.
+  Elle regarde maintenant toutes les 50 ms.
+- `compare_frames.py` contre la v2.7 : **94/94 images identiques et 94/94 états de partie identiques.** Sur
+  l'ordinateur de test, le jeu garde le dessin d'avant. Le test prouve donc que le filet de sécurité est exactement
+  l'ancien dessin, et que rien n'a changé dans la partie.
+- Simulation : **199/199**, exactement les mêmes chiffres qu'en v2.7.
+- `test_godot.py` : **8/8, 7/7 et 11/11** (avec le dossard corrigé).
+- Build Poki : TOUT EST OK.
+- **Vérifié à l'œil**, dans Chrome sans carte graphique, avec `?chars=3d` :
+  - la course, les rivaux, la statue, grillé, la victoire ;
+  - le casier (les 8 tenues), la fiche du roi, la carte ;
+  - la course libre et les 2 joueurs ;
+  - le build Poki.
+- **La vidéo** a été enregistrée image par image, en avançant l'horloge du jeu à la main : l'ordinateur de test est trop
+  lent pour la 3D en temps réel.
+
+### Pas encore vérifié
+- **Sur un vrai téléphone, avec une vraie carte graphique** : la fluidité, et si le filet de sécurité se déclenche trop
+  ou pas assez. Sur iPhone, recopier l'image 3D dans le canvas peut coûter plus cher : le filet de sécurité est là pour
+  ça. Voir les vérifications rapides dans `docs/TESTS.md`.
+- **La lisibilité** : on doit toujours voir d'un coup d'œil qui est arrêté, qui court et qui est grillé.
+
 ## Godot, étape 2 — les personnages souples (la version web ne change pas)
 
 La demande : se concentrer sur les personnages (le soleil reste comme il est), avec une capture et une vidéo du jeu
