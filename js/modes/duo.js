@@ -198,7 +198,8 @@ function drawRacers(camZ) {                        // J1 (rouge) à gauche, J2 (
     const sc = Lt.F / dz, side = r.i ? 1 : -1, x = Lt.cx + (side * DUO_LANE + r.jx) * sc, y = yAt(dz);
     const dzk = clamp((r.toast - 0.3) / 0.4, 0, 1);  // v2.7 : grillé, des étincelles tournent autour de la tête
     S.drawDizzy(S.ctx, x, y - 1.47 * sc, sc, dzk, true);
-    drawRunnerFig(S.ctx, x, y, sc, { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, lit: true },
+    drawRunnerFig(S.ctx, x, y, sc, { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, lit: true,
+      key: 'duo' + r.i, z: r.z, lane: side * DUO_LANE, dz, turn: side * 0.5 },
                   OUTFITS[r.i], false, String(r.i + 1));
     S.drawDizzy(S.ctx, x, y - 1.47 * sc, sc, dzk, false);
     const gap = Math.round(r.z - zMin), name = L.pName[r.i];

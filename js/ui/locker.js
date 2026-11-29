@@ -47,7 +47,7 @@ function renderPanel() {
     c.width = 160; c.height = 190;
     const g = c.getContext('2d');
     drawStage(g, 160, 190);
-    drawRunnerFig(g, 80, 178, 100, { sp: 0, ph: 0, st: 0, t: 0 }, o, false, String(DAY));
+    drawRunnerFig(g, 80, 178, 100, { sp: 0, ph: 0, st: 0, t: 0, key: 'locker', view: 'front' }, o, false, String(DAY));
     b.appendChild(c);
     const n = document.createElement('span'); n.className = 'on'; n.textContent = tr(o); b.appendChild(n);
     const p = document.createElement('span'); p.className = 'op';
@@ -93,7 +93,7 @@ function openFiche(o) {
     + `</div>`;
   const g = fiche.querySelector('canvas').getContext('2d');
   drawStage(g, 200, 230);
-  drawRunnerFig(g, 100, 216, 124, { sp: 0, ph: 0, st: 0, t: 0 }, o, false, String(DAY));
+  drawRunnerFig(g, 100, 216, 124, { sp: 0, ph: 0, st: 0, t: 0, key: 'locker', view: 'front' }, o, false, String(DAY));
   fiche.classList.remove('hide');
   setTimeout(() => fiche.classList.add('armed'), 250);   // pas de clic par erreur sur la fiche qui s'ouvre
 }

@@ -5,7 +5,7 @@
    les dégradés ni l'ombre longue. Basse : le dessin d'avant (render/quality.js). Rien ici ne change ce qui sert à jouer. */
 (function (S) {
 'use strict';
-const { FONT, INK, SKIN, TAU, VMAX0, outfitById, OUTFITS, clamp, lerp, mix, hash, DAY, Lt, ghostZ, rrp, yAt, pal } = S;   // déjà chargés
+const { FONT, INK, SKIN, TAU, VMAX0, CAM_BACK, outfitById, OUTFITS, clamp, lerp, mix, hash, DAY, Lt, ghostZ, rrp, yAt, pal } = S;   // déjà chargés
 
 // ---------- v2.7 : la lumière (calculée une fois par image, render/scene.js) ----------
 // Le soleil est droit devant : le soir (et un peu le matin), il est bas, les ombres s'allongent vers nous
@@ -89,6 +89,13 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
   if (fancy && lk > 0.02 && light.len > 0.05) longShadow(g, x, y, lk);
   if (sh) { g.fillStyle = sh.contact; g.beginPath(); g.ellipse(0, 0, 0.46, 0.12, 0, 0, TAU); g.fill(); }
   else if (!ghostMode) { g.fillStyle = 'rgba(0,0,0,0.2)'; g.beginPath(); g.ellipse(0, 0, 0.42, 0.1, 0, 0, TAU); g.fill(); }
+  if (S.Chars3D && S.Chars3D.ok) {                   // v2.8 : le personnage en vraie 3D (render/chars3d.js), sur son ombre
+    g.restore();
+    if (S.Chars3D.draw(g, x, y, s, P, O, ghostMode, bibText)) return;
+    g.save(); g.translate(x, y); g.scale(s, s * (1 + (P.breathe || 0)));   // raté : le dessin d'avant
+    if (ghostMode) g.globalAlpha *= 0.45;
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ink; g.lineWidth = lw;
+  }
   if (sp > 0.05 && st < 0.5) g.rotate(Math.sin(ph) * 0.03 * sp * (1 - st * 2));   // v2.7 : il se balance d'un pied sur l'autre
   const hipY = -0.5 - bob, top = -1.02 - bob, hy = top - 0.17;
   for (const sd of [-1, 1]) {                        // jambes
@@ -237,7 +244,8 @@ function drawRunner() {
   drawDizzy(S.ctx, x, Lt.yFeet - Lt.s * 1.47, Lt.s, dz, true);
   drawRunnerFig(S.ctx, x, Lt.yFeet, Lt.s,
     { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, slide: r.slide, lit: S.state !== 'title',
-      breathe: S.state === 'title' ? Math.sin(S.gtime * 3) * 0.015 : 0 },
+      breathe: S.state === 'title' ? Math.sin(S.gtime * 3) * 0.015 : 0,
+      key: 'me', z: r.z, dz: CAM_BACK, yaw: S.runnerYaw || 0, win: !!S.runnerWin },   // v2.8 : pour la 3D (render/chars3d.js)
     outfitById(S.wornOutfit()), false, S.state === 'title' || S.mode === 'daily' ? String(DAY) : '');
   drawDizzy(S.ctx, x, Lt.yFeet - Lt.s * 1.47, Lt.s, dz, false);
 }
@@ -252,7 +260,8 @@ function ghostPos(camZ) {                            // où dessiner le fantôme
 function drawGhost(gp) {
   const v = Math.max(0, (ghostZ(S.runT + 0.05) || gp.gz) - (ghostZ(Math.max(0, S.runT - 0.05)) || gp.gz)) / 0.1;
   S.ghostLast = gp;
-  drawRunnerFig(S.ctx, gp.x, gp.y, gp.s, { sp: clamp(v / VMAX0, 0, 1), ph: gp.gz * 1.6, st: 0, t: S.gtime }, OUTFITS[0], true);
+  drawRunnerFig(S.ctx, gp.x, gp.y, gp.s, { sp: clamp(v / VMAX0, 0, 1), ph: gp.gz * 1.6, st: 0, t: S.gtime,
+    key: 'ghost', z: gp.gz, lane: 0.62, dz: gp.dz }, OUTFITS[0], true);
 }
 
 Object.assign(S, { drawRunnerFig, drawRunner, ghostPos, drawGhost, updateLight, drawDizzy, light });

@@ -44,10 +44,12 @@ function drawRivals(near) {
         ph = rv.burnT * 26; sp = 0.7 * k;
       }
     }
-    if (rv.state === 'done') g.translate(0, -Math.abs(Math.sin(S.gtime * 9 + rv.idx)) * 0.2 * p.sc);   // il saute de joie
+    const fete = rv.state === 'done' && rv.v < 1.5;
+    if (rv.state === 'done' && !(S.Chars3D && S.Chars3D.ok)) g.translate(0, -Math.abs(Math.sin(S.gtime * 9 + rv.idx)) * 0.2 * p.sc);   // il saute de joie (en 3D : son animation)
     const dzk = rv.state === 'grilled' && p.sc > LABEL_SC * 0.6 ? clamp((rv.toast - 0.3) / 0.4, 0, 1) : 0;   // v2.7 : grillé, ça tourne
     S.drawDizzy(g, p.x, p.y - 1.47 * p.sc, p.sc, dzk, true);
-    drawRunnerFig(g, p.x, p.y, p.sc, { sp, ph, st: rv.statue, tz: rv.toast, t: S.gtime, lit: true }, rivalOutfit(rv), false, '');
+    drawRunnerFig(g, p.x, p.y, p.sc, { sp, ph, st: rv.statue, tz: rv.toast, t: S.gtime, lit: true,
+      key: 'rv' + rv.idx, z: rv.z, lane: rv.lane, dz: p.dz, win: fete, turn: rv.lane < 0 ? -0.5 : 0.5 }, rivalOutfit(rv), false, '');
     S.drawDizzy(g, p.x, p.y - 1.47 * p.sc, p.sc, dzk, false);
     g.restore();
     if (rv.state === 'grilled' && rv.anim === 'stomp' && rv.burnT > 0.4 && p.sc > LABEL_SC) {   // petite vapeur de colère
