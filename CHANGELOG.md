@@ -1,5 +1,65 @@
 # Journal des versions
 
+## Godot, étape 1 — le jeu en 3D, avec Blender et Godot (la version web ne change pas)
+
+La demande : des personnages plus « souples », dans un vrai style de dessin animé, faits avec **Blender** et
+**Godot** (le premier essai en 2D était raté). Avant de commencer, 4 questions, et les réponses :
+- Blender pour les modèles **et** tout le jeu refait dans Godot ;
+- le style : **3D douce et colorée** ;
+- le visage : **vu de trois quarts** (pendant la course, on voit un peu son visage de côté) ;
+- à refaire : le coureur et les rivaux (avec les 8 tenues du casier), le soleil (visage, rayons, expressions) et les
+  décors (cour, parc, plage, montagne).
+
+C'est un gros chantier, fait par étapes (une PR par étape). La version web reste celle qui est en ligne tant que la
+version Godot n'est pas au moins aussi complète.
+
+### Étape 1 : ce qui est fait
+- **Les outils**, gratuits : Blender 5.3 (les modèles sont écrits en Python : `godot/blender/`) et Godot 4.7 (rendu
+  « compatibilité », WebGL 2, sans fils d'exécution : pas besoin des réglages spéciaux du serveur, donc prévu pour
+  GitHub Pages et Poki ; essayé ici dans Chrome).
+- **Le coureur** (`runner.py`) : grosse tête ronde, grands yeux brillants, joues roses, frange, mèches dans la nuque et
+  épi en crochet ; un squelette et 5 animations (course, repos, statue, grillé, victoire). Les tenues changent les
+  couleurs ; la casquette, le bandeau, les poignets, la bande et le dossard s'affichent ou non. **Les enfants de la
+  cour** (Léo, Zoé, Hugo, Jade, Max) sont prêts.
+- **Le soleil** (`sun.py`) : de dos, l'épi en spirale ; il se retourne vraiment ; 5 humeurs (calme, il chante, il
+  surveille avec les paupières à moitié fermées, fâché avec les yeux rouges, il rit la bouche grande ouverte) ;
+  12 rayons en deux tons qui ne tournent qu'au vrai retour (le « ding », avec l'anneau vert) et quand on gagne.
+- **La cour** (`cour.py`) : piste corail avec ses couloirs, ligne de départ, damier et arche d'arrivée, herbe,
+  barrières, arbres, buissons, fleurs, bancs, panier de basket, l'école au fond, collines et nuages (qui passent
+  derrière le soleil, jamais devant).
+- **Le rendu doux** (`shaders/soft_toon.gdshader`) : ombre teintée de lilas, petit reflet, liseré de lumière.
+- **Le niveau 1-1 jouable** (`scripts/level.gd`, `scripts/hud.gd`) :
+  - le moteur est **traduit ligne à ligne** de `js/game/` (mêmes réglages, mêmes dés dans le même ordre, mêmes calculs
+    sur 32 bits) : la partie se déroule **exactement** comme dans la version web ;
+  - la carte d'intro, le chant (étoile « POW » derrière le vrai signal, mot piège rayé), « OUF ! », « OUPS ! » et la
+    toupie, la bannière « PIÈGE ! », « DÉPART ÉCLAIR ! », la barre jusqu'à l'arrivée avec les rivaux, ta place, la
+    main ou la touche Espace du tutoriel, les rivaux qui arrivent, la fête et les résultats (étoiles une par une,
+    classement, Rejouer) ;
+  - **les 6 langues**, avec les textes de la version web (`tools/export_i18n.js` les copie : rien n'est réécrit) ;
+  - comme dans la version web, **rien ne passe devant le visage du soleil** : un petit texte qui tomberait dessus
+    descend juste sous lui (le chant reste au-dessus).
+- **La caméra** : derrière toi et un peu sur la droite ; ta tête tourne vers elle, et on voit un peu ton visage de
+  côté. Le soleil est toujours au même endroit du ciel, juste au-dessus de l'horizon, en portrait comme en paysage.
+  Toi, tu cours dans le couloir de droite, les rivaux à ta gauche : en 3D, ils ne te cachent jamais.
+
+### Les chiffres
+- **Moteur identique** à la version web sur 8 essais (`tools/tests/test_godot.py`) ; le 1-1 joué jusqu'aux résultats
+  dans les 6 langues, sans erreur, et le « OUPS ! » au bon moment : **8/8 et 7/7**.
+- **Poids** de la version web Godot (`essai-godot/`) : 42,8 Mo, dont le moteur 39,5 Mo ; **environ 13 Mo à
+  télécharger** une fois compressé (gzip). C'est surtout le moteur Godot : on pourra le réduire plus tard (un moteur
+  compilé sans les parties inutiles). La version web actuelle, elle, fait moins de 1 Mo.
+- `tools/export_godot.py` refait `essai-godot/` et y met les licences à livrer avec le jeu (Godot et ses composants,
+  la police Fredoka).
+
+### Pas encore fait (prochaines étapes)
+- Les sons et la musique.
+- Les accessoires des 5 tenues spéciales (chapeau de paille, pyjama, vampire, dino, roi) : elles ont pour l'instant
+  leurs couleurs, sans accessoire.
+- Les autres niveaux, le parc, la plage et la montagne, les tentations du monde 2, les boss, la carte, le casier, les
+  missions, la course infinie, le défi du jour, les 2 joueurs, la sauvegarde, le SDK Poki.
+- Les émojis des textes sont enlevés (la police n'en a pas) : ils reviendront en dessins.
+- Pas encore essayé sur un vrai téléphone (seulement dans Chrome, sans carte graphique).
+
 ## v2.7 — les graphismes ✨
 
 La demande : retravailler les graphismes dans le code (le coureur, les rivaux, le soleil avec ombres, reflets et

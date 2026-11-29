@@ -1,0 +1,2769 @@
+{
+ "note": "Fabriqué par tools/export_i18n.js à partir de js/core/i18n*.js, js/core/lang/*.js et levels/*.js : ne pas modifier à la main.",
+ "langs": [
+  {
+   "code": "fr",
+   "name": "Français"
+  },
+  {
+   "code": "en",
+   "name": "English"
+  },
+  {
+   "code": "es",
+   "name": "Español"
+  },
+  {
+   "code": "pt",
+   "name": "Português"
+  },
+  {
+   "code": "de",
+   "name": "Deutsch"
+  },
+  {
+   "code": "it",
+   "name": "Italiano"
+  }
+ ],
+ "ui": {
+  "fr": {
+   "ouf": "OUF !",
+   "oops": "OUPS !",
+   "letGo": "LÂCHE !",
+   "holdWord": "MAINTIENS",
+   "go": "GO !",
+   "trapped": "PIÉGÉ !",
+   "notTrapped": "PAS PIÉGÉ !",
+   "heh": "HÉ HÉ !",
+   "haha": "HA HA !",
+   "hmm": "HMM…",
+   "caught": "GRILLÉ !",
+   "trapTitle": "PIÈGE !",
+   "winTitle": "BRAVO !",
+   "you": "Toi",
+   "notIn": "pas arrivé",
+   "nextBtn": "Suivant",
+   "retryBtn": "Rejouer",
+   "mapBtn": "Carte",
+   "goalDone": "Finis le niveau",
+   "tapStart": "Touche pour commencer",
+   "keyStart": "Clic ou Espace pour commencer",
+   "title1": "1, 2, 3…",
+   "title2": "SOLEIL !",
+   "langLbl": "Langue",
+   "oopsSun": "VU !",
+   "failTap": "Touche pour réessayer",
+   "keyRetry": "Clic ou Espace pour réessayer",
+   "quickStart": "DÉPART ÉCLAIR !",
+   "failWhyRunning": "Tu courais encore ! Lâche dès que tu lis « SOLEIL ! »",
+   "decimal": ",",
+   "spaceKey": "ESPACE",
+   "levelN": "Niveau {n}",
+   "rivalBurnt": "{p} GRILLÉ !",
+   "rivalBack": "{p} repart du début",
+   "toGo": "{m} m",
+   "trapSub": "Il n’a pas dit SOLEIL 😏",
+   "failAlmost": "À {m} m de l’arrivée !",
+   "late": "Lâché {s} s trop tard !",
+   "early": "Reparti {s} s trop tôt !",
+   "rivalDone": [
+    "🏁 {p} 1er",
+    "🏁 {p} 2e",
+    "🏁 {p} 3e",
+    "🏁 {p} 4e",
+    "🏁 {p} 5e",
+    "🏁 {p} 6e",
+    "🏁 {p} 7e",
+    "🏁 {p} 8e"
+   ],
+   "passed": [
+    "▲ 1er",
+    "▲ 2e",
+    "▲ 3e",
+    "▲ 4e",
+    "▲ 5e",
+    "▲ 6e",
+    "▲ 7e",
+    "▲ 8e"
+   ],
+   "passedBy": [
+    "▼ 1er",
+    "▼ 2e",
+    "▼ 3e",
+    "▼ 4e",
+    "▼ 5e",
+    "▼ 6e",
+    "▼ 7e",
+    "▼ 8e"
+   ],
+   "posOf": [
+    [
+     "1er/1",
+     "1er/2",
+     "1er/3",
+     "1er/4",
+     "1er/5",
+     "1er/6",
+     "1er/7",
+     "1er/8"
+    ],
+    [
+     "2e/1",
+     "2e/2",
+     "2e/3",
+     "2e/4",
+     "2e/5",
+     "2e/6",
+     "2e/7",
+     "2e/8"
+    ],
+    [
+     "3e/1",
+     "3e/2",
+     "3e/3",
+     "3e/4",
+     "3e/5",
+     "3e/6",
+     "3e/7",
+     "3e/8"
+    ],
+    [
+     "4e/1",
+     "4e/2",
+     "4e/3",
+     "4e/4",
+     "4e/5",
+     "4e/6",
+     "4e/7",
+     "4e/8"
+    ],
+    [
+     "5e/1",
+     "5e/2",
+     "5e/3",
+     "5e/4",
+     "5e/5",
+     "5e/6",
+     "5e/7",
+     "5e/8"
+    ],
+    [
+     "6e/1",
+     "6e/2",
+     "6e/3",
+     "6e/4",
+     "6e/5",
+     "6e/6",
+     "6e/7",
+     "6e/8"
+    ],
+    [
+     "7e/1",
+     "7e/2",
+     "7e/3",
+     "7e/4",
+     "7e/5",
+     "7e/6",
+     "7e/7",
+     "7e/8"
+    ],
+    [
+     "8e/1",
+     "8e/2",
+     "8e/3",
+     "8e/4",
+     "8e/5",
+     "8e/6",
+     "8e/7",
+     "8e/8"
+    ]
+   ]
+  },
+  "en": {
+   "ouf": "PHEW!",
+   "oops": "OOPS!",
+   "letGo": "LET GO!",
+   "holdWord": "HOLD",
+   "go": "GO!",
+   "trapped": "FOOLED!",
+   "notTrapped": "NOT FOOLED!",
+   "heh": "HEH HEH!",
+   "haha": "HA HA!",
+   "hmm": "HMM…",
+   "caught": "TOASTED!",
+   "trapTitle": "TRAP!",
+   "winTitle": "WELL DONE!",
+   "you": "You",
+   "notIn": "not in",
+   "nextBtn": "Next",
+   "retryBtn": "Replay",
+   "mapBtn": "Map",
+   "goalDone": "Finish the level",
+   "tapStart": "Tap to start",
+   "keyStart": "Click or Space to start",
+   "title1": "1, 2, 3…",
+   "title2": "RED LIGHT!",
+   "langLbl": "Language",
+   "oopsSun": "SEEN!",
+   "failTap": "Tap to try again",
+   "keyRetry": "Click or Space to try again",
+   "quickStart": "LIGHTNING START!",
+   "failWhyRunning": "You were still running! Let go as soon as you read “RED LIGHT!”",
+   "decimal": ".",
+   "spaceKey": "SPACE",
+   "levelN": "Level {n}",
+   "rivalBurnt": "{p} TOASTED!",
+   "rivalBack": "{p} starts over",
+   "toGo": "{m} m",
+   "trapSub": "It didn’t say RED LIGHT 😏",
+   "failAlmost": "{m} m from the finish!",
+   "late": "Released {s} s too late!",
+   "early": "Moved {s} s too early!",
+   "rivalDone": [
+    "🏁 {p} 1st",
+    "🏁 {p} 2nd",
+    "🏁 {p} 3rd",
+    "🏁 {p} 4th",
+    "🏁 {p} 5th",
+    "🏁 {p} 6th",
+    "🏁 {p} 7th",
+    "🏁 {p} 8th"
+   ],
+   "passed": [
+    "▲ 1st",
+    "▲ 2nd",
+    "▲ 3rd",
+    "▲ 4th",
+    "▲ 5th",
+    "▲ 6th",
+    "▲ 7th",
+    "▲ 8th"
+   ],
+   "passedBy": [
+    "▼ 1st",
+    "▼ 2nd",
+    "▼ 3rd",
+    "▼ 4th",
+    "▼ 5th",
+    "▼ 6th",
+    "▼ 7th",
+    "▼ 8th"
+   ],
+   "posOf": [
+    [
+     "1st/1",
+     "1st/2",
+     "1st/3",
+     "1st/4",
+     "1st/5",
+     "1st/6",
+     "1st/7",
+     "1st/8"
+    ],
+    [
+     "2nd/1",
+     "2nd/2",
+     "2nd/3",
+     "2nd/4",
+     "2nd/5",
+     "2nd/6",
+     "2nd/7",
+     "2nd/8"
+    ],
+    [
+     "3rd/1",
+     "3rd/2",
+     "3rd/3",
+     "3rd/4",
+     "3rd/5",
+     "3rd/6",
+     "3rd/7",
+     "3rd/8"
+    ],
+    [
+     "4th/1",
+     "4th/2",
+     "4th/3",
+     "4th/4",
+     "4th/5",
+     "4th/6",
+     "4th/7",
+     "4th/8"
+    ],
+    [
+     "5th/1",
+     "5th/2",
+     "5th/3",
+     "5th/4",
+     "5th/5",
+     "5th/6",
+     "5th/7",
+     "5th/8"
+    ],
+    [
+     "6th/1",
+     "6th/2",
+     "6th/3",
+     "6th/4",
+     "6th/5",
+     "6th/6",
+     "6th/7",
+     "6th/8"
+    ],
+    [
+     "7th/1",
+     "7th/2",
+     "7th/3",
+     "7th/4",
+     "7th/5",
+     "7th/6",
+     "7th/7",
+     "7th/8"
+    ],
+    [
+     "8th/1",
+     "8th/2",
+     "8th/3",
+     "8th/4",
+     "8th/5",
+     "8th/6",
+     "8th/7",
+     "8th/8"
+    ]
+   ]
+  },
+  "es": {
+   "ouf": "¡UF!",
+   "oops": "¡UY!",
+   "letGo": "¡SUELTA!",
+   "holdWord": "MANTÉN",
+   "go": "¡YA!",
+   "trapped": "¡TRAMPA!",
+   "notTrapped": "¡NO CAÍSTE!",
+   "heh": "¡JE, JE!",
+   "haha": "¡JA, JA!",
+   "hmm": "MMM…",
+   "caught": "¡PILLADO!",
+   "trapTitle": "¡TRAMPA!",
+   "winTitle": "¡BRAVO!",
+   "you": "Tú",
+   "notIn": "no llegó",
+   "nextBtn": "Siguiente",
+   "retryBtn": "Repetir",
+   "mapBtn": "Mapa",
+   "goalDone": "Termina el nivel",
+   "tapStart": "Toca para empezar",
+   "keyStart": "Clic o Espacio para empezar",
+   "title1": "1, 2, 3…",
+   "title2": "¡POLLITO!",
+   "langLbl": "Idioma",
+   "oopsSun": "¡VISTO!",
+   "failTap": "Toca para reintentar",
+   "keyRetry": "Clic o Espacio para reintentar",
+   "quickStart": "¡SALIDA RELÁMPAGO!",
+   "failWhyRunning": "¡Seguías corriendo! Suelta en cuanto leas «¡POLLITO!»",
+   "decimal": ",",
+   "spaceKey": "ESPACIO",
+   "levelN": "Nivel {n}",
+   "rivalBurnt": "¡{p} PILLADO!",
+   "rivalBack": "{p} vuelve a empezar",
+   "toGo": "{m} m",
+   "trapSub": "No dijo POLLITO 😏",
+   "failAlmost": "¡A {m} m de la meta!",
+   "late": "¡Soltaste {s} s tarde!",
+   "early": "¡Arrancaste {s} s antes de tiempo!",
+   "rivalDone": [
+    "🏁 {p} 1.º",
+    "🏁 {p} 2.º",
+    "🏁 {p} 3.º",
+    "🏁 {p} 4.º",
+    "🏁 {p} 5.º",
+    "🏁 {p} 6.º",
+    "🏁 {p} 7.º",
+    "🏁 {p} 8.º"
+   ],
+   "passed": [
+    "▲ 1.º",
+    "▲ 2.º",
+    "▲ 3.º",
+    "▲ 4.º",
+    "▲ 5.º",
+    "▲ 6.º",
+    "▲ 7.º",
+    "▲ 8.º"
+   ],
+   "passedBy": [
+    "▼ 1.º",
+    "▼ 2.º",
+    "▼ 3.º",
+    "▼ 4.º",
+    "▼ 5.º",
+    "▼ 6.º",
+    "▼ 7.º",
+    "▼ 8.º"
+   ],
+   "posOf": [
+    [
+     "1/1",
+     "1/2",
+     "1/3",
+     "1/4",
+     "1/5",
+     "1/6",
+     "1/7",
+     "1/8"
+    ],
+    [
+     "2/1",
+     "2/2",
+     "2/3",
+     "2/4",
+     "2/5",
+     "2/6",
+     "2/7",
+     "2/8"
+    ],
+    [
+     "3/1",
+     "3/2",
+     "3/3",
+     "3/4",
+     "3/5",
+     "3/6",
+     "3/7",
+     "3/8"
+    ],
+    [
+     "4/1",
+     "4/2",
+     "4/3",
+     "4/4",
+     "4/5",
+     "4/6",
+     "4/7",
+     "4/8"
+    ],
+    [
+     "5/1",
+     "5/2",
+     "5/3",
+     "5/4",
+     "5/5",
+     "5/6",
+     "5/7",
+     "5/8"
+    ],
+    [
+     "6/1",
+     "6/2",
+     "6/3",
+     "6/4",
+     "6/5",
+     "6/6",
+     "6/7",
+     "6/8"
+    ],
+    [
+     "7/1",
+     "7/2",
+     "7/3",
+     "7/4",
+     "7/5",
+     "7/6",
+     "7/7",
+     "7/8"
+    ],
+    [
+     "8/1",
+     "8/2",
+     "8/3",
+     "8/4",
+     "8/5",
+     "8/6",
+     "8/7",
+     "8/8"
+    ]
+   ]
+  },
+  "pt": {
+   "ouf": "UFA!",
+   "oops": "OPA!",
+   "letGo": "SOLTA!",
+   "holdWord": "SEGURE",
+   "go": "JÁ!",
+   "trapped": "CAIU!",
+   "notTrapped": "NÃO CAIU!",
+   "heh": "HE HE!",
+   "haha": "HA HA!",
+   "hmm": "HUMM…",
+   "caught": "PEGO!",
+   "trapTitle": "ARMADILHA!",
+   "winTitle": "MANDOU BEM!",
+   "you": "Você",
+   "notIn": "não chegou",
+   "nextBtn": "Próxima",
+   "retryBtn": "Repetir",
+   "mapBtn": "Mapa",
+   "goalDone": "Termine a fase",
+   "tapStart": "Toque para começar",
+   "keyStart": "Clique ou Espaço para começar",
+   "title1": "1, 2, 3…",
+   "title2": "BATATINHA!",
+   "langLbl": "Idioma",
+   "oopsSun": "VI!",
+   "failTap": "Toque para tentar de novo",
+   "keyRetry": "Clique ou Espaço para tentar de novo",
+   "quickStart": "LARGADA RELÂMPAGO!",
+   "failWhyRunning": "Você ainda estava correndo! Solte assim que ler “BATATINHA!”",
+   "decimal": ",",
+   "spaceKey": "ESPAÇO",
+   "levelN": "Fase {n}",
+   "rivalBurnt": "{p} PEGO!",
+   "rivalBack": "{p} volta ao começo",
+   "toGo": "{m} m",
+   "trapSub": "Ele não disse BATATINHA 😏",
+   "failAlmost": "A {m} m da chegada!",
+   "late": "Soltou {s} s atrasado!",
+   "early": "Saiu {s} s cedo demais!",
+   "rivalDone": [
+    "🏁 {p} 1º",
+    "🏁 {p} 2º",
+    "🏁 {p} 3º",
+    "🏁 {p} 4º",
+    "🏁 {p} 5º",
+    "🏁 {p} 6º",
+    "🏁 {p} 7º",
+    "🏁 {p} 8º"
+   ],
+   "passed": [
+    "▲ 1º",
+    "▲ 2º",
+    "▲ 3º",
+    "▲ 4º",
+    "▲ 5º",
+    "▲ 6º",
+    "▲ 7º",
+    "▲ 8º"
+   ],
+   "passedBy": [
+    "▼ 1º",
+    "▼ 2º",
+    "▼ 3º",
+    "▼ 4º",
+    "▼ 5º",
+    "▼ 6º",
+    "▼ 7º",
+    "▼ 8º"
+   ],
+   "posOf": [
+    [
+     "1/1",
+     "1/2",
+     "1/3",
+     "1/4",
+     "1/5",
+     "1/6",
+     "1/7",
+     "1/8"
+    ],
+    [
+     "2/1",
+     "2/2",
+     "2/3",
+     "2/4",
+     "2/5",
+     "2/6",
+     "2/7",
+     "2/8"
+    ],
+    [
+     "3/1",
+     "3/2",
+     "3/3",
+     "3/4",
+     "3/5",
+     "3/6",
+     "3/7",
+     "3/8"
+    ],
+    [
+     "4/1",
+     "4/2",
+     "4/3",
+     "4/4",
+     "4/5",
+     "4/6",
+     "4/7",
+     "4/8"
+    ],
+    [
+     "5/1",
+     "5/2",
+     "5/3",
+     "5/4",
+     "5/5",
+     "5/6",
+     "5/7",
+     "5/8"
+    ],
+    [
+     "6/1",
+     "6/2",
+     "6/3",
+     "6/4",
+     "6/5",
+     "6/6",
+     "6/7",
+     "6/8"
+    ],
+    [
+     "7/1",
+     "7/2",
+     "7/3",
+     "7/4",
+     "7/5",
+     "7/6",
+     "7/7",
+     "7/8"
+    ],
+    [
+     "8/1",
+     "8/2",
+     "8/3",
+     "8/4",
+     "8/5",
+     "8/6",
+     "8/7",
+     "8/8"
+    ]
+   ]
+  },
+  "de": {
+   "ouf": "PUH!",
+   "oops": "HOPPLA!",
+   "letGo": "LOSLASSEN!",
+   "holdWord": "HALTEN",
+   "go": "LOS!",
+   "trapped": "REINGEFALLEN!",
+   "notTrapped": "NICHT REINGEFALLEN!",
+   "heh": "HEHE!",
+   "haha": "HAHA!",
+   "hmm": "HMM…",
+   "caught": "ERWISCHT!",
+   "trapTitle": "FALLE!",
+   "winTitle": "SUPER!",
+   "you": "Du",
+   "notIn": "nicht im Ziel",
+   "nextBtn": "Weiter",
+   "retryBtn": "Nochmal",
+   "mapBtn": "Karte",
+   "goalDone": "Schaff das Level",
+   "tapStart": "Tippen zum Starten",
+   "keyStart": "Klick oder Leertaste zum Starten",
+   "title1": "1, 2, 3…",
+   "title2": "SONNE!",
+   "langLbl": "Sprache",
+   "oopsSun": "GESEHEN!",
+   "failTap": "Tippen für einen neuen Versuch",
+   "keyRetry": "Klick oder Leertaste für einen neuen Versuch",
+   "quickStart": "BLITZSTART!",
+   "failWhyRunning": "Du bist noch gelaufen! Lass los, sobald du „SONNE!“ liest",
+   "decimal": ",",
+   "spaceKey": "LEERTASTE",
+   "levelN": "Level {n}",
+   "rivalBurnt": "{p} ERWISCHT!",
+   "rivalBack": "{p} fängt von vorn an",
+   "toGo": "{m} m",
+   "trapSub": "Sie hat nicht SONNE gesagt 😏",
+   "failAlmost": "Nur {m} m vor dem Ziel!",
+   "late": "{s} s zu spät losgelassen!",
+   "early": "{s} s zu früh losgelaufen!",
+   "rivalDone": [
+    "🏁 {p} 1.",
+    "🏁 {p} 2.",
+    "🏁 {p} 3.",
+    "🏁 {p} 4.",
+    "🏁 {p} 5.",
+    "🏁 {p} 6.",
+    "🏁 {p} 7.",
+    "🏁 {p} 8."
+   ],
+   "passed": [
+    "▲ 1.",
+    "▲ 2.",
+    "▲ 3.",
+    "▲ 4.",
+    "▲ 5.",
+    "▲ 6.",
+    "▲ 7.",
+    "▲ 8."
+   ],
+   "passedBy": [
+    "▼ 1.",
+    "▼ 2.",
+    "▼ 3.",
+    "▼ 4.",
+    "▼ 5.",
+    "▼ 6.",
+    "▼ 7.",
+    "▼ 8."
+   ],
+   "posOf": [
+    [
+     "1/1",
+     "1/2",
+     "1/3",
+     "1/4",
+     "1/5",
+     "1/6",
+     "1/7",
+     "1/8"
+    ],
+    [
+     "2/1",
+     "2/2",
+     "2/3",
+     "2/4",
+     "2/5",
+     "2/6",
+     "2/7",
+     "2/8"
+    ],
+    [
+     "3/1",
+     "3/2",
+     "3/3",
+     "3/4",
+     "3/5",
+     "3/6",
+     "3/7",
+     "3/8"
+    ],
+    [
+     "4/1",
+     "4/2",
+     "4/3",
+     "4/4",
+     "4/5",
+     "4/6",
+     "4/7",
+     "4/8"
+    ],
+    [
+     "5/1",
+     "5/2",
+     "5/3",
+     "5/4",
+     "5/5",
+     "5/6",
+     "5/7",
+     "5/8"
+    ],
+    [
+     "6/1",
+     "6/2",
+     "6/3",
+     "6/4",
+     "6/5",
+     "6/6",
+     "6/7",
+     "6/8"
+    ],
+    [
+     "7/1",
+     "7/2",
+     "7/3",
+     "7/4",
+     "7/5",
+     "7/6",
+     "7/7",
+     "7/8"
+    ],
+    [
+     "8/1",
+     "8/2",
+     "8/3",
+     "8/4",
+     "8/5",
+     "8/6",
+     "8/7",
+     "8/8"
+    ]
+   ]
+  },
+  "it": {
+   "ouf": "UFF!",
+   "oops": "OPS!",
+   "letGo": "MOLLA!",
+   "holdWord": "TIENI",
+   "go": "VIA!",
+   "trapped": "CI SEI CASCATO!",
+   "notTrapped": "NON CI SEI CASCATO!",
+   "heh": "EH EH!",
+   "haha": "AH AH!",
+   "hmm": "MMH…",
+   "caught": "BECCATO!",
+   "trapTitle": "TRAPPOLA!",
+   "winTitle": "BRAVO!",
+   "you": "Tu",
+   "notIn": "non arrivato",
+   "nextBtn": "Avanti",
+   "retryBtn": "Rigioca",
+   "mapBtn": "Mappa",
+   "goalDone": "Finisci il livello",
+   "tapStart": "Tocca per iniziare",
+   "keyStart": "Clic o Spazio per iniziare",
+   "title1": "1, 2, 3…",
+   "title2": "STELLA!",
+   "langLbl": "Lingua",
+   "oopsSun": "VISTO!",
+   "failTap": "Tocca per riprovare",
+   "keyRetry": "Clic o Spazio per riprovare",
+   "quickStart": "PARTENZA LAMPO!",
+   "failWhyRunning": "Stavi ancora correndo! Molla appena leggi «STELLA!»",
+   "decimal": ",",
+   "spaceKey": "SPAZIO",
+   "levelN": "Livello {n}",
+   "rivalBurnt": "{p} BECCATO!",
+   "rivalBack": "{p} riparte dall’inizio",
+   "toGo": "{m} m",
+   "trapSub": "Non ha detto STELLA 😏",
+   "failAlmost": "A {m} m dall’arrivo!",
+   "late": "Hai mollato {s} s in ritardo!",
+   "early": "Sei ripartito {s} s troppo presto!",
+   "rivalDone": [
+    "🏁 {p} 1º",
+    "🏁 {p} 2º",
+    "🏁 {p} 3º",
+    "🏁 {p} 4º",
+    "🏁 {p} 5º",
+    "🏁 {p} 6º",
+    "🏁 {p} 7º",
+    "🏁 {p} 8º"
+   ],
+   "passed": [
+    "▲ 1º",
+    "▲ 2º",
+    "▲ 3º",
+    "▲ 4º",
+    "▲ 5º",
+    "▲ 6º",
+    "▲ 7º",
+    "▲ 8º"
+   ],
+   "passedBy": [
+    "▼ 1º",
+    "▼ 2º",
+    "▼ 3º",
+    "▼ 4º",
+    "▼ 5º",
+    "▼ 6º",
+    "▼ 7º",
+    "▼ 8º"
+   ],
+   "posOf": [
+    [
+     "1/1",
+     "1/2",
+     "1/3",
+     "1/4",
+     "1/5",
+     "1/6",
+     "1/7",
+     "1/8"
+    ],
+    [
+     "2/1",
+     "2/2",
+     "2/3",
+     "2/4",
+     "2/5",
+     "2/6",
+     "2/7",
+     "2/8"
+    ],
+    [
+     "3/1",
+     "3/2",
+     "3/3",
+     "3/4",
+     "3/5",
+     "3/6",
+     "3/7",
+     "3/8"
+    ],
+    [
+     "4/1",
+     "4/2",
+     "4/3",
+     "4/4",
+     "4/5",
+     "4/6",
+     "4/7",
+     "4/8"
+    ],
+    [
+     "5/1",
+     "5/2",
+     "5/3",
+     "5/4",
+     "5/5",
+     "5/6",
+     "5/7",
+     "5/8"
+    ],
+    [
+     "6/1",
+     "6/2",
+     "6/3",
+     "6/4",
+     "6/5",
+     "6/6",
+     "6/7",
+     "6/8"
+    ],
+    [
+     "7/1",
+     "7/2",
+     "7/3",
+     "7/4",
+     "7/5",
+     "7/6",
+     "7/7",
+     "7/8"
+    ],
+    [
+     "8/1",
+     "8/2",
+     "8/3",
+     "8/4",
+     "8/5",
+     "8/6",
+     "8/7",
+     "8/8"
+    ]
+   ]
+  }
+ },
+ "chant": {
+  "fr": {
+   "sun": "SOLEIL !",
+   "moon": "LUNE !",
+   "hop": "HOP !",
+   "traps": [
+    "SOLDES !",
+    "SOUPE !",
+    "SODA !",
+    "SOMBRERO !",
+    "SOFA !",
+    "SOURIS !",
+    "SORBET !",
+    "SOLO !",
+    "SOUCOUPE !",
+    "SOLDAT !",
+    "SORCIÈRE !",
+    "SOMMET !"
+   ],
+   "moonTraps": [
+    "LUGE !",
+    "LUTIN !",
+    "LUXE !",
+    "LUNETTES !",
+    "LUMIÈRE !"
+   ]
+  },
+  "en": {
+   "sun": "RED LIGHT!",
+   "moon": "MOON!",
+   "hop": "HOP!",
+   "traps": [
+    "RED HAT!",
+    "RED BUS!",
+    "RED FOX!",
+    "RED SOCKS!",
+    "RED BALL!",
+    "RED KITE!",
+    "RED NOSE!",
+    "RED NIGHT!",
+    "RED LINE!",
+    "RED BIKE!",
+    "RED BOOTS!",
+    "RED LEAF!"
+   ],
+   "moonTraps": [
+    "MOOSE!",
+    "MOOD!",
+    "MOO!",
+    "MONKEY!",
+    "MOP!"
+   ]
+  },
+  "es": {
+   "sun": "¡POLLITO!",
+   "moon": "¡LUNA!",
+   "hop": "¡HOP!",
+   "traps": [
+    "¡POLLO!",
+    "¡POMELO!",
+    "¡POSTRE!",
+    "¡POLVO!",
+    "¡POZO!",
+    "¡POMADA!",
+    "¡POLKA!",
+    "¡PORTERO!",
+    "¡POLILLA!",
+    "¡POSTAL!",
+    "¡PONCHO!",
+    "¡POLICÍA!"
+   ],
+   "moonTraps": [
+    "¡LUPA!",
+    "¡LUCHA!",
+    "¡LUGAR!",
+    "¡LUJO!",
+    "¡LUCES!"
+   ]
+  },
+  "pt": {
+   "sun": "BATATINHA!",
+   "moon": "LUA!",
+   "hop": "HOP!",
+   "traps": [
+    "BANANA!",
+    "BALÃO!",
+    "BARCO!",
+    "BALEIA!",
+    "BATERIA!",
+    "BANHEIRA!",
+    "BARULHO!",
+    "BAMBU!",
+    "BANDEJA!",
+    "BALANÇO!",
+    "BATUQUE!",
+    "BARRIGA!"
+   ],
+   "moonTraps": [
+    "LUVA!",
+    "LUTA!",
+    "LUXO!",
+    "LUPA!",
+    "LUZ!"
+   ]
+  },
+  "de": {
+   "sun": "SONNE!",
+   "moon": "MOND!",
+   "hop": "HOPP!",
+   "traps": [
+    "SOFA!",
+    "SOCKE!",
+    "SOMMER!",
+    "SOSSE!",
+    "SOJA!",
+    "SOLO!",
+    "SONAR!",
+    "SORTE!",
+    "SOLDAT!",
+    "SONNTAG!",
+    "SOHLE!",
+    "SOMBRERO!"
+   ],
+   "moonTraps": [
+    "MOPS!",
+    "MOOS!",
+    "MOTOR!",
+    "MONAT!",
+    "MOHN!"
+   ]
+  },
+  "it": {
+   "sun": "STELLA!",
+   "moon": "LUNA!",
+   "hop": "OPLÀ!",
+   "traps": [
+    "STECCO!",
+    "STELO!",
+    "STEREO!",
+    "STEMMA!",
+    "STEPPA!",
+    "STERZO!",
+    "STENDINO!",
+    "STERLINA!",
+    "STECCATO!",
+    "STEVIA!",
+    "STEARINA!",
+    "STERPO!"
+   ],
+   "moonTraps": [
+    "LUPO!",
+    "LUCE!",
+    "LUMACA!",
+    "LUSSO!",
+    "LUCCIOLA!"
+   ]
+  }
+ },
+ "levels": {
+  "w1-1": {
+   "fr": {
+    "name": "Premiers pas",
+    "tip": "Maintiens pour courir. Lâche avant « SOLEIL ! »",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Ne tombe dans aucun piège",
+    "hints": [
+     "MAINTIENS",
+     "LÂCHE !",
+     "REPARS !",
+     "",
+     "Touche le soleil ! ☀️"
+    ]
+   },
+   "en": {
+    "name": "First steps",
+    "tip": "Hold to run. Let go before “RED LIGHT!”",
+    "goal": "Finish in the top 2",
+    "challenge": "Don’t fall for any trap",
+    "hints": [
+     "HOLD",
+     "LET GO!",
+     "GO!",
+     "",
+     "Touch the sun! ☀️"
+    ]
+   },
+   "es": {
+    "name": "Primeros pasos",
+    "tip": "Mantén para correr. Suelta antes de «¡POLLITO!»",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "No caigas en ninguna trampa",
+    "hints": [
+     "MANTÉN",
+     "¡SUELTA!",
+     "¡YA!",
+     "",
+     "¡Toca el sol! ☀️"
+    ]
+   },
+   "pt": {
+    "name": "Primeiros passos",
+    "tip": "Segure para correr. Solte antes de “BATATINHA!”",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Não caia em nenhuma armadilha",
+    "hints": [
+     "SEGURE",
+     "SOLTA!",
+     "VAI!",
+     "",
+     "Toque o sol! ☀️"
+    ]
+   },
+   "de": {
+    "name": "Erste Schritte",
+    "tip": "Halten zum Laufen. Vor „SONNE!“ loslassen",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Fall auf keine Falle rein",
+    "hints": [
+     "HALTEN",
+     "LOSLASSEN!",
+     "LOS!",
+     "",
+     "Berühr die Sonne! ☀️"
+    ]
+   },
+   "it": {
+    "name": "Primi passi",
+    "tip": "Tieni premuto per correre. Molla prima di «STELLA!»",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Non cadere in nessuna trappola",
+    "hints": [
+     "TIENI",
+     "MOLLA!",
+     "VIA!",
+     "",
+     "Tocca il sole! ☀️"
+    ]
+   }
+  },
+  "w1-2": {
+   "fr": {
+    "name": "Les hésitations",
+    "tip": "Il fait durer le « 3… » : attends le mot !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 30 s",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "The hesitations",
+    "tip": "He stretches the “3…”: wait for the word!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 30 s",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "Las dudas",
+    "tip": "Alarga el «3…»: ¡espera la palabra!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 30 s",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "As hesitações",
+    "tip": "Ele estica o “3…”: espere a palavra!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 30 s",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Das Zögern",
+    "tip": "Sie zieht die „3…“ in die Länge: warte auf das Wort!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 30 s",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Le esitazioni",
+    "tip": "Allunga il «3…»: aspetta la parola!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 30 s",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w1-3": {
+   "fr": {
+    "name": "Avant la nuit",
+    "tip": "Le soleil se couche : lis vite et cours à travers les pièges !",
+    "goal": "Évite 3 pièges sans t’arrêter",
+    "challenge": "Ne tombe dans aucun piège",
+    "hints": [
+     "Arrive avant la nuit ! 🌅",
+     ""
+    ]
+   },
+   "en": {
+    "name": "Before nightfall",
+    "tip": "The sun is setting: read fast and run through the traps!",
+    "goal": "Run through 3 traps without stopping",
+    "challenge": "Don’t fall for any trap",
+    "hints": [
+     "Get there before nightfall! 🌅",
+     ""
+    ]
+   },
+   "es": {
+    "name": "Antes de la noche",
+    "tip": "El sol se pone: ¡lee rápido y corre a través de las trampas!",
+    "goal": "Pasa 3 trampas sin pararte",
+    "challenge": "No caigas en ninguna trampa",
+    "hints": [
+     "¡Llega antes de la noche! 🌅",
+     ""
+    ]
+   },
+   "pt": {
+    "name": "Antes do anoitecer",
+    "tip": "O sol está se pondo: leia rápido e corra através das armadilhas!",
+    "goal": "Passe por 3 armadilhas sem parar",
+    "challenge": "Não caia em nenhuma armadilha",
+    "hints": [
+     "Chegue antes do anoitecer! 🌅",
+     ""
+    ]
+   },
+   "de": {
+    "name": "Vor der Nacht",
+    "tip": "Die Sonne geht unter: Lies schnell und lauf durch die Fallen!",
+    "goal": "Lauf durch 3 Fallen, ohne anzuhalten",
+    "challenge": "Fall auf keine Falle rein",
+    "hints": [
+     "Komm an, bevor es Nacht wird! 🌅",
+     ""
+    ]
+   },
+   "it": {
+    "name": "Prima della notte",
+    "tip": "Il sole tramonta: leggi veloce e corri attraverso le trappole!",
+    "goal": "Supera 3 trappole senza fermarti",
+    "challenge": "Non cadere in nessuna trappola",
+    "hints": [
+     "Arriva prima che cali la notte! 🌅",
+     ""
+    ]
+   }
+  },
+  "w1-4": {
+   "fr": {
+    "name": "Le recomptage",
+    "tip": "Il recompte en te regardant ? Il ment ! Attends le « ding » 🔔",
+    "goal": "Bats Max",
+    "challenge": "Finis en moins de 34 s",
+    "hints": [
+     "Bats Max ! ⚡"
+    ]
+   },
+   "en": {
+    "name": "The recount",
+    "tip": "Counting while looking at you? He’s lying! Wait for the “ding” 🔔",
+    "goal": "Beat Max",
+    "challenge": "Finish in under 34 s",
+    "hints": [
+     "Beat Max! ⚡"
+    ]
+   },
+   "es": {
+    "name": "El recuento",
+    "tip": "¿Cuenta mirándote? ¡Miente! Espera el «ding» 🔔",
+    "goal": "Gana a Max",
+    "challenge": "Termina en menos de 34 s",
+    "hints": [
+     "¡Gana a Max! ⚡"
+    ]
+   },
+   "pt": {
+    "name": "A recontagem",
+    "tip": "Contando e olhando pra você? Ele está mentindo! Espere o “ding” 🔔",
+    "goal": "Vença Max",
+    "challenge": "Termine em menos de 34 s",
+    "hints": [
+     "Vença o Max! ⚡"
+    ]
+   },
+   "de": {
+    "name": "Das Nachzählen",
+    "tip": "Sie zählt und schaut dich an? Sie lügt! Warte auf das „Ding“ 🔔",
+    "goal": "Schlag Max",
+    "challenge": "Schaff es in unter 34 s",
+    "hints": [
+     "Schlag Max! ⚡"
+    ]
+   },
+   "it": {
+    "name": "Il riconteggio",
+    "tip": "Conta guardandoti? Mente! Aspetta il «ding» 🔔",
+    "goal": "Batti Max",
+    "challenge": "Finisci in meno di 34 s",
+    "hints": [
+     "Batti Max! ⚡"
+    ]
+   }
+  },
+  "w1-5": {
+   "fr": {
+    "name": "Le bégaiement",
+    "tip": "« 2… 2… 3… » : ne compte pas, écoute !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Fais un combo OUF ×2",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "The stutter",
+    "tip": "“2… 2… 3…”: don’t count, listen!",
+    "goal": "Finish in the top 2",
+    "challenge": "Get a ×2 PHEW combo",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "El tartamudeo",
+    "tip": "«2… 2… 3…»: ¡no cuentes, escucha!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Haz un combo UF ×2",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "A gaguejada",
+    "tip": "“2… 2… 3…”: não conte, escute!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Faça um combo UFA ×2",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Das Stottern",
+    "tip": "„2… 2… 3…“: nicht zählen, hinhören!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff eine PUH-Kombo ×2",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Il balbettio",
+    "tip": "«2… 2… 3…»: non contare, ascolta!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Fai una combo UFF ×2",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w1-6": {
+   "fr": {
+    "name": "Le chant express",
+    "tip": "Tout va deux fois plus vite. Sois prêt !",
+    "goal": "Fais 2 OUF",
+    "challenge": "Arrive dans le top 1",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "Express chant",
+    "tip": "Everything goes twice as fast. Be ready!",
+    "goal": "Get 2 PHEWs",
+    "challenge": "Finish in the top 1",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "Canto exprés",
+    "tip": "Todo va el doble de rápido. ¡Prepárate!",
+    "goal": "Haz 2 UF",
+    "challenge": "Llega entre los 1 primeros",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "Canto expresso",
+    "tip": "Tudo vai duas vezes mais rápido. Fique esperto!",
+    "goal": "Faça 2 UFA",
+    "challenge": "Chegue entre os 1 primeiros",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Express-Ruf",
+    "tip": "Alles doppelt so schnell. Sei bereit!",
+    "goal": "Schaff 2× PUH",
+    "challenge": "Komm unter die ersten 1",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Conta express",
+    "tip": "Tutto va due volte più veloce. Tieniti pronto!",
+    "goal": "Fai 2 UFF",
+    "challenge": "Arriva tra i primi 1",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w1-7": {
+   "fr": {
+    "name": "La grande course",
+    "tip": "5 rivaux… et l’un d’eux crie « VAS-Y ! » pour te piéger !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The big race",
+    "tip": "5 rivals… and one of them shouts “RUN!” to trick you!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "La gran carrera",
+    "tip": "5 rivales… ¡y uno grita «¡CORRE!» para engañarte!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "A grande corrida",
+    "tip": "5 rivais… e um deles grita “CORRE!” pra te enganar!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Das große Rennen",
+    "tip": "5 Rivalen… und einer ruft „LAUF!“, um dich reinzulegen!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "La grande corsa",
+    "tip": "5 rivali… e uno grida «CORRI!» per ingannarti!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w1-8": {
+   "fr": {
+    "name": "Le Soleil Cool",
+    "tip": "Il met ses lunettes et sort tous ses coups spéciaux !",
+    "goal": "Fais 3 OUF",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The Cool Sun",
+    "tip": "He puts on his shades and pulls every trick!",
+    "goal": "Get 3 PHEWs",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "El Sol Guay",
+    "tip": "¡Se pone las gafas y usa todos sus trucos!",
+    "goal": "Haz 3 UF",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "O Sol Maneiro",
+    "tip": "Ele põe os óculos e usa todos os truques!",
+    "goal": "Faça 3 UFA",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Coole Sonne",
+    "tip": "Sie setzt die Sonnenbrille auf und zieht alle Register!",
+    "goal": "Schaff 3× PUH",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "Il Sole Figo",
+    "tip": "Si mette gli occhiali da sole e usa tutti i trucchi!",
+    "goal": "Fai 3 UFF",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w2-1": {
+   "fr": {
+    "name": "L’étoile tentatrice",
+    "tip": "Tant qu’il te regarde, NE BOUGE PAS. Attends le « ding » !",
+    "goal": "Fais 2 départs éclair",
+    "challenge": "Arrive 1er",
+    "hints": [
+     "Attends le « ding » pour repartir 🔔"
+    ]
+   },
+   "en": {
+    "name": "The tempting star",
+    "tip": "While he looks at you, DON’T MOVE. Wait for the “ding”!",
+    "goal": "Get 2 lightning starts",
+    "challenge": "Finish 1st",
+    "hints": [
+     "Wait for the “ding” to run again 🔔"
+    ]
+   },
+   "es": {
+    "name": "La estrella tentadora",
+    "tip": "Mientras te mira, NO TE MUEVAS. ¡Espera el «ding»!",
+    "goal": "Haz 2 salidas relámpago",
+    "challenge": "Llega el 1.º",
+    "hints": [
+     "Espera el «ding» para volver a correr 🔔"
+    ]
+   },
+   "pt": {
+    "name": "A estrela tentadora",
+    "tip": "Enquanto ele te olha, NÃO SE MEXA. Espere o “ding”!",
+    "goal": "Faça 2 largadas relâmpago",
+    "challenge": "Chegue em 1º",
+    "hints": [
+     "Espere o “ding” para correr de novo 🔔"
+    ]
+   },
+   "de": {
+    "name": "Der verlockende Stern",
+    "tip": "Solange sie dich ansieht: NICHT BEWEGEN. Warte auf das „Ding“!",
+    "goal": "Schaff 2 Blitzstarts",
+    "challenge": "Werde Erster",
+    "hints": [
+     "Warte auf das „Ding“, bevor du weiterläufst 🔔"
+    ]
+   },
+   "it": {
+    "name": "La stella tentatrice",
+    "tip": "Mentre ti guarda, NON MUOVERTI. Aspetta il «ding»!",
+    "goal": "Fai 2 partenze lampo",
+    "challenge": "Arriva 1º",
+    "hints": [
+     "Aspetta il «ding» per ripartire 🔔"
+    ]
+   }
+  },
+  "w2-2": {
+   "fr": {
+    "name": "Le faux retour",
+    "tip": "Il fait semblant de se retourner… « HA ! » Attends le « ding » !",
+    "goal": "Fais 3 départs éclair",
+    "challenge": "Finis en moins de 36 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The fake turn",
+    "tip": "He pretends to turn away… “HA!” Wait for the “ding”!",
+    "goal": "Get 3 lightning starts",
+    "challenge": "Finish in under 36 s",
+    "hints": []
+   },
+   "es": {
+    "name": "La falsa vuelta",
+    "tip": "Hace como que se gira… «¡JA!» ¡Espera el «ding»!",
+    "goal": "Haz 3 salidas relámpago",
+    "challenge": "Termina en menos de 36 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "A virada falsa",
+    "tip": "Ele finge que se vira… “HA!” Espere o “ding”!",
+    "goal": "Faça 3 largadas relâmpago",
+    "challenge": "Termine em menos de 36 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Die falsche Drehung",
+    "tip": "Sie tut so, als drehe sie sich weg… „HA!“ Warte auf das „Ding“!",
+    "goal": "Schaff 3 Blitzstarts",
+    "challenge": "Schaff es in unter 36 s",
+    "hints": []
+   },
+   "it": {
+    "name": "La falsa girata",
+    "tip": "Fa finta di girarsi… «AH!» Aspetta il «ding»!",
+    "goal": "Fai 3 partenze lampo",
+    "challenge": "Finisci in meno di 36 s",
+    "hints": []
+   }
+  },
+  "w2-3": {
+   "fr": {
+    "name": "La mouche et les moqueries",
+    "tip": "Il te nargue, une mouche se pose sur toi… Garde ton calme !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Fais 3 OUF",
+    "hints": []
+   },
+   "en": {
+    "name": "The fly and the teasing",
+    "tip": "He teases you, a fly lands on you… Stay calm!",
+    "goal": "Finish in the top 2",
+    "challenge": "Get 3 PHEWs",
+    "hints": []
+   },
+   "es": {
+    "name": "La mosca y las burlas",
+    "tip": "Te provoca, se te posa una mosca… ¡Calma!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Haz 3 UF",
+    "hints": []
+   },
+   "pt": {
+    "name": "A mosca e as provocações",
+    "tip": "Ele te provoca, uma mosca pousa em você… Calma!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Faça 3 UFA",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Fliege und die Sticheleien",
+    "tip": "Sie stichelt, eine Fliege landet auf dir… Ruhig bleiben!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff 3× PUH",
+    "hints": []
+   },
+   "it": {
+    "name": "La mosca e le provocazioni",
+    "tip": "Ti provoca, una mosca ti si posa addosso… Calma!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Fai 3 UFF",
+    "hints": []
+   }
+  },
+  "w2-4": {
+   "fr": {
+    "name": "Les flaques de boue",
+    "tip": "Dans la boue, on repart au ralenti : garde ton élan !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Arrive 1er",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "Mud puddles",
+    "tip": "In the mud you restart slowly: keep your speed!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish 1st",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "Charcos de barro",
+    "tip": "En el barro arrancas despacio: ¡no pierdas velocidad!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Llega el 1.º",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "Poças de lama",
+    "tip": "Na lama você sai devagar: não perca a velocidade!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Chegue em 1º",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Matschpfützen",
+    "tip": "Im Matsch startest du langsam: Tempo halten!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Werde Erster",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Pozzanghere di fango",
+    "tip": "Nel fango riparti piano: non perdere velocità!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Arriva 1º",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w2-5": {
+   "fr": {
+    "name": "Le faux dos",
+    "tip": "Il se met de dos… mais un œil dépasse. L’œil n’est pas le « ding » !",
+    "goal": "Fais 3 départs éclair",
+    "challenge": "Finis en moins de 38 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The fake back",
+    "tip": "He turns away… but an eye peeks. The eye is not the “ding”!",
+    "goal": "Get 3 lightning starts",
+    "challenge": "Finish in under 38 s",
+    "hints": []
+   },
+   "es": {
+    "name": "La falsa espalda",
+    "tip": "Se da la vuelta… pero asoma un ojo. ¡El ojo no es el «ding»!",
+    "goal": "Haz 3 salidas relámpago",
+    "challenge": "Termina en menos de 38 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "As costas falsas",
+    "tip": "Ele se vira… mas um olho aparece. O olho não é o “ding”!",
+    "goal": "Faça 3 largadas relâmpago",
+    "challenge": "Termine em menos de 38 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Der falsche Rücken",
+    "tip": "Sie dreht sich weg… aber ein Auge schaut hervor. Das Auge ist nicht das „Ding“!",
+    "goal": "Schaff 3 Blitzstarts",
+    "challenge": "Schaff es in unter 38 s",
+    "hints": []
+   },
+   "it": {
+    "name": "Le false spalle",
+    "tip": "Si gira… ma spunta un occhio. L’occhio non è il «ding»!",
+    "goal": "Fai 3 partenze lampo",
+    "challenge": "Finisci in meno di 38 s",
+    "hints": []
+   }
+  },
+  "w2-6": {
+   "fr": {
+    "name": "Le grand jeu du Farceur",
+    "tip": "Faux dos, éternuements, rivaux qui craquent… Toi, tu ne bouges pas.",
+    "goal": "Fais 2 OUF",
+    "challenge": "Finis en moins de 42 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The Prankster’s game",
+    "tip": "Fake backs, sneezes, rivals cracking… You don’t move.",
+    "goal": "Get 2 PHEWs",
+    "challenge": "Finish in under 42 s",
+    "hints": []
+   },
+   "es": {
+    "name": "El juego del Bromista",
+    "tip": "Falsas espaldas, estornudos, rivales que fallan… Tú no te mueves.",
+    "goal": "Haz 2 UF",
+    "challenge": "Termina en menos de 42 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "O jogo do Brincalhão",
+    "tip": "Costas falsas, espirros, rivais vacilando… Você não se mexe.",
+    "goal": "Faça 2 UFA",
+    "challenge": "Termine em menos de 42 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Das Spiel der Scherz-Sonne",
+    "tip": "Falsche Rücken, Niesen, Gegner, die patzen… Du bewegst dich nicht.",
+    "goal": "Schaff 2× PUH",
+    "challenge": "Schaff es in unter 42 s",
+    "hints": []
+   },
+   "it": {
+    "name": "Il gioco del Burlone",
+    "tip": "False spalle, starnuti, rivali che cedono… Tu non ti muovi.",
+    "goal": "Fai 2 UFF",
+    "challenge": "Finisci in meno di 42 s",
+    "hints": []
+   }
+  },
+  "w2-7": {
+   "fr": {
+    "name": "La grande course du parc",
+    "tip": "5 rivaux… s’ils repartent tous ensemble, ne les suis pas !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The big park race",
+    "tip": "5 rivals… if they all run off together, don’t follow them!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "La gran carrera del parque",
+    "tip": "5 rivales… si salen todos juntos, ¡no los sigas!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "A grande corrida do parque",
+    "tip": "5 rivais… se todos saírem juntos, não vá atrás!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Das große Parkrennen",
+    "tip": "5 Rivalen… wenn alle zusammen loslaufen, lauf nicht mit!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "La grande corsa del parco",
+    "tip": "5 rivali… se partono tutti insieme, non seguirli!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w2-8": {
+   "fr": {
+    "name": "Le Soleil Farceur",
+    "tip": "Ses regards sont longs et pleins de farces. Attends toujours le « ding » !",
+    "goal": "Fais 4 départs éclair",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The Prankster Sun",
+    "tip": "His looks are long and full of pranks. Always wait for the “ding”!",
+    "goal": "Get 4 lightning starts",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "El Sol Bromista",
+    "tip": "Sus miradas son largas y llenas de bromas. ¡Espera siempre el «ding»!",
+    "goal": "Haz 4 salidas relámpago",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "O Sol Brincalhão",
+    "tip": "Os olhares dele são longos e cheios de pegadinhas. Espere sempre o “ding”!",
+    "goal": "Faça 4 largadas relâmpago",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Scherz-Sonne",
+    "tip": "Ihre Blicke sind lang und voller Streiche. Warte immer auf das „Ding“!",
+    "goal": "Schaff 4 Blitzstarts",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "Il Sole Burlone",
+    "tip": "I suoi sguardi sono lunghi e pieni di scherzi. Aspetta sempre il «ding»!",
+    "goal": "Fai 4 partenze lampo",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w3-1": {
+   "fr": {
+    "name": "Les transats",
+    "tip": "Il y a un transat de moins que d’enfants : le dernier arrivé a perdu !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 34 s",
+    "hints": [
+     "Prends un transat ! 🏖️"
+    ]
+   },
+   "en": {
+    "name": "The deckchairs",
+    "tip": "One deckchair fewer than kids: the last one in loses!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 34 s",
+    "hints": [
+     "Grab a deckchair! 🏖️"
+    ]
+   },
+   "es": {
+    "name": "Las tumbonas",
+    "tip": "Hay una tumbona menos que niños: ¡el último en llegar pierde!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 34 s",
+    "hints": [
+     "¡Coge una tumbona! 🏖️"
+    ]
+   },
+   "pt": {
+    "name": "As espreguiçadeiras",
+    "tip": "Uma espreguiçadeira a menos que crianças: o último a chegar perde!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 34 s",
+    "hints": [
+     "Pegue uma espreguiçadeira! 🏖️"
+    ]
+   },
+   "de": {
+    "name": "Die Liegestühle",
+    "tip": "Ein Liegestuhl weniger als Kinder: Wer zuletzt kommt, verliert!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 34 s",
+    "hints": [
+     "Schnapp dir einen Liegestuhl! 🏖️"
+    ]
+   },
+   "it": {
+    "name": "Le sdraio",
+    "tip": "C’è una sdraio in meno dei bambini: l’ultimo ad arrivare perde!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 34 s",
+    "hints": [
+     "Prenditi una sdraio! 🏖️"
+    ]
+   }
+  },
+  "w3-2": {
+   "fr": {
+    "name": "La glace qui fond",
+    "tip": "Ta glace fond : chaque boule qui reste à l’arrivée vaut une étoile !",
+    "goal": "Arrive avec 4 boules de glace",
+    "challenge": "Arrive avec 5 boules de glace",
+    "hints": [
+     "Vite, avant qu’elle fonde ! 🍦"
+    ]
+   },
+   "en": {
+    "name": "The melting ice cream",
+    "tip": "Your ice cream is melting: every scoop left at the finish is a star!",
+    "goal": "Finish with 4 scoops",
+    "challenge": "Finish with 5 scoops",
+    "hints": [
+     "Hurry, before it melts! 🍦"
+    ]
+   },
+   "es": {
+    "name": "El helado que se derrite",
+    "tip": "Tu helado se derrite: ¡cada bola que quede en la meta vale una estrella!",
+    "goal": "Llega con 4 bolas de helado",
+    "challenge": "Llega con 5 bolas de helado",
+    "hints": [
+     "¡Rápido, antes de que se derrita! 🍦"
+    ]
+   },
+   "pt": {
+    "name": "O sorvete derretendo",
+    "tip": "Seu sorvete está derretendo: cada bola que sobrar na chegada vale uma estrela!",
+    "goal": "Chegue com 4 bolas de sorvete",
+    "challenge": "Chegue com 5 bolas de sorvete",
+    "hints": [
+     "Rápido, antes que derreta! 🍦"
+    ]
+   },
+   "de": {
+    "name": "Das schmelzende Eis",
+    "tip": "Dein Eis schmilzt: Jede Kugel, die am Ziel übrig ist, ist ein Stern!",
+    "goal": "Komm mit 4 Eiskugeln an",
+    "challenge": "Komm mit 5 Eiskugeln an",
+    "hints": [
+     "Schnell, bevor es schmilzt! 🍦"
+    ]
+   },
+   "it": {
+    "name": "Il gelato che si scioglie",
+    "tip": "Il tuo gelato si scioglie: ogni pallina rimasta all’arrivo vale una stella!",
+    "goal": "Arriva con 4 palline di gelato",
+    "challenge": "Arriva con 5 palline di gelato",
+    "hints": [
+     "Presto, prima che si sciolga! 🍦"
+    ]
+   }
+  },
+  "w3-3": {
+   "fr": {
+    "name": "L’avion menteur",
+    "tip": "Un avion passe avec une banderole… Seul le soleil compte !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 36 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The lying plane",
+    "tip": "A plane flies by with a banner… Only the sun counts!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 36 s",
+    "hints": []
+   },
+   "es": {
+    "name": "El avión mentiroso",
+    "tip": "Pasa un avión con una pancarta… ¡Solo cuenta el sol!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 36 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "O avião mentiroso",
+    "tip": "Um avião passa com uma faixa… Só o sol vale!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 36 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Das Lügen-Flugzeug",
+    "tip": "Ein Flugzeug fliegt mit einem Banner vorbei… Nur die Sonne zählt!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 36 s",
+    "hints": []
+   },
+   "it": {
+    "name": "L’aereo bugiardo",
+    "tip": "Passa un aereo con uno striscione… Conta solo il sole!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 36 s",
+    "hints": []
+   }
+  },
+  "w3-4": {
+   "fr": {
+    "name": "Le volley de plage",
+    "tip": "4 rivaux, 4 transats… et des avions menteurs. Ne sois pas le dernier !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Arrive dans le top 1",
+    "hints": []
+   },
+   "en": {
+    "name": "Beach volleyball",
+    "tip": "4 rivals, 4 deckchairs… and lying planes. Don’t be last!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish in the top 1",
+    "hints": []
+   },
+   "es": {
+    "name": "Vóley playa",
+    "tip": "4 rivales, 4 tumbonas… y aviones mentirosos. ¡No seas el último!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Llega entre los 1 primeros",
+    "hints": []
+   },
+   "pt": {
+    "name": "Vôlei de praia",
+    "tip": "4 rivais, 4 espreguiçadeiras… e aviões mentirosos. Não seja o último!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Chegue entre os 1 primeiros",
+    "hints": []
+   },
+   "de": {
+    "name": "Beachvolleyball",
+    "tip": "4 Rivalen, 4 Liegestühle… und Lügen-Flugzeuge. Sei nicht der Letzte!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Komm unter die ersten 1",
+    "hints": []
+   },
+   "it": {
+    "name": "Beach volley",
+    "tip": "4 rivali, 4 sdraio… e aerei bugiardi. Non arrivare ultimo!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Arriva tra i primi 1",
+    "hints": []
+   }
+  },
+  "w3-5": {
+   "fr": {
+    "name": "Le reflet dans l’eau",
+    "tip": "Un nuage cache le soleil : regarde son reflet dans l’eau !",
+    "goal": "Fais 2 départs éclair",
+    "challenge": "Finis en moins de 37 s",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "The reflection",
+    "tip": "A cloud hides the sun: watch his reflection in the water!",
+    "goal": "Get 2 lightning starts",
+    "challenge": "Finish in under 37 s",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "El reflejo en el agua",
+    "tip": "Una nube tapa el sol: ¡mira su reflejo en el agua!",
+    "goal": "Haz 2 salidas relámpago",
+    "challenge": "Termina en menos de 37 s",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "O reflexo na água",
+    "tip": "Uma nuvem esconde o sol: olhe o reflexo dele na água!",
+    "goal": "Faça 2 largadas relâmpago",
+    "challenge": "Termine em menos de 37 s",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Das Spiegelbild",
+    "tip": "Eine Wolke verdeckt die Sonne: Schau auf ihr Spiegelbild im Wasser!",
+    "goal": "Schaff 2 Blitzstarts",
+    "challenge": "Schaff es in unter 37 s",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Il riflesso nell’acqua",
+    "tip": "Una nuvola nasconde il sole: guarda il suo riflesso nell’acqua!",
+    "goal": "Fai 2 partenze lampo",
+    "challenge": "Finisci in meno di 37 s",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w3-6": {
+   "fr": {
+    "name": "Le château de sable",
+    "tip": "Nuages, avions, recomptages… et ta glace qui fond !",
+    "goal": "Arrive avec 5 boules de glace",
+    "challenge": "Arrive avec 6 boules de glace",
+    "hints": []
+   },
+   "en": {
+    "name": "The sandcastle",
+    "tip": "Clouds, planes, recounts… and your ice cream melting!",
+    "goal": "Finish with 5 scoops",
+    "challenge": "Finish with 6 scoops",
+    "hints": []
+   },
+   "es": {
+    "name": "El castillo de arena",
+    "tip": "Nubes, aviones, recuentos… ¡y tu helado derritiéndose!",
+    "goal": "Llega con 5 bolas de helado",
+    "challenge": "Llega con 6 bolas de helado",
+    "hints": []
+   },
+   "pt": {
+    "name": "O castelo de areia",
+    "tip": "Nuvens, aviões, recontagens… e seu sorvete derretendo!",
+    "goal": "Chegue com 5 bolas de sorvete",
+    "challenge": "Chegue com 6 bolas de sorvete",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Sandburg",
+    "tip": "Wolken, Flugzeuge, Nachzählen… und dein Eis schmilzt!",
+    "goal": "Komm mit 5 Eiskugeln an",
+    "challenge": "Komm mit 6 Eiskugeln an",
+    "hints": []
+   },
+   "it": {
+    "name": "Il castello di sabbia",
+    "tip": "Nuvole, aerei, riconteggi… e il tuo gelato che si scioglie!",
+    "goal": "Arriva con 5 palline di gelato",
+    "challenge": "Arriva con 6 palline di gelato",
+    "hints": []
+   }
+  },
+  "w3-7": {
+   "fr": {
+    "name": "La grande course de la plage",
+    "tip": "5 rivaux, 5 transats, des faux signaux partout. Ne suis personne !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The big beach race",
+    "tip": "5 rivals, 5 deckchairs, fake signals everywhere. Follow nobody!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "La gran carrera de la playa",
+    "tip": "5 rivales, 5 tumbonas, señales falsas por todas partes. ¡No sigas a nadie!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "A grande corrida da praia",
+    "tip": "5 rivais, 5 espreguiçadeiras, sinais falsos por todo lado. Não siga ninguém!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Das große Strandrennen",
+    "tip": "5 Rivalen, 5 Liegestühle, überall falsche Signale. Folge niemandem!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "La grande corsa della spiaggia",
+    "tip": "5 rivali, 5 sdraio, falsi segnali ovunque. Non seguire nessuno!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w3-8": {
+   "fr": {
+    "name": "Le Soleil Vacancier",
+    "tip": "Chapeau de paille et lunettes en cœur : il veut garder la plage pour lui !",
+    "goal": "Arrive avec 5 boules de glace",
+    "challenge": "Arrive 1er",
+    "hints": []
+   },
+   "en": {
+    "name": "The Holiday Sun",
+    "tip": "Straw hat and heart shades: he wants the beach all to himself!",
+    "goal": "Finish with 5 scoops",
+    "challenge": "Finish 1st",
+    "hints": []
+   },
+   "es": {
+    "name": "El Sol Veraneante",
+    "tip": "Sombrero de paja y gafas de corazón: ¡quiere la playa solo para él!",
+    "goal": "Llega con 5 bolas de helado",
+    "challenge": "Llega el 1.º",
+    "hints": []
+   },
+   "pt": {
+    "name": "O Sol de Férias",
+    "tip": "Chapéu de palha e óculos de coração: ele quer a praia só pra ele!",
+    "goal": "Chegue com 5 bolas de sorvete",
+    "challenge": "Chegue em 1º",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Urlaubssonne",
+    "tip": "Strohhut und Herzbrille: Sie will den Strand ganz für sich!",
+    "goal": "Komm mit 5 Eiskugeln an",
+    "challenge": "Werde Erster",
+    "hints": []
+   },
+   "it": {
+    "name": "Il Sole in Vacanza",
+    "tip": "Cappello di paglia e occhiali a cuore: vuole la spiaggia tutta per sé!",
+    "goal": "Arriva con 5 palline di gelato",
+    "challenge": "Arriva 1º",
+    "hints": []
+   }
+  },
+  "w4-1": {
+   "fr": {
+    "name": "La descente",
+    "tip": "Dans la descente, tu vas plus vite… mais tu freines mal : lâche dès le « 3 » !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "Downhill",
+    "tip": "Downhill you go faster… but you brake badly: let go at “3”!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "La bajada",
+    "tip": "En la bajada vas más rápido… pero frenas mal: ¡suelta en el «3»!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "A descida",
+    "tip": "Na descida você vai mais rápido… mas freia mal: solte no “3”!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Die Abfahrt",
+    "tip": "Bergab bist du schneller… aber du bremst schlecht: lass bei „3“ los!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "La discesa",
+    "tip": "In discesa vai più veloce… ma freni male: molla al «3»!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 36 s",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w4-2": {
+   "fr": {
+    "name": "Le verglas",
+    "tip": "Sur le verglas, tu glisses longtemps : lâche dès le « 3 » !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "Ice patches",
+    "tip": "On ice you slide a long way: let go at “3”!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "El hielo",
+    "tip": "En el hielo resbalas mucho: ¡suelta en el «3»!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "O gelo",
+    "tip": "No gelo você escorrega muito: solte no “3”!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Das Glatteis",
+    "tip": "Auf dem Eis rutschst du lange: lass bei „3“ los!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 36 s",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Il ghiaccio",
+    "tip": "Sul ghiaccio scivoli a lungo: molla al «3»!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 36 s",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w4-3": {
+   "fr": {
+    "name": "Les luges",
+    "tip": "Il y a une luge de moins que d’enfants : le dernier arrivé a perdu !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 36 s",
+    "hints": [
+     "Attrape une luge ! 🛷"
+    ]
+   },
+   "en": {
+    "name": "The sleds",
+    "tip": "One sled fewer than kids: the last one in loses!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 36 s",
+    "hints": [
+     "Grab a sled! 🛷"
+    ]
+   },
+   "es": {
+    "name": "Los trineos",
+    "tip": "Hay un trineo menos que niños: ¡el último en llegar pierde!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 36 s",
+    "hints": [
+     "¡Coge un trineo! 🛷"
+    ]
+   },
+   "pt": {
+    "name": "Os trenós",
+    "tip": "Um trenó a menos que crianças: o último a chegar perde!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 36 s",
+    "hints": [
+     "Pegue um trenó! 🛷"
+    ]
+   },
+   "de": {
+    "name": "Die Schlitten",
+    "tip": "Ein Schlitten weniger als Kinder: Wer zuletzt kommt, verliert!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 36 s",
+    "hints": [
+     "Schnapp dir einen Schlitten! 🛷"
+    ]
+   },
+   "it": {
+    "name": "Le slitte",
+    "tip": "C’è una slitta in meno dei bambini: l’ultimo ad arrivare perde!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 36 s",
+    "hints": [
+     "Prendi una slitta! 🛷"
+    ]
+   }
+  },
+  "w4-4": {
+   "fr": {
+    "name": "Le lac gelé",
+    "tip": "Un nuage cache le soleil : regarde son reflet sur le lac gelé !",
+    "goal": "Fais 2 départs éclair",
+    "challenge": "Finis en moins de 38 s",
+    "hints": [
+     ""
+    ]
+   },
+   "en": {
+    "name": "The frozen lake",
+    "tip": "A cloud hides the sun: watch his reflection on the frozen lake!",
+    "goal": "Get 2 lightning starts",
+    "challenge": "Finish in under 38 s",
+    "hints": [
+     ""
+    ]
+   },
+   "es": {
+    "name": "El lago helado",
+    "tip": "Una nube tapa el sol: ¡mira su reflejo en el lago helado!",
+    "goal": "Haz 2 salidas relámpago",
+    "challenge": "Termina en menos de 38 s",
+    "hints": [
+     ""
+    ]
+   },
+   "pt": {
+    "name": "O lago congelado",
+    "tip": "Uma nuvem esconde o sol: olhe o reflexo dele no lago congelado!",
+    "goal": "Faça 2 largadas relâmpago",
+    "challenge": "Termine em menos de 38 s",
+    "hints": [
+     ""
+    ]
+   },
+   "de": {
+    "name": "Der gefrorene See",
+    "tip": "Eine Wolke verdeckt die Sonne: Schau auf ihr Spiegelbild im gefrorenen See!",
+    "goal": "Schaff 2 Blitzstarts",
+    "challenge": "Schaff es in unter 38 s",
+    "hints": [
+     ""
+    ]
+   },
+   "it": {
+    "name": "Il lago ghiacciato",
+    "tip": "Una nuvola copre il sole: guarda il suo riflesso sul lago ghiacciato!",
+    "goal": "Fai 2 partenze lampo",
+    "challenge": "Finisci in meno di 38 s",
+    "hints": [
+     ""
+    ]
+   }
+  },
+  "w4-5": {
+   "fr": {
+    "name": "Le slalom",
+    "tip": "Descentes et verglas, l’un après l’autre… et une luge de moins que d’enfants !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Finis en moins de 39 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The slalom",
+    "tip": "Slopes and ice, one after the other… and one sled fewer than kids!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish in under 39 s",
+    "hints": []
+   },
+   "es": {
+    "name": "El eslalon",
+    "tip": "Bajadas y hielo, uno tras otro… ¡y un trineo menos que niños!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Termina en menos de 39 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "O slalom",
+    "tip": "Descidas e gelo, um atrás do outro… e um trenó a menos que crianças!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Termine em menos de 39 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Der Slalom",
+    "tip": "Abfahrten und Eis, eins nach dem anderen… und ein Schlitten weniger als Kinder!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Schaff es in unter 39 s",
+    "hints": []
+   },
+   "it": {
+    "name": "Lo slalom",
+    "tip": "Discese e ghiaccio, uno dopo l’altro… e una slitta in meno dei bambini!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Finisci in meno di 39 s",
+    "hints": []
+   }
+  },
+  "w4-6": {
+   "fr": {
+    "name": "Le chalet",
+    "tip": "Nuages, verglas, faux dos : garde ton sang-froid jusqu’au chalet !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 39 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The chalet",
+    "tip": "Clouds, ice, fake backs: keep your cool all the way to the chalet!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 39 s",
+    "hints": []
+   },
+   "es": {
+    "name": "El refugio",
+    "tip": "Nubes, hielo, falsas espaldas: ¡mantén la calma hasta el refugio!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 39 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "O chalé",
+    "tip": "Nuvens, gelo, costas falsas: mantenha a calma até o chalé!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 39 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Berghütte",
+    "tip": "Wolken, Eis, falsche Rücken: Bleib cool bis zur Berghütte!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 39 s",
+    "hints": []
+   },
+   "it": {
+    "name": "Lo chalet",
+    "tip": "Nuvole, ghiaccio, false spalle: mantieni la calma fino allo chalet!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 39 s",
+    "hints": []
+   }
+  },
+  "w4-7": {
+   "fr": {
+    "name": "La grande course de la montagne",
+    "tip": "5 rivaux, 5 luges, des pentes et du verglas. Ne suis personne !",
+    "goal": "Arrive dans le top 3",
+    "challenge": "Finis en moins de 40 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The big mountain race",
+    "tip": "5 rivals, 5 sleds, slopes and ice. Follow nobody!",
+    "goal": "Finish in the top 3",
+    "challenge": "Finish in under 40 s",
+    "hints": []
+   },
+   "es": {
+    "name": "La gran carrera de la montaña",
+    "tip": "5 rivales, 5 trineos, bajadas y hielo. ¡No sigas a nadie!",
+    "goal": "Llega entre los 3 primeros",
+    "challenge": "Termina en menos de 40 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "A grande corrida da montanha",
+    "tip": "5 rivais, 5 trenós, descidas e gelo. Não siga ninguém!",
+    "goal": "Chegue entre os 3 primeiros",
+    "challenge": "Termine em menos de 40 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Das große Bergrennen",
+    "tip": "5 Rivalen, 5 Schlitten, Abfahrten und Eis. Folge niemandem!",
+    "goal": "Komm unter die ersten 3",
+    "challenge": "Schaff es in unter 40 s",
+    "hints": []
+   },
+   "it": {
+    "name": "La grande corsa della montagna",
+    "tip": "5 rivali, 5 slitte, discese e ghiaccio. Non seguire nessuno!",
+    "goal": "Arriva tra i primi 3",
+    "challenge": "Finisci in meno di 40 s",
+    "hints": []
+   }
+  },
+  "w4-8": {
+   "fr": {
+    "name": "Le Soleil des Neiges",
+    "tip": "Bonnet à pompon et masque de ski : il fait glisser tout le monde !",
+    "goal": "Arrive dans le top 2",
+    "challenge": "Finis en moins de 48 s",
+    "hints": []
+   },
+   "en": {
+    "name": "The Snow Sun",
+    "tip": "Bobble hat and ski goggles: he makes everyone slip!",
+    "goal": "Finish in the top 2",
+    "challenge": "Finish in under 48 s",
+    "hints": []
+   },
+   "es": {
+    "name": "El Sol de las Nieves",
+    "tip": "Gorro con pompón y gafas de esquí: ¡hace resbalar a todo el mundo!",
+    "goal": "Llega entre los 2 primeros",
+    "challenge": "Termina en menos de 48 s",
+    "hints": []
+   },
+   "pt": {
+    "name": "O Sol das Neves",
+    "tip": "Gorro de pompom e óculos de esqui: ele faz todo mundo escorregar!",
+    "goal": "Chegue entre os 2 primeiros",
+    "challenge": "Termine em menos de 48 s",
+    "hints": []
+   },
+   "de": {
+    "name": "Die Schneesonne",
+    "tip": "Bommelmütze und Skibrille: Sie bringt alle ins Rutschen!",
+    "goal": "Komm unter die ersten 2",
+    "challenge": "Schaff es in unter 48 s",
+    "hints": []
+   },
+   "it": {
+    "name": "Il Sole delle Nevi",
+    "tip": "Berretto con pompon e maschera da sci: fa scivolare tutti!",
+    "goal": "Arriva tra i primi 2",
+    "challenge": "Finisci in meno di 48 s",
+    "hints": []
+   }
+  }
+ },
+ "worlds": {
+  "1": {
+   "fr": "La cour de récré",
+   "en": "The playground",
+   "es": "El patio del cole",
+   "pt": "O pátio da escola",
+   "de": "Der Schulhof",
+   "it": "Il cortile della scuola"
+  },
+  "2": {
+   "fr": "Le parc",
+   "en": "The park",
+   "es": "El parque",
+   "pt": "O parque",
+   "de": "Der Park",
+   "it": "Il parco"
+  },
+  "3": {
+   "fr": "La plage",
+   "en": "The beach",
+   "es": "La playa",
+   "pt": "A praia",
+   "de": "Der Strand",
+   "it": "La spiaggia"
+  },
+  "4": {
+   "fr": "La montagne",
+   "en": "The mountain",
+   "es": "La montaña",
+   "pt": "A montanha",
+   "de": "Der Berg",
+   "it": "La montagna"
+  },
+  "5": {
+   "fr": "La nuit",
+   "en": "The night",
+   "es": "La noche",
+   "pt": "A noite",
+   "de": "Die Nacht",
+   "it": "La notte"
+  }
+ }
+}
