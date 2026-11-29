@@ -50,7 +50,9 @@ async def new_page(b, sdk='fake', onboard=3, ad=0, w=390, h=844, touch=False, de
     page = await ctx.new_page(); page.errs = []
     page.on('pageerror', lambda e: page.errs.append(str(e)))
     await page.goto(url or (URL + ('?debug=1' if debug else '')), wait_until='domcontentloaded')
-    if wait: await page.wait_for_function("window.Soleil && Soleil.Poki && Soleil.Poki.loaded", timeout=8000)
+    # v2.8 : on vérifie toutes les 50 ms (pas à chaque image du navigateur : certains tests coupent requestAnimationFrame,
+    # et l'attente ne pouvait alors réussir qu'au tout premier coup d'œil ; avec un jeu un peu plus long à lire, ça ratait)
+    if wait: await page.wait_for_function("window.Soleil && Soleil.Poki && Soleil.Poki.loaded", timeout=8000, polling=50)
     await page.evaluate(BOT)
     return ctx, page
 

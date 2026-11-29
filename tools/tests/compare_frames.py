@@ -4,6 +4,10 @@
 # Contre une version d'avant la v2.7 (sans js/render/sprites.js), toutes les images changent, et c'est voulu :
 # c'est la passe graphismes (ombrage, reflets, lumière du soir, effets de Kenney). Ce qui doit rester identique,
 # c'est le jeu lui-même : l'état de la partie, image par image. Pour la suite, comparer avec la v2.7.
+# v2.8 (les personnages 3D, js/render/chars3d.js) : le navigateur de ce test n'a pas de vraie carte graphique, donc le
+# jeu y garde le dessin d'avant. Contre la v2.7, les 94 images doivent être identiques : le filet de sécurité est
+# exactement l'ancien dessin, et three.js (qui a son propre petit générateur pour ses identifiants) ne change pas le
+# hasard visuel du jeu.
 # Lance : python3 tools/tests/compare_frames.py /chemin/vers/l/ancienne/version
 #         (le dossier qui contient l'ancien index.html, par exemple le zip de la phase précédente décompressé)
 # Variable CHROME=/chemin/vers/chrome pour utiliser un autre navigateur.

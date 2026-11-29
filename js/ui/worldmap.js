@@ -89,7 +89,7 @@ function draw() {
   // ton personnage, sur le dernier niveau débloqué
   const cn = N.find(n => n.lv === cur) || N[0];
   const s = n2s(cn.r), bob = Math.abs(Math.sin(S.gtime * 3.2)) * 4;
-  if (it < 0 || it > 0.3 + N.length * INTRO.pop) drawRunnerFig(g, cn.x + cn.r * 1.6, cn.y + cn.r * 0.9 - bob, s, { sp: 0, ph: 0, st: 0, t: S.gtime, breathe: Math.sin(S.gtime * 3) * 0.02 }, outfitById(S.wornOutfit()), false, '');
+  if (it < 0 || it > 0.3 + N.length * INTRO.pop) drawRunnerFig(g, cn.x + cn.r * 1.6, cn.y + cn.r * 0.9 - bob, s, { sp: 0, ph: 0, st: 0, t: S.gtime, breathe: Math.sin(S.gtime * 3) * 0.02, key: 'map', view: 'front' }, outfitById(S.wornOutfit()), false, '');
   drawHeader(g);
   if (MAP.unlock) drawUnlock(g);
   if (it >= 0) drawIntro(g, it, cn);

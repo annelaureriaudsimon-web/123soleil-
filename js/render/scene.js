@@ -35,7 +35,9 @@ function render() {
     S.drawRivals(false);
     S.drawTemptStar(camZ);                                           // l'étoile tentatrice, devant toi
     const jy = S.Levels.jump, sp = S.Levels.spin;
-    if (sp) {                                                        // niveau en douceur : la toupie du « OUPS ! »
+    if (S.Chars3D && S.Chars3D.ok) {                                 // v2.8 : en 3D, la toupie tourne autour du corps, la fête est son animation
+      S.runnerYaw = sp; S.runnerWin = S.Levels.phase === 'win'; drawRunner(); S.runnerYaw = 0; S.runnerWin = false;
+    } else if (sp) {                                                 // niveau en douceur : la toupie du « OUPS ! »
       const py = Lt.yFeet - Lt.s * 0.8 - jy;
       S.ctx.save(); S.ctx.translate(Lt.cx, py); S.ctx.rotate(sp); S.ctx.translate(-Lt.cx, -py - jy); drawRunner(); S.ctx.restore();
     } else if (jy) { S.ctx.save(); S.ctx.translate(0, -jy); drawRunner(); S.ctx.restore(); } else drawRunner();

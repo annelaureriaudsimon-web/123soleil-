@@ -121,6 +121,27 @@ Tout est décrit dans `docs/POKI_INTEGRATION.md` (le tableau de chaque moment du
 - **Le hasard** : `Math.random()` dans les effets, jamais dans le jeu. `compare_frames.py` le vérifie : l'état de la
   partie doit rester identique image par image.
 
+## Les personnages 3D de la version web (v2.8)
+
+- **Où** : `js/render/chars3d.js`. three.js réduit est dans `js/vendor/three-lite.js` (`window.SoleilTHREE`) et le modèle
+  dans `js/render/chars3d-model.js` (`window.SoleilModel`). Ces deux fichiers sont fabriqués par `tools/web3d/build.js` :
+  ne les modifiez pas à la main (voir `godot/README.md`, « Refaire les fichiers »).
+- **Comment on s'en sert** : `drawRunnerFig` (`render/characters.js`) appelle `S.Chars3D.draw(...)` quand
+  `S.Chars3D.ok` est vrai. Si `draw` répond `false`, le dessin d'avant prend la suite. La pose reçoit, en plus des champs
+  habituels :
+  - `key` : un personnage par clé (`me`, `rv0`…, `duo0`, `ghost`, `map`, `locker`) ;
+  - `z`, `lane`, `dz` : où il est, et à quelle distance de la caméra ;
+  - `view: 'front'` (menus), `turn` (la tête tournée vers la caméra), `yaw` (la toupie), `win` (la fête).
+- **Les règles** :
+  - Rien ici ne touche au jeu : seulement l'image. Le temps des poses vient de la pose (`t`, le temps du jeu) quand
+    elle le donne, sinon de l'horloge (les menus).
+  - Le dessin d'avant doit toujours marcher : c'est le filet de sécurité (`?chars=2d`). `compare_frames.py` le vérifie
+    contre la v2.7, image par image.
+  - three.js a son propre générateur pour ses identifiants (`tools/web3d/build.js`) : ne le retirez pas, sinon charger
+    la 3D changerait le hasard visuel du jeu.
+  - Pour les tests : `S.Chars3D.force = true` force la 3D (et charge le modèle s'il ne l'était pas) ; `S.Chars3D.dry =
+    true` calcule les poses et la physique sans rien dessiner ; `S.Chars3D.off = true` la coupe.
+
 ## La version Godot (étapes 1 et 2 faites)
 
 Le jeu est refait en 3D dans `godot/` (voir `godot/README.md`). La version web reste la référence tant que la

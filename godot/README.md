@@ -58,6 +58,13 @@ tests/trace.gd  rejoue des essais pour les comparer à la version web (tools/tes
 
 - Un modèle : `python blender/runner.py assets/models/runner.glb` avec le module `bpy` de Blender (pareil pour `sun.py`
   et `cour.py`).
+- **Le même coureur sert aussi à la version web** (v2.8, `js/render/chars3d.js`), en plus léger. Après un changement
+  dans `runner.py`, refais les deux, depuis la racine du dépôt :
+  - `RUNNER_LOD=0.6 python godot/blender/runner.py /tmp/runner_web.glb` (même forme, moins de facettes : 30 146
+    triangles au lieu de 76 020 ; `RUNNER_LOD` règle le nombre de segments dans `blender/toolkit.py`, 1 par défaut) ;
+  - `cd tools/web3d && npm install && cd ../..`, puis `node tools/web3d/build.js /tmp/runner_web.glb`.
+  - Un nouvel accessoire ou une nouvelle tenue se branche aussi dans `js/render/chars3d.js` (`accessories`,
+    `applyOutfit`), comme dans `scripts/outfits.gd`.
 - Les niveaux : `node tools/export_levels.js` ; les textes : `node tools/export_i18n.js` (depuis la racine du dépôt).
   On ne modifie jamais `data/*.json` à la main : on change la version web, puis on relance ces scripts.
 - La version web à essayer : `python3 tools/export_godot.py <chemin de Godot>` (elle va dans `essai-godot/`, avec la

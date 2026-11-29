@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v2.7
+# 1, 2, 3… SOLEIL ! — v2.8
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -12,6 +12,8 @@ Le jeu se joue en **niveaux**, avec d'autres enfants qui courent contre toi :
 
 La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil.
 
+**Les personnages en 3D** (v2.8) : toi, les rivaux, les 2 joueurs, le fantôme, le casier et la carte sont les vrais personnages 3D de la version Godot, avec leur contour noir et leurs 8 tenues. Ils sont **souples** : quand tu t'arrêtes net au « SOLEIL ! », les bras, la tête, l'épi, les rubans et les capes partent sur leur lancée, puis reviennent en tremblotant. Ils sont dessinés avec three.js (voir Crédits). Le dessin d'avant reste là, en filet de sécurité : il revient tout seul sur les appareils sans vraie carte graphique ou trop lents (`?chars=2d` pour le forcer, `?chars=3d` pour forcer la 3D). Voir `CHANGELOG.md`.
+
 **Les graphismes** (v2.7) : ombres et reflets sur le coureur, les rivaux et le soleil, la lumière dorée du soleil couchant (ombres longues, liseré, horizon), et de vrais effets d'artiste (poussière, fumée, étincelles, scintillements) quand on court, quand on gagne et quand on est grillé. Les effets viennent du « Particle Pack » de Kenney, libre de droits (voir Crédits). La qualité automatique les allège sur les appareils lents. Voir `CHANGELOG.md`.
 
 **Les nouveaux pièges** (v2.5) : plus de « SO » nulle part (c'est le mot qui prévient) ; le « ding » du vrai retour dès le monde 1 ; le coucher du soleil (s'arrêter pour rien fait tomber la nuit) ; le recomptage (il compte en te regardant : il ment) ; la fausse alerte (un rival crie « IL REGARDE PAS ! ») ; le troupeau ; et sur la plage, les transats, la glace, l'avion menteur et le reflet. En course infinie : le recomptage dès 50 m, l'avion dès 90 m, le reflet dès 150 m. Voir `docs/TRAPS_DESIGN.md` et `docs/DIFFICULTY.md`.
@@ -19,7 +21,8 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 **La version 3D, avec Blender et Godot** (en préparation) : le jeu est refait en 3D « douce et colorée », par étapes.
 Étape 1 : le coureur et les enfants de la cour, le soleil (visage, rayons, expressions), la cour, et **le niveau 1-1
 jouable**, dans les 6 langues. Étape 2 : des personnages de dessin animé (contour noir, ombre nette) et **souples** :
-les bras, la tête, l'épi et les rubans partent sur leur lancée quand on s'arrête net, puis s'immobilisent.
+les bras, la tête, l'épi et les rubans partent sur leur lancée quand on s'arrête net, puis s'immobilisent. Depuis la
+v2.8, ces personnages sont aussi dans la version web.
 Le jeu en ligne reste la version web tant que la version Godot n'est pas aussi complète.
 À essayer (une fois la PR fusionnée) : **https://annelaureriaudsimon-web.github.io/123soleil-/essai-godot/**.
 Voir `godot/README.md`.
@@ -32,10 +35,11 @@ Voir `godot/README.md`.
 
 ## Jouer
 
-- **Ouvrir :** double-clique sur `index.html`. Ça marche sans Internet et sans serveur : tout est dessiné et joué dans le navigateur, sans aucune image, police ou librairie téléchargée (les 7 petites images d'effets de Kenney sont rangées dans le code, v2.7). Le seul fichier externe est le SDK Poki : sans lui (hors ligne, bloqueur de pub), le jeu marche pareil.
+- **Ouvrir :** double-clique sur `index.html`. Ça marche sans Internet et sans serveur : tout est dans le dossier et rien n'est téléchargé pendant le jeu. Les 7 petites images d'effets de Kenney (v2.7) et le modèle des personnages 3D (v2.8) sont rangés dans le code ; la librairie three.js est dans `js/vendor/`. Le seul fichier externe est le SDK Poki : sans lui (hors ligne, bloqueur de pub), le jeu marche pareil.
 - **Téléphone :** maintiens le doigt sur l'écran pour courir, lâche pour t'arrêter. Pause : ⏸ en haut à droite.
 - **PC :** maintiens Espace (ou ↑, W, Entrée), ou le clic. Sur la carte : ← → et Entrée. Pendant une partie, **Échap ou P : pause**. Ailleurs, Échap : retour. M : son.
 - **Langue :** celle de l'appareil (sinon l'anglais), ou le bouton rond « FR » de l'accueil ; pour tester : `index.html?lang=de`.
+- **Personnages :** en 3D si l'appareil a une vraie carte graphique, sinon le dessin d'avant. Pour comparer : `index.html?chars=2d` (le dessin d'avant) ou `index.html?chars=3d` (la 3D, même sur un appareil lent).
 - **Mode debug :** `index.html?debug=1` affiche chaque événement envoyé à Poki ; `index.html?debug=1&fakead=1` simule une pub de 2 secondes (et montre les boutons 🎬) ; `&pill=1` dessine la zone de la pilule Poki (`&pillside=right` pour l'autre côté).
 - **Les étoiles d'un niveau :**
   - ★ finir ;
@@ -53,11 +57,12 @@ js/core/          réglages, textes (FR/EN dans i18n.js, ES/PT/DE/IT dans lang/)
 js/platform/      Poki : la couche SDK (poki.js), le fil du jeu et les pauses pub (flow.js), le mode debug (debug.js) et la vitrine pour les miniatures (showcase.js), dev seulement
 js/audio/         sons 8-bit, voix (course infinie), musiques des boss
 js/game/          logique sans affichage : chant, soleil, coureur, physique, rivaux, moteur d'un niveau (match.js)
-js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7)
+js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7) ; les personnages 3D (chars3d.js et chars3d-model.js, v2.8)
+js/vendor/        three.js réduit (three-lite.js, fabriqué par tools/web3d/) et les textes de ses licences
 js/modes/         course infinie, défi du jour, 2 joueurs, niveaux
 js/ui/            accueil, choix de la langue, premiers pas, carte du monde, intro, résultats, pause, casier, icônes (SVG)
 levels/           les mondes et leurs niveaux (données)
-tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py) et tests automatiques
+tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/) et tests automatiques
 docs/             design des mondes 1 à 4, les pièges, la courbe de difficulté, résultats de la simulation, tests, notes pour la suite
 godot/            la version 3D en préparation (Godot 4.7 + modèles écrits pour Blender) : voir godot/README.md
 essai-godot/      cette version, exportée pour le web (à essayer en ligne ; pas dans le build Poki)
@@ -105,6 +110,11 @@ Pense à garder `index.html` à la racine.
 - **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
   **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
   `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.
+- **Les personnages 3D de la version web** (v2.8) : dessinés avec **three.js** 0.170 (« three.js authors », licence
+  **MIT**, threejs.org) et son décodeur de modèles compressés **meshoptimizer** (Arseny Kapoulkine, licence **MIT**).
+  Le texte des deux licences est en tête de `js/vendor/three-lite.js` (il voyage donc dans le `game.js` du build Poki)
+  et dans `js/vendor/LICENSE-three.txt` et `js/vendor/LICENSE-meshoptimizer.txt`. Outils pour les fabriquer, pas dans
+  le jeu : esbuild et gltfpack (licence MIT).
 - **La version 3D** (en préparation) : faite avec **Godot Engine** 4.7 (licence MIT, godotengine.org) et des modèles
   écrits pour **Blender** 5.3 (gratuit ; seuls les modèles fabriqués sont dans le jeu). Police **Fredoka** (« The Fredoka
   Project Authors », licence **SIL Open Font License 1.1**, texte de la licence dans `godot/assets/fonts/OFL-Fredoka.txt`),

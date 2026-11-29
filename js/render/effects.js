@@ -19,6 +19,7 @@ const NO_ART = () => false;                    // qualité basse : pas d'images 
 /* ---------- 19. Particules ---------- */
 function addP(p) {                            // qualité basse (téléphone lent) : moins de particules (js/render/quality.js)
   const Q = S.Q;
+  if (p.type === 'text') { S.particles.push(p); return; }   // v2.8 : un texte sert à jouer (« 🛷 Inès s’assoit · encore 2 ») : jamais retiré
   if (S.particles.length < Q.pmax && (Q.particles >= 1 || Math.random() < Q.particles)) S.particles.push(p);
 }
 function dust(n, spread) {

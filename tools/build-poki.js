@@ -24,7 +24,7 @@ const ZIP = path.join(DIST, 'soleil-poki.zip');
 const SDK = 'https://game-cdn.poki.com/scripts/v2/poki-sdk.js';
 const DEV_ONLY = ['js/platform/debug.js', 'js/platform/showcase.js'];   // le mode debug et la vitrine n'existent pas dans le build
 const MAX_SIZE = 8 * 1024 * 1024;                          // limite de Poki : 8 Mo
-const NAMESPACES = ['http://www.w3.org/2000/svg'];         // des noms de format SVG, pas des adresses visitées
+const NAMESPACES = ['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xhtml'];   // des noms de format (SVG ; XHTML : three.js crée son canvas avec), pas des adresses visitées
 
 // ---------- 1. Les scripts de index.html, dans l'ordre ----------
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');

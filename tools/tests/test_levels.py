@@ -235,6 +235,24 @@ async def t_perf(b):
     check('moins de 8 ms par image (logique + dessin, ordinateur de test)', ms < 8, f"{ms:.2f} ms")
     mp = await page.evaluate("(() => { Soleil.Levels.toMap(); const t0 = performance.now(); for (let i = 0; i < 120; i++) Soleil.render(); return (performance.now() - t0) / 120; })()")
     check('carte du monde : moins de 8 ms par image', mp < 8, f"{mp:.2f} ms")
+    # v2.8 : les personnages 3D (render/chars3d.js). L'ordinateur de test n'a pas de vraie carte graphique : le jeu y
+    # garde le dessin d'avant (c'est voulu, la 3D y serait très lente). On force la 3D pour vérifier qu'elle marche, puis on
+    # mesure ce qu'elle demande au processeur (les poses et la physique souple), sans le dessin 3D lui-même (dry) : le
+    # dessin d'avant et la 3D sont mesurés en alternance, au même moment du 1-7 (la vitesse de cette machine varie).
+    await page.evaluate("Soleil.Chars3D.force = true")              # le modèle n'est chargé qu'à ce moment-là
+    await page.wait_for_function("Soleil.Chars3D.ok", timeout=15000)
+    r = await page.evaluate("""(() => { const S = Soleil, C = S.Chars3D, soft = C.C3.soft;
+      S.WorldMap.open(); S.Levels.open('w1-7', false); LVBOT('good', 2); S.render();
+      const n = C.ok ? C.C3.instances.size : 0; C.dry = true; LVBOT('good', 60 * 8);
+      let t2 = 0, t3 = 0; C.C3.cpu = 0; C.C3.cpuN = 0;
+      const two = () => { C.force = false; const t = performance.now(); S.render(); t2 += performance.now() - t; };
+      const three = () => { C.force = true; const t = performance.now(); S.render(); t3 += performance.now() - t; };
+      for (let i = 0; i < 120; i++) { LVBOT('good', 1); if (i % 2) { two(); three(); } else { three(); two(); } }
+      const per = C.C3.cpu / Math.max(1, C.C3.cpuN), k = C.C3.cpuN / 120;
+      C.dry = false; C.force = false; return { n, soft, gpu: C.C3.gpu, ms2: t2 / 120, ms3: t3 / 120, per, k }; })()""")
+    check('personnages 3D : toi et les rivaux du 1-7 dessinés en 3D (forcée ici : pas de vraie carte graphique)', r['n'] >= 4 and r['soft'], f"{r['n']} personnages · {r['gpu'][:60]}")
+    check('3D : poses et physique souple, moins de 0,5 ms par personnage et par image (le travail du processeur)', r['per'] < 0.5, f"{r['per']:.3f} ms × {r['k']:.0f} personnages")
+    check('3D : l\'image (sans le dessin 3D) coûte au plus 1,5 ms de plus que le dessin d\'avant (mesurés en alternance)', r['ms3'] - r['ms2'] < 1.5, f"dessin d'avant {r['ms2']:.2f} ms · 3D {r['ms3']:.2f} ms")
     ERRS.extend(page.errs); await ctx.close()
 
 async def t_w2_rule(b):
