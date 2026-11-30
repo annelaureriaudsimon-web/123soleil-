@@ -256,6 +256,16 @@ function prepare(gltf) {
     else for (let k = 0; k < A.position.count; k++) idx[oi + k] = k + ov;
     ov += A.position.count; oi += g.index ? g.index.count : A.position.count;
   }
+  // gltfpack range les positions en nombres entiers (de 0 à 16383) et cache la mise à l'échelle dans les os. On revient
+  // aux mètres (debout, les pieds à 0, de face vers +z) : le motif des tenues (les rayures du pyjama, les pois de la
+  // tenue Touriste), réglé en mètres, était sinon des milliers de fois trop serré (du « bruit »). Le dessin ne change pas.
+  const D = new T.Matrix4().multiplyMatrices(skel.bones[0].matrixWorld, skel.boneInverses[0]);
+  const Di = D.clone().invert(), DiT = Di.clone().transpose();   // (les normales : l'inverse transposée)
+  for (let i = 0; i < nv; i++) {
+    v.fromArray(pos, i * 3).applyMatrix4(D).toArray(pos, i * 3);
+    v.fromArray(nor, i * 3).transformDirection(DiT).toArray(nor, i * 3);
+  }
+  for (const m of skel.boneInverses) m.multiply(Di);
   geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
