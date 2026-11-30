@@ -25,10 +25,10 @@ function drawLevelHUD() {
   // les rivaux (petits points) puis toi (gros point), sur la barre
   for (const rv of m.rivals) {
     const rk = rv.state === 'done' ? 1 : clamp(rv.z / def.length, 0, 1);
-    g.fillStyle = css(rv.state === 'grilled' ? '#2A2524' : rivalOutfit(rv).body); g.strokeStyle = INK; g.lineWidth = 2;
+    g.fillStyle = css(rv.state === 'grilled' ? '#2A2524' : (rivalOutfit(rv).jacket || rivalOutfit(rv).body)); g.strokeStyle = INK; g.lineWidth = 2;
     g.beginPath(); g.arc(x0 + w * rk, y + BAR_H / 2, BAR_H * 0.42, 0, TAU); g.fill(); g.stroke();
   }
-  g.fillStyle = css(S.outfitById(S.wornOutfit()).body); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3;
+  g.fillStyle = css((S.outfitById(S.wornOutfit()).jacket || S.outfitById(S.wornOutfit()).body)); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3;
   g.beginPath(); g.arc(x0 + w * k, y + BAR_H / 2, BAR_H * 0.62, 0, TAU); g.fill(); g.stroke();
   // l'arrivée : un petit soleil
   g.font = `${BAR_H * 1.5}px ${S.FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';

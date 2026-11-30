@@ -266,7 +266,8 @@ S.TXT.it = {
     'Catch a big star': 'Prendi una stella grande', 'Cross 2 slopes': 'Attraversa 2 discese',
     'Before nightfall': 'Prima della notte', 'The sun is setting: read fast and run through the traps!': 'Il sole tramonta: leggi veloce e corri attraverso le trappole!',
     'Get there before nightfall! 🌅': 'Arriva prima che cali la notte! 🌅',
-    'Classic': 'Classico', 'Cap': 'Cappellino', 'Tennis': 'Tennis', 'Tourist': 'Turista', 'Pyjamas': 'Pigiama', 'Vampire': 'Vampiro', 'Dino': 'Dino', 'Sun King': 'Re Sole'
+    'Classic': 'Classico', 'Socks & sandals': 'Calzini e sandali', 'Teacher’s pet': 'Primo della classe', 'Shrunken tracksuit': 'Tuta ristretta',
+    'Streetwear': 'Streetwear', 'Leather jacket': 'Giubbotto di pelle', 'Puffer jacket': 'Piumino', 'The Boss': 'Il Boss'
   }
 };
 })(window.Soleil);

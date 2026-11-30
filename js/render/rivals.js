@@ -113,7 +113,7 @@ function drawBehind() {
   g.fillStyle = 'rgba(43,45,66,0.55)'; rrp(g, x, y0, w, h, 12); g.fill();
   list.forEach((rv, i) => {
     const cy = y0 + pad / 2 + rowH * (i + 0.5), o = rivalOutfit(rv);
-    g.fillStyle = css(rv.state === 'grilled' ? '#2A2524' : o.body); g.strokeStyle = INK; g.lineWidth = 2;
+    g.fillStyle = css(rv.state === 'grilled' ? '#2A2524' : o.jacket || o.body); g.strokeStyle = INK; g.lineWidth = 2;
     g.beginPath(); g.arc(x + fs * 0.95, cy, fs * 0.5, 0, Math.PI * 2); g.fill(); g.stroke();
     g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = rv.state === 'grilled' ? '#FF9F7A' : '#FFFFFF';
     const back = Math.round(S.runner.z - (rv.state === 'grilled' ? 0 : rv.z));

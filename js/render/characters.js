@@ -102,6 +102,13 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
     const lift = Math.max(0, Math.sin(ph + (sd > 0 ? 0 : Math.PI))) * 0.2 * sp;
     const lx = sd * (0.11 + st * 0.05 + (P.slide || 0) * 0.06), fy = -0.03 - lift;
     g.fillStyle = C(O.legs); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); g.fill();
+    if (O.hem || O.socks || O.top === 'track') {       // v2.9 : chevilles nues, chaussettes, bandes du survêt'
+      g.save(); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); g.clip();
+      if (O.top === 'track') { g.fillStyle = C(O.trim || '#FFFFFF'); g.fillRect(lx + sd * 0.045 - 0.012, hipY, 0.024, fy - hipY); }
+      if (O.hem) { g.fillStyle = C(SKIN); g.fillRect(lx - 0.08, fy - 0.16, 0.16, 0.17); }
+      if (O.socks) { g.fillStyle = C('#FFFFFF'); const h = O.socks === 'high' ? 0.26 : 0.09; g.fillRect(lx - 0.08, fy - h, 0.16, h + 0.01); }
+      g.restore();
+    }
     if (sh) { g.save(); g.translate(lx, 0); g.fillStyle = sh.limb; rrp(g, -0.075, hipY, 0.15, fy - hipY, 0.07); g.fill(); g.restore(); rrp(g, lx - 0.075, hipY, 0.15, fy - hipY, 0.07); }
     g.stroke();
     g.fillStyle = C(O.shoes); g.beginPath(); g.ellipse(lx, fy, 0.11, 0.065, 0, 0, TAU); g.fill(); g.stroke();
@@ -111,20 +118,35 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
     const swing = Math.sin(ph + (sd > 0 ? Math.PI : 0));
     const ang = lerp(0.2 + Math.max(0, swing) * 0.55 * sp, 2.35, st) + (P.slide || 0) * 1.1 * (1 - st);
     g.save(); g.translate(sd * 0.22, top + 0.12); g.rotate(-sd * ang);
-    g.fillStyle = C(O.body); rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.fill();
-    if (sh) { g.fillStyle = sh.limb; g.fill(); }
-    g.stroke();
+    g.fillStyle = C(O.sleeveC || O.jacket || O.body); rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.fill();
+    if (O.top === 'track') { g.fillStyle = C(O.trim || '#FFFFFF'); g.fillRect(sd * 0.03 - 0.011, 0, 0.022, 0.4); }
+    if (sh) { g.fillStyle = sh.limb; rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.fill(); }
+    rrp(g, -0.065, -0.02, 0.13, 0.44, 0.065); g.stroke();
     if (O.wrist) { g.fillStyle = C(O.wrist); g.fillRect(-0.066, 0.3, 0.132, 0.07); }
+    if (O.watch && sd < 0) { g.fillStyle = C('#FFD166'); g.fillRect(-0.066, 0.33, 0.132, 0.05); }
     g.fillStyle = C(O.hood ? O.body : SKIN); g.beginPath(); g.arc(0, 0.45, 0.075, 0, TAU); g.fill(); g.stroke();
     g.restore();
   }
   const bodyPath = () => rrp(g, -0.26, top, 0.52, -0.46 - bob - top, 0.17);
-  g.fillStyle = C(O.body); bodyPath(); g.fill();
-  if (O.stripe || O.dots || O.stripes || sh) {       // motifs du haut (v2.7 : puis l'ombrage, par-dessus)
+  g.fillStyle = C(O.jacket || O.body); bodyPath(); g.fill();
+  if (O.stripe || O.dots || O.stripes || O.argyle || O.top === 'puffer' || sh) {   // motifs du haut (v2.7 : puis l'ombrage, par-dessus)
     g.save(); bodyPath(); g.clip();
     if (O.stripe) { g.fillStyle = C(O.stripe); g.fillRect(-0.3, top + 0.09, 0.6, 0.05); g.fillRect(-0.3, top + 0.17, 0.6, 0.025); }
     if (O.stripes) { g.fillStyle = C(O.stripes); for (let i = -3; i <= 3; i++) g.fillRect(i * 0.09 - 0.017, top - 0.1, 0.034, 0.8); }
     if (O.dots) { g.fillStyle = C(O.dots); for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(-0.2 + (i % 3) * 0.2 + (i % 2) * 0.05, top + 0.08 + Math.floor(i / 3) * 0.17, 0.035, 0, TAU); g.fill(); } }
+    if (O.argyle) {                                  // v2.9 : le pull à losanges (premier de la classe)
+      g.fillStyle = C(O.argyle);
+      for (let r = 0; r < 4; r++) for (let c = -2; c <= 2; c++) {
+        if ((r + c) & 1) continue;
+        const cx = c * 0.1, cy = top + 0.05 + r * 0.13;
+        g.beginPath(); g.moveTo(cx, cy - 0.065); g.lineTo(cx + 0.05, cy); g.lineTo(cx, cy + 0.065); g.lineTo(cx - 0.05, cy); g.closePath(); g.fill();
+      }
+    }
+    if (O.top === 'puffer') {                        // v2.9 : la doudoune matelassée
+      g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.022;
+      for (let i = 1; i <= 3; i++) { const yy = top + i * 0.13; g.beginPath(); g.moveTo(-0.3, yy); g.lineTo(0.3, yy); g.stroke(); }
+      g.strokeStyle = ink; g.lineWidth = lw;
+    }
     if (sh) { g.translate(0, -bob); g.fillStyle = sh.side; g.fillRect(-0.3, -1.1, 0.6, 0.7); g.fillStyle = sh.low; g.fillRect(-0.3, -1.1, 0.6, 0.7); }
     g.restore();
   }
@@ -139,6 +161,19 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
   if (sh) { g.save(); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.clip(); g.fillStyle = sh.sideDark; g.fillRect(-0.3, -0.7, 0.6, 0.3); g.restore(); }
   rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.stroke();
   if (O.stripes) { g.fillStyle = C(O.stripes); g.fillRect(-0.12, -0.6 - bob, 0.03, 0.16); g.fillRect(0.09, -0.6 - bob, 0.03, 0.16); }
+  if ((O.belt && !O.jacket) || O.bag === 'fanny') { // v2.9 : la ceinture (cachée par une veste), la sangle de la banane
+    g.fillStyle = C(O.belt ? O.shoes : mix(O.bagC || '#6D597A', '#000000', 0.18)); g.fillRect(-0.25, -0.62 - bob, 0.5, 0.045);
+  }
+  if (O.bag === 'backpack') {                        // v2.9 : le sac à dos (on le voit bien de dos)
+    g.strokeStyle = C(mix(O.bagC || '#D1495B', '#000000', 0.18)); g.lineWidth = 0.035;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 0.1, top + 0.12); g.lineTo(sd * 0.15, top + 0.01); g.stroke(); }
+    g.strokeStyle = ink; g.lineWidth = lw;
+    g.fillStyle = C(O.bagC || '#D1495B'); rrp(g, -0.17, top + 0.1, 0.34, 0.36, 0.09); g.fill(); g.stroke();
+    g.fillStyle = C(mix(O.bagC || '#D1495B', '#000000', 0.18)); rrp(g, -0.11, top + 0.28, 0.22, 0.14, 0.05); g.fill(); g.stroke();
+  }
+  if (O.top === 'hoodie') {                          // v2.9 : la capuche baissée dans le dos
+    g.fillStyle = C(O.body); g.beginPath(); g.ellipse(0, top + 0.07, 0.17, 0.1, 0, 0, TAU); g.fill(); g.stroke();
+  }
   if (O.bib) {                                       // dossard = numéro du défi du jour
     g.fillStyle = C('#FFFFFF'); g.lineWidth = lw * 0.7; rrp(g, -0.15, top + 0.14, 0.3, 0.22, 0.04); g.fill(); g.stroke(); g.lineWidth = lw;
     if (bibText && s > 14) {
@@ -206,11 +241,20 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
     const fl = Math.sin(ph * 2 + 0.6) * 0.035 * sp;
     g.beginPath(); g.moveTo(-0.05, hy - 0.2); g.quadraticCurveTo(0.02 + fl, hy - 0.32 - Math.abs(fl), 0.1 + fl * 0.6, hy - 0.24); g.stroke();
   }
-  if (O.hat === 'cap') {                             // casquette à l'envers
+  if (O.hat === 'cap') {                             // casquette (vue de dos ; v2.9 : à l'envers, ou de côté)
+    const visor = mix(O.hatC || '#FFD166', '#000000', 0.18);
+    if (O.capTurn === 'side') { g.fillStyle = C(visor); g.beginPath(); g.ellipse(0.2, hy - 0.03, 0.13, 0.05, -0.25, 0, TAU); g.fill(); g.stroke(); }
     g.fillStyle = C(O.hatC);
     g.beginPath(); g.arc(0, hy - 0.01, 0.228, Math.PI * 1.03, Math.PI * 1.97); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = C(O.hair); g.beginPath(); g.arc(0, hy - 0.035, 0.06, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = C('#E8B84A'); g.beginPath(); g.ellipse(0, hy + 0.01, 0.2, 0.06, 0, 0, TAU); g.fill(); g.stroke();
+    if (O.capTurn === 'back') { g.fillStyle = C(visor); g.beginPath(); g.ellipse(0, hy + 0.01, 0.2, 0.06, 0, 0, TAU); g.fill(); g.stroke(); }
+    else if (O.capTurn !== 'side') {
+      g.fillStyle = C(O.hair); g.beginPath(); g.arc(0, hy - 0.035, 0.06, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = C('#E8B84A'); g.beginPath(); g.ellipse(0, hy + 0.01, 0.2, 0.06, 0, 0, TAU); g.fill(); g.stroke();
+    }
+  } else if (O.hat === 'beanie') {                   // v2.9 : le bonnet (doudoune)
+    g.fillStyle = C(O.hatC);
+    g.beginPath(); g.arc(0, hy - 0.02, 0.232, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill(); g.stroke();
+    rrp(g, -0.235, hy - 0.06, 0.47, 0.075, 0.035); g.fill(); g.stroke();
   } else if (O.hat === 'band') {                     // bandeau de tennis
     g.save(); g.beginPath(); g.arc(0, hy, 0.215, 0, TAU); g.clip();
     g.fillStyle = C(O.hatC); g.fillRect(-0.25, hy - 0.08, 0.5, 0.075); g.restore();
