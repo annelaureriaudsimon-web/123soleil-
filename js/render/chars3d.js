@@ -28,9 +28,14 @@ const CHARCOAL = [0x2A / 255, 0x25 / 255, 0x24 / 255];  // grillé : tout tourne
 const SHARE = { chest: 0.2, neck: 0.35, head: 0.45 };   // la tête tournée vers la caméra, répartie sur le cou
 const LEG = 0.415;                    // de la hanche à la cheville (m) : des jambes plus longues soulèvent le corps
 // L'atelier du personnage : quels morceaux le visage et la carrure déplacent (voir shapeMove)
-const FACE_PART = { eyes_open: 1, eyes_x: 1, brows: 2, cheeks: 3, mouth_smile: 4, mouth_o: 4, nose: 5, earsL: 6, earsR: 6,
+const FACE_PART = { eyes_open: 1, eyes_x: 1, brows: 2, cheeks: 3, mouth_smile: 4, mouth_o: 4, teeth: 9, nose: 5, earsL: 6, earsR: 6,
   shirt: 7, collar: 7, bib: 7, stripe: 7, acc_spikes: 7, acc_ermine: 7, acc_collar: 7, acc_cape: 7,
-  shorts: 8, shortlegL: 8, shortlegR: 8 };
+  shorts: 8, shortlegL: 8, shortlegR: 8,
+  // v3 — les tenues de « niais » à « sigma » : le crâne (14 : la mâchoire carrée), le nez romain (15), la fossette du
+  // menton (17) ; les hauts suivent la carrure (7)
+  skull: 14, nose_roman: 15, chin_cleft: 17,
+  acc_collarflap: 7, acc_placket: 7, acc_zip: 7, acc_hoodie: 7, acc_jacket: 7, acc_puffer: 7, acc_suit: 7, acc_turtleneck: 7,
+  acc_backpack: 7, acc_fanny: 7, acc_belt: 7, acc_goldchain: 7, tuck: 7 };
 
 // La souplesse de chaque os : [fréquence (Hz), amortissement, poids (m/s²), élan, angle max (°), vent]
 // (la même table que godot/scripts/character.gd)
@@ -50,10 +55,11 @@ const FLOPPY = {
 
 // Les couleurs fixes (celles de la tenue viennent de l'objet tenue : body, shorts, legs, shoes, hair, hatC…)
 const FIXED = { Sole: '#D5D9E6', Eye: '#FFFFFF', Pupil: '#2A2238', Shine: '#FFFFFF', Mouth: '#8C3046', Cheek: '#FF9BAE',
-  Brow: '#3B2418', Bib: '#FFFFFF', Gold: '#FFD166', Gem: '#E63946', White: '#FFFFFF', Dot: '#2B2D42' };
+  Brow: '#3B2418', Bib: '#FFFFFF', Gold: '#FFD166', Gem: '#E63946', White: '#FFFFFF', Dot: '#2B2D42', Frame: '#17171F',
+  Chrome: '#C9CED6' };
 const SHADE = { Skin: [0.9, 0.74, 0.76], Eye: [0.88, 0.88, 0.96], Shine: [0.88, 0.88, 0.96], Pupil: [0.85, 0.85, 0.9],
   Mouth: [0.85, 0.85, 0.9], Brow: [0.85, 0.85, 0.9], Cheek: [0.85, 0.85, 0.9], Hair: [0.66, 0.56, 0.66] };
-const SHINE = { Hair: 0.22, Gold: 0.35 };
+const SHINE = { Hair: 0.22, Gold: 0.35, Frame: 0.9, Chrome: 0.7 };   // (une tenue peut en changer : O.shine)
 const NO_INK = ['Pupil', 'Mouth', 'Brow', 'Cheek', 'Shine'];     // les petits traits du visage : pas de contour
 
 const nm = s => s.replace(/\s/g, '_').replace(/[\[\].:\/]/g, '');   // les noms tels que three.js les range
@@ -65,7 +71,7 @@ const SKIN_VS = `
   #include <skinning_pars_vertex>
   attribute float aMat;
   attribute float aPart;
-  uniform float partVis[64];
+  uniform vec4 partVis[32];   // montré ou caché, 4 morceaux par case
   // v2.8 — l'atelier du personnage : le visage et la carrure se règlent ici, avant le squelette (aFace dit quoi,
   // aPiv autour de quel point). 1 yeux, 2 sourcils, 3 joues, 4 bouche, 5 nez, 6 oreilles, 7 torse, 8 short.
   attribute float aFace;
@@ -74,28 +80,92 @@ const SKIN_VS = `
   uniform vec4 faceB;   // tailles : bouche, joues, nez, oreilles
   uniform vec2 bodyW;   // carrure : le torse, le short
   uniform vec3 headC;   // le centre de la tête
+  // v3 — l'expression (de « niais » à « sigma ») : le regard (les pupilles glissent sur l'œil), la bouche (largeur,
+  // hauteur, de travers), les dents de lapin (9 : elles suivent la bouche), les paupières (dans le fragment shader)
+  uniform vec4 pupA;    // le regard : œil gauche (vers l'extérieur, vers le haut), œil droit (pareil), en mètres
+  uniform vec4 mouthA;  // la bouche : largeur, hauteur, de travers (rad), décalage (m)
+  uniform vec4 matIds;  // les numéros des matières Pupil et Shine
+  uniform vec2 eyeHW;   // la demi-largeur et la demi-hauteur d'un œil
+  // v3 — les traits « sigma », de 0 à 1 : la mâchoire carrée (14 : le crâne), le nez romain (15), les sourcils marqués,
+  // la fossette du menton (17)
+  uniform vec4 sigA;
+  varying vec3 vLid;    // où on est dans l'œil (pour les paupières) ; z = 1 dans un œil
+  float partOn() {
+    int i = int(aPart + 0.5), c = i - (i / 4) * 4;
+    vec4 v = partVis[i / 4];
+    return c == 0 ? v.x : c == 1 ? v.y : c == 2 ? v.z : v.w;
+  }
+  // La mâchoire carrée : le bas du crâne, devant et sur les côtés, prend une forme plus « boîte » (exposant 4 au lieu
+  // de 2,15). r : le point par rapport au centre de la tête ; w : de combien.
+  const vec3 HEAD_R = vec3(0.285, 0.265, 0.265);
+  uniform vec4 jawR;    // la forme de la mâchoire : ses demi-axes (largeur, hauteur, profondeur) et son exposant
+  uniform vec2 jawY;    // où elle commence (en haut) et où elle est pleine (en bas), par rapport au centre de la tête
+  float jawW(vec3 r) { return sigA.x * (1.0 - smoothstep(jawY.y, jawY.x, r.y)) * smoothstep(-0.17, 0.05, r.z); }
+  vec3 jawMove(vec3 r, float w) {
+    vec3 d = normalize(r), a = abs(d);
+    float t1 = pow(pow(a.x / HEAD_R.x, 2.15) + pow(a.y / HEAD_R.y, 2.15) + pow(a.z / HEAD_R.z, 2.15), -1.0 / 2.15);
+    float t2 = pow(pow(a.x / jawR.x, jawR.w) + pow(a.y / jawR.y, jawR.w) + pow(a.z / jawR.z, jawR.w), -1.0 / jawR.w);
+    return d * (t2 - t1) * w;
+  }
   vec3 shapeMove(vec3 p, inout vec3 n) {
+    vLid = vec3(0.0, -9.0, 0.0);
     int f = int(aFace + 0.5);
     if (f == 0) return p;
+    if (f == 14) {                                              // le crâne : la mâchoire carrée
+      vec3 r = p - headC;
+      float w = jawW(r);
+      if (w <= 0.0) return p;
+      vec3 q = p + jawMove(r, w), e = (q - headC) / jawR.xyz;
+      n = normalize(mix(n, normalize(sign(e) * pow(abs(e), vec3(jawR.w - 1.0)) / jawR.xyz), w));
+      return q;
+    }
     vec3 k = vec3(1.0);
-    float lift = 0.0, spin = 0.0;
-    if (f == 1) { k = vec3(faceA.x); spin = faceA.y; }
-    else if (f == 2) { k = vec3(faceA.w); spin = faceA.y; lift = faceA.z; }
-    else if (f == 3) k = vec3(faceB.y);
-    else if (f == 4) k = vec3(faceB.x);
-    else if (f == 5) k = vec3(faceB.z);
+    float lift = 0.0, spin = 0.0, roll = 0.0, shift = 0.0;
+    bool jaw = false;                                           // il suit la mâchoire (bouche, nez, joues, fossette)
+    if (f == 1) {
+      k = vec3(faceA.x); spin = faceA.y;
+      float side = sign(aPiv.x - headC.x);
+      vec3 r = p - aPiv;
+      vLid = vec3(side * r.x / eyeHW.x, r.y / eyeHW.y, 1.0);
+      if (abs(aMat - matIds.x) < 0.5 || abs(aMat - matIds.y) < 0.5) {
+        vec2 o = side > 0.0 ? pupA.xy : pupA.zw;
+        vec2 hn = normalize((aPiv - headC).xz);
+        p += vec3(hn.y, 0.0, -hn.x) * (o.x * side) + vec3(0.0, o.y, 0.0);
+      }
+    }
+    else if (f == 2) {                                          // sigma : plus épais, plus bas, l'intérieur qui descend
+      k = vec3(faceA.w); spin = faceA.y; lift = faceA.z - 0.014 * sigA.z;
+      k.x *= 1.0 + 0.2 * sigA.z; k.y *= 1.0 + 1.2 * sigA.z;
+      roll = sign(aPiv.x - headC.x) * 0.4 * sigA.z;
+    }
+    else if (f == 3) { k = vec3(faceB.y); jaw = true; }
+    else if (f == 4 || f == 9) {
+      k = vec3(faceB.x * mouthA.x, faceB.x * (f == 9 ? mouthA.x : mouthA.y), faceB.x);
+      roll = mouthA.z; shift = mouthA.w; jaw = true;
+    }
+    else if (f == 5) { k = vec3(faceB.z); jaw = true; }
+    else if (f == 15) { k = vec3(faceB.z * mix(0.6, 1.0, sigA.y)); jaw = true; }
+    else if (f == 17) { k = vec3(max(0.001, sigA.w)); jaw = true; }
     else if (f == 6) k = vec3(faceB.w);
     else if (f == 7) k = vec3(bodyW.x, 1.0, bodyW.x);
-    else k = vec3(bodyW.y, 1.0, bodyW.y);
+    else if (f == 8) k = vec3(bodyW.y, 1.0, bodyW.y);
     vec3 q = aPiv + (p - aPiv) * k;
     n = normalize(n / k);
     q.y += lift;
+    if (roll != 0.0 || shift != 0.0) {                 // la bouche de travers, les sourcils froncés
+      float c = cos(roll), s = sin(roll);
+      vec2 d = q.xy - aPiv.xy;
+      q.xy = aPiv.xy + vec2(d.x * c - d.y * s, d.x * s + d.y * c);
+      q.x += shift;
+      n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c);
+    }
     if (spin != 0.0) {
       float a = spin * sign(aPiv.x - headC.x), c = cos(a), s = sin(a);
       vec2 d = q.xz - headC.xz;
       q.xz = headC.xz + vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
       n.xz = vec2(n.x * c + n.z * s, -n.x * s + n.z * c);
     }
+    if (jaw) { vec3 r = aPiv - headC; float w = jawW(r); if (w > 0.0) q += jawMove(r, w); }
     return q;
   }
 `;
@@ -120,23 +190,28 @@ const BODY_VS = SKIN_VS + `
   varying float vShine;
   varying float vPat;
   uniform float patMat;
+  uniform float sleeveMat;
   void main() {
     ${SKIN_BODY}
     int m = int(aMat + 0.5);
     vCol = mix(albedo[m], charcoal, toast);
     vShade = shade[m];
     vShine = shine[m] * (1.0 - toast);
-    vPat = abs(aMat - patMat) < 0.5 ? 1.0 : 0.0;
+    vPat = abs(aMat - patMat) < 0.5 || abs(aMat - sleeveMat) < 0.5 ? 1.0 : 0.0;   // le motif : le haut et ses manches
     vN = normalize(normalMatrix * objectNormal);
     vBody = position;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
-    if (partVis[int(aPart + 0.5)] < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);   // morceau caché : hors champ
+    if (partOn() < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);   // morceau caché : hors champ
   }`;
 const BODY_FS = `
   uniform vec3 lightView;
   uniform int pattern;
   uniform vec3 patternColor;
   uniform float toast;
+  uniform vec3 charcoal;
+  uniform vec4 lidA;    // les paupières : fermées de 0 à 1, penchées (+ : l'air dur, − : l'air endormi), le trait
+  uniform vec3 lidCol;  // leur couleur : la peau
+  varying vec3 vLid;
   varying vec3 vN;
   varying vec3 vBody;
   varying vec3 vCol;
@@ -148,6 +223,11 @@ const BODY_FS = `
     vec3 l = normalize(lightView);
     float lit = smoothstep(-0.36, -0.24, dot(n, l));
     vec3 base = vCol;
+    if (vLid.z > 0.5 && lidA.x > 0.001) {             // v3 : la paupière couvre le haut de l'œil
+      float edge = 1.0 - 2.0 * lidA.x + lidA.y * vLid.x;
+      if (vLid.y > edge) base = mix(lidCol, charcoal, toast);
+      else if (vLid.y > edge - lidA.z) base = mix(vec3(0.13, 0.10, 0.14), charcoal, toast);
+    }
     if (vPat > 0.5 && pattern == 1) {                 // rayures verticales du pyjama
       float u = abs(fract(vBody.x / 0.09 + 0.5) - 0.5);
       base = mix(base, mix(patternColor, base, toast), smoothstep(0.13, 0.11, u));
@@ -155,7 +235,12 @@ const BODY_FS = `
       vec3 q = vBody / 0.12;
       q.x += 0.5 * mod(floor(q.y) + floor(q.z), 2.0);
       base = mix(base, mix(patternColor, base, toast), smoothstep(0.27, 0.25, length(fract(q) - 0.5)));
+    } else if (vPat > 0.5 && pattern == 3) {          // v3 : le pull à losanges (premier de la classe)
+      vec2 q = vec2(vBody.x / 0.1, vBody.y / 0.13), r = vec2(q.x + q.y, q.x - q.y), e = abs(fract(r) - 0.5);
+      if (mod(floor(r.x) + floor(r.y), 2.0) > 0.5) base = mix(patternColor, base, toast);
+      if (min(e.x, e.y) < 0.045) base = mix(vec3(0.96, 0.93, 0.84), charcoal, toast);   // les fines lignes croisées
     }
+
     vec3 col = base * mix(vShade, vec3(1.0), lit);
     if (vShine > 0.0) {
       float s = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
@@ -176,7 +261,7 @@ const INK_VS = SKIN_VS + `
     if (L > 1e-4) d /= L;
     clip.xy += d * inkPx * w * 2.0 / res * clip.w;
     gl_Position = clip;
-    if (w <= 0.0 || partVis[int(aPart + 0.5)] < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    if (w <= 0.0 || partOn() < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
   }`;
 const INK_FS = `
   uniform vec3 inkColor;
@@ -199,6 +284,9 @@ function watch(now) {
 }
 let renderer = null, glCanvas = null, scene = null, cam = null, proto = null, geo = null;
 let MATS = [], PARTS = [], clips = [], bindTop = null, BIB0 = null, BIB_INV = null, HEADC = [0, 1.2, 0];
+let IDX = null, RANGES = [];                     // tous les triangles, et (début, nombre, morceau) pour chaque maillage
+const GEOS = new Map();                           // les triangles de chaque tenue (ceux des morceaux qu'elle peut montrer)
+const EYE_HW = [0.001, 0.001];
 const ZC = { shirt: 0, shorts: 0 };
 
 function wanted() {
@@ -251,7 +339,7 @@ function load() {
     loader.setMeshoptDecoder(T.MeshoptDecoder);
     loader.parse(bytes.buffer, '', gltf => {
       try { prepare(gltf); C3.ready = true; if (S.redrawLocker) S.redrawLocker(); }
-      catch (e) { C3.failed = true; }
+      catch (e) { C3.failed = true; C3.err = String(e && e.stack || e); }   // (l'erreur : pour les tests)
     }, () => { C3.failed = true; });
   } catch (e) { C3.failed = true; }
 }
@@ -275,7 +363,7 @@ function prepare(gltf) {
   let nv = 0, ni = 0;
   for (const p of parts) { nv += p.mesh.geometry.attributes.position.count; ni += p.mesh.geometry.index ? p.mesh.geometry.index.count : p.mesh.geometry.attributes.position.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
-  const am = new Float32Array(nv), ap = new Float32Array(nv), idx = new Uint32Array(ni);
+  const am = new Float32Array(nv), ap = new Float32Array(nv), idx = nv < 65536 ? new Uint16Array(ni) : new Uint32Array(ni);
   const v = new T.Vector3(), nmat = new T.Matrix4();
   let ov = 0, oi = 0;
   for (const p of parts) {
@@ -293,11 +381,12 @@ function prepare(gltf) {
     }
     if (g.index) for (let k = 0; k < g.index.count; k++) idx[oi + k] = g.index.getX(k) + ov;
     else for (let k = 0; k < A.position.count; k++) idx[oi + k] = k + ov;
+    RANGES.push([oi, g.index ? g.index.count : A.position.count, pi]);
     ov += A.position.count; oi += g.index ? g.index.count : A.position.count;
   }
   // gltfpack range les positions en nombres entiers (de 0 à 16383) et cache la mise à l'échelle dans les os. On revient
-  // aux mètres (debout, les pieds à 0, de face vers +z) : le motif des tenues (les rayures du pyjama, les pois de la
-  // tenue Touriste), réglé en mètres, était sinon des milliers de fois trop serré (du « bruit »). Le dessin ne change pas.
+  // aux mètres (debout, les pieds à 0, de face vers +z) : les réglages en mètres (le motif des tenues, le regard, la
+  // bouche, la mâchoire…) tombent alors juste (le motif était sinon des milliers de fois trop serré). Le dessin ne change pas.
   const D = new T.Matrix4().multiplyMatrices(skel.bones[0].matrixWorld, skel.boneInverses[0]);
   const Di = D.clone().invert(), DiT = Di.clone().transpose();   // (les normales : l'inverse transposée)
   for (let i = 0; i < nv; i++) {
@@ -312,13 +401,14 @@ function prepare(gltf) {
   geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
   geo.setAttribute('aMat', new T.BufferAttribute(am, 1));
   geo.setAttribute('aPart', new T.BufferAttribute(ap, 1));
-  const shp = shapeData(pos, ap, nv);
+  const shp = shapeData(pos, ap, am, nv);
   geo.setAttribute('aFace', new T.BufferAttribute(shp.face, 1));
   geo.setAttribute('aPiv', new T.BufferAttribute(shp.piv, 3));
   geo.setIndex(new T.BufferAttribute(idx, 1));
+  IDX = idx;
   C3.tris = ni / 3; C3.verts = nv;                 // pour info (les tests l'affichent)
   bindTop = skel;
-  if (MATS.length > 32 || PARTS.length > 64) throw new Error('trop de morceaux');
+  if (MATS.length > 32 || PARTS.length > 128) throw new Error('trop de morceaux');
   // le milieu du dossard (dans le dos), repéré dans l'os de la colonne : il suit le dos qui se plie
   const bi = PARTS.indexOf('bib'), bone = skel.bones.findIndex(b => b.name === 'spine');
   if (bi >= 0 && bone >= 0) {
@@ -330,7 +420,7 @@ function prepare(gltf) {
 
 // Le code de chaque sommet (aFace) et son centre (aPiv) : chaque œil, sourcil et joue autour de son propre centre, la
 // bouche, le nez et les oreilles autour du leur, le torse et le short autour de l'axe du corps
-function shapeData(pos, ap, nv) {
+function shapeData(pos, ap, am, nv) {
   const face = new Float32Array(nv), piv = new Float32Array(nv * 3), sum = new Map();
   const mean = key => { const m = sum.get(key); return m ? [m[0] / m[3], m[1] / m[3], m[2] / m[3]] : [0, 0, 0]; };
   const add = (key, i) => { let m = sum.get(key); if (!m) sum.set(key, m = [0, 0, 0, 0]);
@@ -345,14 +435,23 @@ function shapeData(pos, ap, nv) {
   for (let i = 0; i < nv; i++) {
     const part = PARTS[ap[i]];
     face[i] = FACE_PART[part] || 0;
-    if (face[i] && face[i] < 7) add(keyOf(i), i);
+    if (face[i] && (face[i] < 7 || face[i] === 17)) add(keyOf(i), i);
     else if (part === 'shirt' || part === 'shorts') add(part, i);       // l'axe du corps : le milieu du t-shirt, du short
   }
   ZC.shirt = mean('shirt')[2]; ZC.shorts = mean('shorts')[2];
   for (let i = 0; i < nv; i++) {
     if (!face[i]) continue;
-    if (face[i] >= 7) piv.set([0, pos[i * 3 + 1], face[i] === 7 ? ZC.shirt : ZC.shorts], i * 3);
+    if (face[i] === 7 || face[i] === 8) piv.set([0, pos[i * 3 + 1], face[i] === 7 ? ZC.shirt : ZC.shorts], i * 3);
+    else if (face[i] === 9) piv.set(mean('mouth_smile'), i * 3);       // les dents tournent avec le sourire
+    else if (face[i] === 15) piv.set(mean('nose'), i * 3);             // le nez romain grandit depuis le nez rond
+    else if (face[i] === 14) continue;                                 // (le crâne : pas de centre)
     else piv.set(mean(keyOf(i)), i * 3);
+  }
+  // la taille d'un œil (pour les paupières) : le blanc de l'œil, autour de son centre
+  const eo = PARTS.indexOf('eyes_open'), white = MATS.indexOf('Eye');
+  for (let i = 0; i < nv; i++) if (ap[i] === eo && am[i] === white) {
+    const c = mean(keyOf(i));
+    EYE_HW[0] = Math.max(EYE_HW[0], Math.abs(pos[i * 3] - c[0])); EYE_HW[1] = Math.max(EYE_HW[1], Math.abs(pos[i * 3 + 1] - c[1]));
   }
   return { face, piv };
 }
@@ -365,9 +464,15 @@ function newInstance() {
   root.traverse(o => { if (o.isSkinnedMesh) { skeleton = skeleton || o.skeleton; dead.push(o); } });
   dead.forEach(o => o.parent.remove(o));
   const U = () => ({
-    partVis: { value: new Float32Array(64).fill(1) },
+    partVis: { value: new Float32Array(128).fill(1) },
     faceA: { value: { x: 1, y: 0, z: 0, w: 1 } }, faceB: { value: { x: 1, y: 1, z: 1, w: 1 } },
-    bodyW: { value: { x: 1, y: 1 } }, headC: { value: new T.Vector3(...HEADC) }
+    bodyW: { value: { x: 1, y: 1 } }, headC: { value: new T.Vector3(...HEADC) },
+    pupA: { value: { x: 0, y: 0, z: 0, w: 0 } }, mouthA: { value: { x: 1, y: 1, z: 0, w: 0 } },
+    matIds: { value: { x: MATS.indexOf('Pupil'), y: MATS.indexOf('Shine'), z: 0, w: 0 } },
+    eyeHW: { value: { x: EYE_HW[0], y: EYE_HW[1] } }, lidA: { value: { x: 0, y: 0, z: 0.16, w: 0 } },
+    lidCol: { value: new T.Vector3(1, 0.8, 0.7) },
+    sigA: { value: { x: 0, y: 0, z: 0, w: 0 } },
+    jawR: { value: { x: JAW[0], y: JAW[1], z: JAW[2], w: JAW[3] } }, jawY: { value: { x: JAW[4], y: JAW[5] } }
   });
   const body = new T.ShaderMaterial({
     uniforms: Object.assign(U(), {
@@ -376,7 +481,8 @@ function newInstance() {
       shine: { value: new Float32Array(32) },
       toast: { value: 0 }, charcoal: { value: new T.Vector3(...CHARCOAL) },
       lightView: { value: new T.Vector3(-0.45, 0.55, 0.7) },
-      pattern: { value: 0 }, patternColor: { value: new T.Vector3(1, 1, 1) }, patMat: { value: MATS.indexOf('Shirt') }
+      pattern: { value: 0 }, patternColor: { value: new T.Vector3(1, 1, 1) }, patMat: { value: MATS.indexOf('Shirt') },
+      sleeveMat: { value: MATS.indexOf('Sleeve') }
     }),
     vertexShader: BODY_VS, fragmentShader: BODY_FS, side: T.FrontSide
   });
@@ -387,7 +493,7 @@ function newInstance() {
     }),
     vertexShader: INK_VS, fragmentShader: INK_FS, side: T.BackSide
   });
-  for (const k of ['partVis', 'faceA', 'faceB', 'bodyW']) ink.uniforms[k] = body.uniforms[k];   // pareil pour le contour
+  for (const k of ['partVis', 'faceA', 'faceB', 'bodyW', 'pupA', 'mouthA', 'matIds', 'eyeHW', 'lidA', 'sigA', 'jawR', 'jawY']) ink.uniforms[k] = body.uniforms[k];   // pareil pour le contour
   MATS.forEach((m, i) => { ink.uniforms.inkW.value[i] = NO_INK.includes(m) ? 0 : m === 'Eye' ? 0.6 : 1; });
   const mesh = new T.SkinnedMesh(geo, body), line = new T.SkinnedMesh(geo, ink);
   for (const o of [mesh, line]) { o.frustumCulled = false; root.add(o); o.bind(skeleton, new T.Matrix4()); }
@@ -418,9 +524,10 @@ function applyOutfit(inst, O, ghost) {
     switch (m) {
       case 'Skin': return O.skin || S.SKIN;
       case 'Shirt': return O.body; case 'Shorts': return O.shorts; case 'Legs': return O.legs; case 'Shoes': return O.shoes;
-      case 'Hair': return O.hair; case 'Stripe': return O.stripe || O.body;
-      case 'AccA': return O.hatC || O.wrist || '#FFD166';
-      case 'AccB': { const c = rgb(O.hatC || '#E8B84A'); return c.map(x => x * 0.82); }
+      case 'Hair': return O.hair; case 'Stripe': return O.trim || O.stripe || O.body;
+      case 'AccA': return O.hatC || O.bagC || O.wrist || '#FFD166';
+      case 'AccB': { const c = rgb(O.hatC || O.bagC || '#E8B84A'); return c.map(x => x * 0.82); }
+      case 'Sleeve': return O.sleeveC || O.body; case 'Jacket': return O.jacket || '#1C1C22';
       case 'Hand': return hood ? O.body : O.skin || S.SKIN;
       case 'Pupil': return O.eyes || FIXED.Pupil; case 'Brow': return O.browC || FIXED.Brow;
       case 'Cheek': return O.cheekC || FIXED.Cheek;
@@ -435,29 +542,70 @@ function applyOutfit(inst, O, ghost) {
     const skinLike = m === 'Skin' || (m === 'Hand' && !hood);
     const sh = ghost ? [0.84, 0.88, 0.96] : SHADE[skinLike ? 'Skin' : m] || [0.7, 0.62, 0.82];
     u.shade.value[i].set(sh[0], sh[1], sh[2]);
-    u.shine.value[i] = ghost ? 0 : SHINE[m] || 0;
+    u.shine.value[i] = ghost ? 0 : O.shine && typeof O.shine[m] === 'number' ? O.shine[m] : SHINE[m] || 0;
   });
-  u.pattern.value = ghost ? 0 : O.stripes ? 1 : O.dots ? 2 : 0;
-  const pc = rgb(O.stripes || O.dots || '#FFFFFF');
+  u.pattern.value = ghost ? 0 : O.stripes ? 1 : O.dots ? 2 : O.argyle ? 3 : 0;
+  const pc = rgb(O.stripes || O.dots || O.argyle || '#FFFFFF');
   u.patternColor.value.set(pc[0], pc[1], pc[2]);
   inst.ink.uniforms.inkColor.value.set(...(ghost ? [0.55, 0.58, 0.68] : [0.13, 0.10, 0.14]));
   const F = O.face || {}, SH = O.shape || {}, w = num(SH.build, 1);   // l'atelier du personnage (rien : comme avant)
   Object.assign(u.faceA.value, { x: num(F.eye, 1), y: num(F.gap, 0), z: num(F.browY, 0), w: num(F.brow, 1) });
-  Object.assign(u.faceB.value, { x: num(F.mouth, 1), y: num(F.cheek, 1), z: num(F.nose, 1), w: num(F.ear, 1) });
+  const E = exprOf(O);                                          // l'expression (rien : le visage d'avant)
+  Object.assign(u.faceB.value, { x: num(F.mouth, 1), y: num(F.cheek, 1) * (E ? 1 - 0.6 * E.jaw : 1), z: num(F.nose, 1), w: num(F.ear, 1) });
   Object.assign(u.bodyW.value, { x: w, y: 1 + (w - 1) * 0.6 });
   inst.root.position.y = 0;
+  Object.assign(u.pupA.value, E ? { x: E.pupL[0], y: E.pupL[1], z: E.pupR[0], w: E.pupR[1] } : { x: 0, y: 0, z: 0, w: 0 });
+  Object.assign(u.mouthA.value, E ? { x: E.mouth[0], y: E.mouth[1], z: E.mouth[2], w: E.mouth[3] } : { x: 1, y: 1, z: 0, w: 0 });
+  u.lidCol.value.set(...rgb(ghost ? '#FFFFFF' : O.skin || S.SKIN));
+  Object.assign(u.sigA.value, E ? { x: E.jaw, y: E.nose, z: E.brow, w: E.cleft } : { x: 0, y: 0, z: 0, w: 0 });
+  inst.expr = E;
   inst.outfit = O; inst.ghost = ghost;
   inst.spiky = null;
+  outfitGeometry(inst);
   inst.fl = makeFloppy(inst, O);
+}
+
+// Ne dessiner que les triangles des morceaux que la tenue peut montrer (le modèle contient toutes les tenues : sans
+// ça, la carte graphique calculerait aussi les morceaux cachés). On essaie chaque état (grillé ou pas, chaque visage) ;
+// les tenues pareilles partagent leurs triangles.
+function outfitGeometry(inst) {
+  const pv = inst.body.uniforms.partVis.value, on = new Uint8Array(PARTS.length);
+  for (const sp of [false, true]) {
+    inst.spiky = null; accessories(inst, sp);
+    for (const f of ['normal', 'happy', 'scared', 'dizzy']) {
+      inst.face = ''; setFace(inst, f);
+      for (let i = 0; i < PARTS.length; i++) if (pv[i] > 0.5) on[i] = 1;
+    }
+  }
+  inst.spiky = null; inst.face = '';
+  const key = on.join('');
+  let g = GEOS.get(key);
+  if (!g) {
+    let n = 0;
+    for (const [, c, pi] of RANGES) if (on[pi]) n += c;
+    const idx = new IDX.constructor(n);
+    n = 0;
+    for (const [o, c, pi] of RANGES) if (on[pi]) { idx.set(IDX.subarray(o, o + c), n); n += c; }
+    g = new T.BufferGeometry();
+    for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a);   // les mêmes sommets (envoyés une fois)
+    g.setIndex(new T.BufferAttribute(idx, 1));
+    if (GEOS.size > 24) { for (const [k, old] of GEOS) { if (![...C3.instances.values()].some(i => i.mesh.geometry === old)) { old.dispose(); GEOS.delete(k); } } }
+    GEOS.set(key, g);
+  }
+  inst.mesh.geometry = g; inst.line.geometry = g;
+  inst.tris = g.index.count / 3;
 }
 
 function accessories(inst, spiky) {
   if (inst.spiky === spiky) return;
   inst.spiky = spiky;
-  const O = inst.outfit, hat = O.hat || '', hood = !!O.hood, F = O.face || {};
+  const O = inst.outfit, hat = O.hat || '', hood = !!O.hood, F = O.face || {}, E = inst.expr;
   const long = O.sleeves ? O.sleeves === 'long' : !!(O.cape || O.hood || O.stripes);
-  const style = O.hairStyle || '', sp = spiky || style === 'spiky', bald = style === 'none';
-  vis(inst, 'acc_cap', !spiky && hat === 'cap'); vis(inst, 'acc_band', !spiky && hat === 'band');
+  const style = O.hairStyle || '', sp = spiky || style === 'spiky', bald = style === 'none', slick = style === 'slick';
+  const top = O.top || '', shoe = O.shoeType || 'sneakers', coat = top === 'leather' || top === 'puffer' || top === 'suit';
+  const capTurn = O.capTurn || '';                              // v3 : la casquette à l'endroit, à l'envers, de côté
+  vis(inst, 'acc_cap', !spiky && hat === 'cap' && !capTurn); vis(inst, 'acc_band', !spiky && hat === 'band');
+  vis(inst, 'acc_cap_back', !spiky && hat === 'cap' && capTurn === 'back'); vis(inst, 'acc_cap_side', !spiky && hat === 'cap' && capTurn === 'side');
   vis(inst, 'acc_straw', !spiky && hat === 'straw');
   for (const n of ['acc_night', 'nightcone', 'pompom']) vis(inst, n, !spiky && hat === 'night');
   vis(inst, 'acc_crown', !spiky && !!O.crown);
@@ -465,20 +613,60 @@ function accessories(inst, spiky) {
   vis(inst, 'acc_cape', !!O.cape); vis(inst, 'acc_collar', !!O.collar); vis(inst, 'acc_ermine', !!O.ermine);
   vis(inst, 'acc_wristL', !!O.wrist); vis(inst, 'acc_wristR', !!O.wrist);
   vis(inst, 'longsleeveL', long); vis(inst, 'longsleeveR', long);
+  vis(inst, 'longsleeve_shortL', O.sleeves === 'tooShort'); vis(inst, 'longsleeve_shortR', O.sleeves === 'tooShort');
   vis(inst, 'stripe', !!O.stripe); vis(inst, 'bib', !!O.bib);
-  vis(inst, 'hair_spiky', sp && !hood && !bald); vis(inst, 'hair', !sp && !hood && !bald);
+  vis(inst, 'hair_spiky', sp && !hood && !bald); vis(inst, 'hair', !sp && !hood && !bald && !slick);
+  vis(inst, 'hair_slick', !sp && !hood && slick); vis(inst, 'acc_beanie', !spiky && hat === 'beanie');
+  // v3 — les tenues de « niais » à « sigma » : sous une veste, les manches courtes du t-shirt sont cachées
+  vis(inst, 'sleeveL', !coat); vis(inst, 'sleeveR', !coat);
+  vis(inst, 'shoesL', shoe === 'sneakers'); vis(inst, 'shoesR', shoe === 'sneakers');
+  for (const k of ['sandals', 'hightops', 'boots', 'dress']) vis(inst, k, shoe === k);
+  vis(inst, 'socks', O.socks === 'high'); vis(inst, 'socks_low', O.socks === 'low');
+  vis(inst, 'ankles', !!O.hem); vis(inst, 'tuck', !!O.tuck);
+  vis(inst, 'acc_collarflap', top === 'polo' || top === 'sweater'); vis(inst, 'acc_placket', top === 'polo');
+  vis(inst, 'acc_zip', top === 'track'); vis(inst, 'acc_track', top === 'track'); vis(inst, 'acc_hoodie', top === 'hoodie');
+  vis(inst, 'acc_jacket', top === 'leather'); vis(inst, 'acc_puffer', top === 'puffer'); vis(inst, 'acc_puffsleeves', top === 'puffer');
+  vis(inst, 'acc_suit', top === 'suit'); vis(inst, 'acc_turtleneck', top === 'suit');
+  vis(inst, 'acc_backpack', O.bag === 'backpack'); vis(inst, 'acc_fanny', O.bag === 'fanny');
+  vis(inst, 'acc_belt', !!O.belt); vis(inst, 'acc_cargo', !!O.cargo); vis(inst, 'acc_glasses', !!O.glasses);
+  vis(inst, 'acc_chain', O.chain === 'silver'); vis(inst, 'acc_goldchain', O.chain === 'gold'); vis(inst, 'acc_watch', !!O.watch);
+  const nose = E ? E.nose : 0;                                  // le nez rond devient un nez romain
+  vis(inst, 'nose', nose < 0.15); vis(inst, 'nose_roman', nose >= 0.15); vis(inst, 'chin_cleft', !!E && E.cleft > 0.05);
   vis(inst, 'earsL', !hood); vis(inst, 'earsR', !hood);
   vis(inst, 'cowlick', hasCowlick(O) && !sp);
-  vis(inst, 'brows', F.browOn !== false); vis(inst, 'cheeks', F.cheekOn !== false);
+  vis(inst, 'brows', F.browOn !== false); vis(inst, 'cheeks', F.cheekOn !== false && !(E && E.jaw > 0.75));
+  inst.face = '';                                               // les dents et les paupières : refaites par setFace
 }
-const hasCowlick = O => (!O.hat || O.hat === 'band') && !O.crown && !O.hood && O.cowlick !== false && O.hairStyle !== 'none';
+const hasCowlick = O => (!O.hat || O.hat === 'band') && !O.crown && !O.hood && O.cowlick !== false && O.hairStyle !== 'none' && O.hairStyle !== 'slick';
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+
+// v3 — L'expression d'une tenue : O.mood va de 0 (« niais », une tête à baffe : les yeux mi-clos d'un air content de
+// lui, qui louchent un peu, un grand sourire de travers, les dents de lapin, la tête penchée) à 1 (« sigma » : les
+// yeux plissés d'un air dur, le regard en coin, la bouche droite à peine en coin, le menton levé ; et les traits marqués :
+// la mâchoire carrée, le nez romain, les sourcils épais et froncés, la fossette du menton, qui grandissent à partir de
+// 0,2). O.expr remplace une partie de ces réglages. Sans O.mood ni O.expr : le visage d'avant.
+// la mâchoire carrée : demi-axes (m), exposant (2,15 : la tête ronde d'avant ; plus grand : plus carré), et la hauteur
+// où elle commence et où elle est pleine (m, par rapport au centre de la tête)
+const JAW = [0.295, 0.262, 0.285, 5.5, 0.015, -0.115];
+const NIAIS = { lid: 0.3, tilt: -0.35, pupL: [0.010, 0.009], pupR: [-0.007, -0.008], mouth: [1.25, 1.12, 0.12, 0.004], roll: 0.13, pitch: 0 };
+const SIGMA = { lid: 0.52, tilt: 0.55, pupL: [0.013, 0], pupR: [-0.013, 0], mouth: [0.85, 0.25, 0.16, 0.006], roll: -0.03, pitch: 0.1 };
+function exprOf(O) {
+  if (O.mood == null && !O.expr) return null;
+  const t = Math.max(0, Math.min(1, num(O.mood, 0))), L = (a, b) => a + (b - a) * t, L2 = (a, b) => a.map((x, i) => L(x, b[i]));
+  const g = Math.max(0, Math.min(1, (t - 0.2) / 0.8));
+  return Object.assign({ lid: L(NIAIS.lid, SIGMA.lid), tilt: L(NIAIS.tilt, SIGMA.tilt), pupL: L2(NIAIS.pupL, SIGMA.pupL),
+    pupR: L2(NIAIS.pupR, SIGMA.pupR), mouth: L2(NIAIS.mouth, SIGMA.mouth), teeth: t < 0.45, roll: L(NIAIS.roll, SIGMA.roll),
+    pitch: L(NIAIS.pitch, SIGMA.pitch), jaw: g, nose: g, brow: g, cleft: Math.max(0, (g - 0.5) / 0.5) }, O.expr);
+}
 
 function setFace(inst, f) {
   if (inst.face === f) return;
   inst.face = f;
   vis(inst, 'eyes_open', f !== 'dizzy'); vis(inst, 'eyes_x', f === 'dizzy');
   vis(inst, 'mouth_smile', f === 'normal' || f === 'happy'); vis(inst, 'mouth_o', f === 'scared' || f === 'dizzy');
+  const E = inst.expr, calm = f === 'normal' || f === 'happy';  // de peur, les yeux s'ouvrent grand
+  vis(inst, 'teeth', !!(E && E.teeth) && calm);
+  Object.assign(inst.body.uniforms.lidA.value, { x: E && calm ? E.lid : 0, y: E ? E.tilt : 0 });
 }
 
 // ---------- La physique souple (godot/scripts/floppy.gd) ----------
@@ -604,6 +792,11 @@ function pose(inst, P, dt, now) {
     b.quaternion.multiply(_q.setFromAxisAngle(_v.set(0, 1, 0), turn * k));
   }
   if (P.look && inst.bones.head) inst.bones.head.quaternion.multiply(_q.setFromAxisAngle(_v.set(1, 0, 0), -P.look));
+  const E = inst.expr, hb = inst.bones.head;                    // v3 : la tête penchée (niais), le menton levé (sigma)
+  if (E && hb) {
+    if (E.roll) hb.quaternion.multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), E.roll));
+    if (E.pitch) hb.quaternion.multiply(_q.setFromAxisAngle(_v.set(1, 0, 0), -E.pitch));
+  }
   inst.root.rotation.y = P.yaw || 0;
   inst.root.updateMatrixWorld(true);
 }
