@@ -1,5 +1,94 @@
 # Journal des versions
 
+## v2.9 — les tenues, de « niais » à « sigma » 🕶️
+
+La demande : « Je veux qu'il ait l'air encore plus niais avec une tête à baffe, et plus un skin coûte d'étoiles, plus
+c'est un sigma », puis : « sans les lunettes de roi et avec des traits de visage marqués (nez romain, mâchoire carrée,
+etc.), et change leurs tenues en mettant de vraies tenues de mec stylées, et pour les premiers skins des trucs de bof ».
+Les 8 tenues ont été choisies ensemble avant de commencer, et l'image des 8 tenues a été validée avant de tout finir.
+
+### Les 8 tenues du casier
+| Prix | Tenue | Ce qu'il porte |
+|---|---|---|
+| gratuit | Classique | le t-shirt rose, la tête de base (encore plus niaise) |
+| 10 ⭐ | Chaussettes-sandales | polo rentré dans le short, banane, chaussettes blanches montantes, sandales |
+| 20 ⭐ | Premier de la classe | pull à losanges et col de chemise, grosses lunettes rondes, sac à dos, pantalon trop court |
+| 35 ⭐ | Survêt' trop petit | survêtement brillant à bandes, manches et pantalon trop courts, casquette de côté |
+| 50 ⭐ | Streetwear | sweat à capuche, pantalon cargo, baskets montantes, casquette à l'envers |
+| 80 ⭐ | Blouson cuir | blouson de cuir ouvert, t-shirt blanc rentré, ceinture, jean, bottes, chaîne de portefeuille |
+| 120 ⭐ | Doudoune | doudoune matelassée, bonnet, grosse chaîne en or avec sa médaille |
+| 200 ⭐ | Le Boss | costume, col roulé, pochette, montre en or, cheveux plaqués en arrière |
+
+### Le visage : de « niais » à « sigma »
+- **Plus la tenue coûte d'étoiles, plus il a l'air sigma** (`mood`, de 0 à 1, dans `js/game/content.js`).
+- **Niais (les 4 premières)** : les yeux mi-clos d'un air content de lui, qui louchent un peu, un grand sourire de
+  travers, les dents de lapin, la tête penchée.
+- **Sigma (de plus en plus marqué à partir de 50 ⭐)** :
+  - la mâchoire carrée : le bas du crâne prend une forme de boîte, et la bouche, le nez et les joues suivent ;
+  - le nez rond grandit en nez romain (une arête haute, une bosse, le bout qui tombe) ;
+  - les sourcils épais et froncés, les yeux plissés, le regard en coin, la bouche droite, le menton levé ;
+  - la fossette du menton pour les deux dernières ; les joues roses disparaissent.
+- **Plus de lunettes de soleil** sur la tenue la plus chère.
+
+### Partout
+- **Le casier**, la fiche, l'essai d'une tenue (pub récompensée), la carte, la course, les 2 joueurs.
+- **Les rivaux** portent aussi les nouvelles tenues, chacun avec ses couleurs : Léo et Max en chaussettes-sandales,
+  Zoé et Nino en premier de la classe, Inès en survêt', Tom en streetwear, Lila en blouson cuir, Sam en doudoune ;
+  Hugo et Jade gardent la tenue classique. Leur pastille (carte du niveau) prend la couleur de leur veste.
+- **Les sauvegardes** : chacun garde la tenue qui avait le même prix (Casquette → Chaussettes-sandales, Tennis →
+  Premier de la classe, Touriste → Survêt' trop petit, Pyjama → Streetwear, Vampire → Blouson cuir, Dino → Doudoune,
+  Roi du Soleil → Le Boss), achetée ou portée.
+- **Les 6 langues** : les noms des tenues en anglais, espagnol, portugais, allemand et italien. Dans le casier, les mots
+  trop longs pour la carte se coupent proprement.
+- **Le dessin d'avant** (le filet de sécurité, sans vraie carte graphique) dessine aussi les nouvelles tenues, de dos :
+  sac à dos, capuche, bonnet, casquettes, chaussettes et chevilles, bandes du survêt', ceinture, montre…
+- **La version Godot** a les mêmes tenues, sur les mêmes morceaux. Du visage, elle n'a que les morceaux : les dents de
+  lapin des tenues « bof », le nez romain et la fossette des tenues stylées. La mâchoire carrée, les sourcils, les
+  paupières, le regard et la bouche ne sont que dans la version web (ils sont dessinés par le shader de three.js).
+  `runner.glb`, `essai-godot/` et `godot/data/levels.json` (les rivaux) ont été refaits.
+
+### Comment c'est fait
+- **Les vêtements sont de vrais morceaux du modèle** (`godot/blender/runner.py`), montrés ou cachés selon la tenue :
+  - 35 morceaux de plus : les hauts (col de polo, veste de survêt', sweat, blouson, doudoune, costume, col roulé),
+    les chaussures (sandales, baskets montantes, bottes, chaussures de ville), les chaussettes (montantes, courtes),
+    les chevilles nues, le haut rentré, le bonnet, les casquettes tournées, les lunettes, le sac, la banane, la ceinture,
+    les chaînes, la montre, le nez romain, la fossette, les cheveux plaqués ;
+  - 4 matières de plus : les manches longues (`Sleeve`), les vestes (`Jacket`), le métal (`Chrome`) et les montures
+    de lunettes (`Frame`).
+- **Le visage « sigma »** est réglé dans le shader (`js/render/chars3d.js`) : la mâchoire, le nez romain qui grandit
+  et les sourcils froncés, en plus du regard, de la bouche et des paupières.
+- **Chaque personnage ne dessine que les morceaux de sa tenue.** Le modèle contient toutes les tenues, mais la carte
+  graphique ne calcule que les triangles de celle qu'on porte. Résultat : un personnage coûte maintenant **16 000 à
+  21 000 triangles**, contre 30 000 pour tous en v2.8.
+- **Corrigé** : le modèle web revient aux mètres au chargement. gltfpack range les positions en nombres entiers et
+  cache la mise à l'échelle dans les os : tout ce qui était réglé en mètres (le motif des tenues, le regard, la
+  bouche) était faux. C'est ce correctif qui fait marcher le pull à losanges, et il est aussi dans la PR #11 (les pois
+  et les rayures des anciennes tenues).
+
+### Les chiffres (ordinateur de test, sans carte graphique)
+- **Le modèle web** : 64 658 triangles pour toutes les tenues (30 146 en v2.8), mais 16 254 (Classique) à 21 340
+  (Doudoune) dessinés par personnage. `js/render/chars3d-model.js` : 701 Ko (425 Ko).
+- **Le build Poki** : `game.js` 2 061 Ko (1 756 Ko), ZIP 652 Ko (522 Ko). Toujours « TOUT EST OK ».
+- **La version Godot** : `runner.glb` 4,4 Mo (2,3 Mo), `essai-godot/` 44,7 Mo (14,7 Mo compressés).
+
+### À savoir
+- **Les accessoires des anciennes tenues** (couronne, capes, capuche et queue du dino, bonnet de nuit, chapeau de
+  paille, bandeau) sont encore dans le modèle, cachés : plus aucune tenue ne s'en sert. Les enlever allégerait le
+  modèle web d'environ 100 Ko.
+- **L'atelier du personnage** (`tools/atelier/`, pas dans le jeu) propose encore les anciennes tenues comme point de
+  départ.
+
+### Vérifié
+- `test_levels.py` : 142/143. Le seul rouge est l'ancien temps par image (« moins de 8 ms », 9,3 ms), rouge aussi sur
+  main sur cet ordinateur de test. Le test de sauvegarde vérifie maintenant que l'ancienne Casquette devient les
+  Chaussettes-sandales.
+- `test_poki.py` : 173/173 (l'essai d'une tenue se fait avec le Blouson cuir). Build Poki : TOUT EST OK.
+- `test_godot.py` : 8/8, 7/7, 11/11 (la statue souple avec le Boss, la doudoune, le streetwear).
+- `compare_frames.py` contre main : l'état du jeu est identique sur les 94 images. Les images changent quand des
+  rivaux sont à l'écran (ils ont de nouvelles tenues).
+- Les 8 tenues rendues de face, de dos et en gros plan, dans le casier (français et allemand) et dans une course du
+  1-7.
+
 ## v2.8 — les personnages 3D dans la version web 🧍
 
 La demande : « tu peux pas mettre les personnages sur la version web ». Après l'étape 2 de Godot, les personnages
