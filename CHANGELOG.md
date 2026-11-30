@@ -63,6 +63,9 @@ Le dessin d'avant (en 2D) reste dans le jeu. Il revient tout seul dans ces cas :
   la cape, la queue, l'épi ou le bonnet ne revenaient plus en place. Le mélangeur d'animations de three.js ne réécrit un
   os que si sa valeur change ; ce qu'on ajoutait par-dessus (la tête tournée, la physique souple) s'additionnait donc
   d'une image à l'autre. Chaque os repart maintenant de la sortie de l'animation à chaque image.
+- **Corrigé aussi** : les pois de la tenue Touriste et les rayures du Pyjama étaient du « bruit » (des milliers de petits
+  points). gltfpack range les positions du modèle en nombres entiers et cache la mise à l'échelle dans les os : le motif,
+  réglé en mètres, était des milliers de fois trop serré. Au chargement, le modèle revient aux mètres.
 
 ### Les chiffres (ordinateur de test, sans carte graphique)
 - **Le modèle web** : 30 146 triangles, toutes les tenues comprises. Le modèle Godot en a 76 020. L'allègement vient
