@@ -68,8 +68,8 @@ def lab(scene, extra=()):
     vals = dict(kv.split('=') for kv in rep.split()[2:]) if rep else {}
     return {k: float(v) for k, v in vals.items()}, errs
 ok3, total3 = 0, 0
-for who, extra in [('toi', []), ('Zoé, avec ses rubans', ['kid=zoe']), ('le vampire, avec sa cape', ['outfit=vampire']),
-                   ('le dino, avec sa queue', ['outfit=dino']), ('le pyjama, avec son bonnet de nuit', ['outfit=pyjama'])]:
+for who, extra in [('toi', []), ('Zoé, premier de la classe', ['kid=zoe']), ('le Boss', ['outfit=boss']),
+                   ('la doudoune', ['outfit=puffer']), ('le streetwear', ['outfit=street'])]:
     total3 += 1
     v, errs = lab('stop', extra)
     good = v.get('pic', 0) > 3.0 and v.get('reste', 9) < 0.05 and not errs
