@@ -47,17 +47,39 @@ const MISSIONS = [   // tier 0 = facile, 1 = moyen, 2 = dur ; une de chaque par 
   { id: 'bigstar', tier: 2, stat: 'big', goal: 1, reward: 12, fr: 'Attrape une grosse étoile', en: 'Catch a big star' },
   { id: 'slope2', tier: 2, stat: 'slope', goal: 2, reward: 12, fr: 'Traverse 2 descentes', en: 'Cross 2 slopes' }
 ];
+// v2.9 — les tenues, de « niais » à « sigma » : plus une tenue coûte d'étoiles, plus il a l'air sigma (mood, de 0 à 1 :
+// le visage, voir render/chars3d.js). Celles à 10, 20 et 35 étoiles sont « bof », les suivantes de vraies tenues stylées.
+// top : le haut (polo, pull, veste de survêt', sweat à capuche, blouson de cuir, doudoune, costume) ; jacket : sa couleur ;
+// sleeves : long (manches longues), tooShort (trop courtes), puffer (de la doudoune) ; socks : high (montantes), low ;
+// hem : le pantalon trop court (on voit les chevilles) ; tuck : le haut rentré ; shoeType : sneakers (par défaut),
+// sandals, hightops (montantes), boots, dress (de ville) ; hat : cap (capTurn : back, side) ou beanie ; bag : fanny
+// (banane) ou backpack (sac à dos), de la couleur bagC ; trim : les cols, cordons, bandes et fermetures ; shine : ce
+// qui brille (par matière).
 const OUTFITS = [    // toutes les tenues se voient de dos (et donc sur les captures)
-  { id: 'classic', price: 0, fr: 'Classique', en: 'Classic', body: '#EF476F', shorts: '#3A3F66', legs: '#2B2D42', shoes: '#FFFFFF', hair: '#5B3A29', bib: true },
-  { id: 'cap', price: 10, fr: 'Casquette', en: 'Cap', body: '#118AB2', shorts: '#2B2D42', legs: '#2B2D42', shoes: '#FFD166', hair: '#2B1B12', bib: true, hat: 'cap', hatC: '#FFD166' },
-  { id: 'tennis', price: 20, fr: 'Tennis', en: 'Tennis', body: '#FFFFFF', stripe: '#EF476F', shorts: '#FFFFFF', legs: SKIN, shoes: '#FFFFFF', hair: '#E0B04A', bib: true, hat: 'band', hatC: '#EF476F', wrist: '#EF476F' },
-  { id: 'straw', price: 35, fr: 'Touriste', en: 'Tourist', body: '#F4A261', dots: '#FFFFFF', shorts: '#2A9D8F', legs: SKIN, shoes: '#E76F51', hair: '#5B3A29', hat: 'straw', hatC: '#E9C46A', ribbon: '#E63946' },
-  { id: 'pyjama', price: 50, fr: 'Pyjama', en: 'Pyjamas', body: '#8EB8E5', stripes: '#FFFFFF', shorts: '#8EB8E5', legs: '#8EB8E5', shoes: '#F28482', hair: '#5B3A29', hat: 'night', hatC: '#8EB8E5' },
-  { id: 'vampire', price: 80, fr: 'Vampire', en: 'Vampire', body: '#22223B', shorts: '#22223B', legs: '#1B1B2F', shoes: '#111111', hair: '#111111', cape: '#16161F', capeIn: '#C1121F', collar: true },
-  { id: 'dino', price: 120, fr: 'Dino', en: 'Dino', body: '#5DBB63', shorts: '#5DBB63', legs: '#4CA64F', shoes: '#3E8E41', hair: '#5DBB63', hood: true, spikes: '#F4A261', tail: true },
-  { id: 'king', price: 200, fr: 'Roi du Soleil', en: 'Sun King', body: '#FFD166', shorts: '#7B2CBF', legs: '#2B2D42', shoes: '#7B2CBF', hair: '#5B3A29', cape: '#7B2CBF', capeIn: '#FFFFFF', ermine: true, crown: true }
+  { id: 'classic', price: 0, fr: 'Classique', en: 'Classic', body: '#EF476F', shorts: '#3A3F66', legs: '#2B2D42', shoes: '#FFFFFF', hair: '#5B3A29', bib: true, mood: 0 },
+  { id: 'sandals', price: 10, fr: 'Chaussettes-sandales', en: 'Socks & sandals', body: '#9CC5A1', top: 'polo', tuck: true, shorts: '#D8C7A0', legs: SKIN,
+    socks: 'high', shoeType: 'sandals', shoes: '#7A5230', hair: '#6B4A33', bag: 'fanny', bagC: '#6D597A', mood: 1 / 7 },
+  { id: 'nerd', price: 20, fr: 'Premier de la classe', en: 'Teacher’s pet', body: '#C9A227', argyle: '#7B4B2A', top: 'sweater', trim: '#FFFFFF',
+    sleeves: 'long', shorts: '#6B6457', legs: '#6B6457', hem: true, socks: 'low', shoeType: 'dress', shoes: '#6F4E37', hair: '#3B2A1E', glasses: true,
+    bag: 'backpack', bagC: '#D1495B', face: { eye: 1.1 }, mood: 2 / 7 },
+  { id: 'tracksuit', price: 35, fr: 'Survêt’ trop petit', en: 'Shrunken tracksuit', body: '#2E5EAA', top: 'track', trim: '#FFFFFF', sleeves: 'tooShort',
+    shorts: '#2E5EAA', legs: '#2E5EAA', hem: true, socks: 'low', shoes: '#FFFFFF', hat: 'cap', capTurn: 'side', hatC: '#FFFFFF', hair: '#5B3A29',
+    shine: { Shirt: 0.45, Sleeve: 0.45, Legs: 0.4, Shorts: 0.4 }, mood: 3 / 7 },
+  { id: 'street', price: 50, fr: 'Streetwear', en: 'Streetwear', body: '#5C6770', top: 'hoodie', trim: '#F1F1F1', sleeves: 'long', shorts: '#4A5240',
+    legs: '#4A5240', cargo: true, shoeType: 'hightops', shoes: '#EDEDED', hat: 'cap', capTurn: 'back', hatC: '#1B1B1F', hair: '#2B1B12', mood: 4 / 7 },
+  { id: 'leather', price: 80, fr: 'Blouson cuir', en: 'Leather jacket', body: '#FFFFFF', top: 'leather', jacket: '#1C1C22', sleeves: 'long',
+    sleeveC: '#1C1C22', tuck: true, belt: true, shorts: '#3B5B8C', legs: '#3B5B8C', shoeType: 'boots', shoes: '#5A3A22', chain: 'silver',
+    hair: '#1A1210', shine: { Jacket: 0.55, Sleeve: 0.55, Shoes: 0.3 }, mood: 5 / 7 },
+  { id: 'puffer', price: 120, fr: 'Doudoune', en: 'Puffer jacket', body: '#1E1E24', top: 'puffer', jacket: '#26262E', sleeves: 'puffer', shorts: '#2B2D42',
+    legs: '#2B2D42', shoeType: 'hightops', shoes: '#F1F1F1', hat: 'beanie', hatC: '#C8553D', chain: 'gold', hair: '#2B1B12', shine: { Jacket: 0.5 },
+    mood: 6 / 7 },
+  { id: 'boss', price: 200, fr: 'Le Boss', en: 'The Boss', body: '#0E0E12', top: 'suit', jacket: '#25262E', sleeves: 'tooShort', sleeveC: '#25262E',
+    shorts: '#25262E', legs: '#25262E', shoeType: 'dress', shoes: '#0F0F12', watch: true, hair: '#141010', hairStyle: 'slick',
+    shine: { Shoes: 0.6, Hair: 0.55, Jacket: 0.12, Sleeve: 0.12 }, mood: 1 }
 ];
-const outfitById = id => OUTFITS.find(o => o.id === id) || OUTFITS[0];
+// v2.9 : les anciennes tenues (casier et rivaux) → celle qui avait le même prix
+const OLD_OUTFITS = { cap: 'sandals', tennis: 'nerd', straw: 'tracksuit', pyjama: 'street', vampire: 'leather', dino: 'puffer', king: 'boss' };
+const outfitById = id => OUTFITS.find(o => o.id === (OLD_OUTFITS[id] || id)) || OUTFITS[0];
 
-Object.assign(S, { SUN_TRAPS, MOON_TRAPS, chantW, RANKS, MEDALS, M_HALF, M_TOTAL, MISSIONS, OUTFITS, outfitById });
+Object.assign(S, { SUN_TRAPS, MOON_TRAPS, chantW, RANKS, MEDALS, M_HALF, M_TOTAL, MISSIONS, OUTFITS, OLD_OUTFITS, outfitById });
 })(window.Soleil);

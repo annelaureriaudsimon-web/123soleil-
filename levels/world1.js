@@ -9,16 +9,16 @@
 // ---------- Les enfants de la cour (rivaux) ----------
 // kind : prudent 🐢 · fonceur ⚡ · regulier 🎯 (game/rivals.js). look : une tenue du jeu + d'autres couleurs.
 const KIDS = {
-  leo:  { id: 'leo', name: 'Léo', kind: 'prudent', look: { outfit: 'cap', body: '#06D6A0', hatC: '#FFFFFF', shoes: '#FFFFFF' } },
-  zoe:  { id: 'zoe', name: 'Zoé', kind: 'prudent', look: { outfit: 'tennis', stripe: '#7B2CBF', hatC: '#7B2CBF', wrist: '#7B2CBF', hair: '#2B1B12' } },
+  leo:  { id: 'leo', name: 'Léo', kind: 'prudent', look: { outfit: 'sandals', body: '#06D6A0', bagC: '#3A3F66' } },
+  zoe:  { id: 'zoe', name: 'Zoé', kind: 'prudent', look: { outfit: 'nerd', body: '#7B2CBF', argyle: '#B388EB', bagC: '#06D6A0', hair: '#2B1B12' } },
   hugo: { id: 'hugo', name: 'Hugo', kind: 'fonceur', look: { outfit: 'classic', body: '#FF9F1C', shorts: '#2B2D42', hair: '#2B1B12' } },
-  ines: { id: 'ines', name: 'Inès', kind: 'regulier', look: { outfit: 'straw', body: '#9B5DE5', dots: '#FFFFFF', shorts: '#3A3F66', hatC: '#FFD166' } },
-  max:  { id: 'max', name: 'Max', kind: 'fonceur', look: { outfit: 'cap', body: '#E63946', hatC: '#2B2D42', shoes: '#FFD166', hair: '#E0B04A' } },
+  ines: { id: 'ines', name: 'Inès', kind: 'regulier', look: { outfit: 'tracksuit', body: '#9B5DE5', shorts: '#9B5DE5', legs: '#9B5DE5', hatC: '#FFD166' } },
+  max:  { id: 'max', name: 'Max', kind: 'fonceur', look: { outfit: 'sandals', body: '#E63946', bagC: '#2B2D42', hair: '#E0B04A' } },
   jade: { id: 'jade', name: 'Jade', kind: 'regulier', look: { outfit: 'classic', body: '#00BBF9', shorts: '#FFFFFF', hair: '#E0B04A' } },
-  tom:  { id: 'tom', name: 'Tom', kind: 'prudent', look: { outfit: 'pyjama', body: '#F4A261', shorts: '#F4A261', legs: '#F4A261', hatC: '#F4A261' } },
-  lila: { id: 'lila', name: 'Lila', kind: 'prudent', look: { outfit: 'vampire', cape: '#3A0CA3', capeIn: '#F72585', body: '#3A0CA3' } },
-  sam:  { id: 'sam', name: 'Sam', kind: 'regulier', look: { outfit: 'dino', body: '#4CC9F0', shorts: '#4CC9F0', legs: '#3AA8CC', shoes: '#277DA1', hair: '#4CC9F0', spikes: '#FFD166' } },
-  nino: { id: 'nino', name: 'Nino', kind: 'fonceur', look: { outfit: 'tennis', body: '#FFFFFF', stripe: '#06D6A0', hatC: '#06D6A0', wrist: '#06D6A0', hair: '#5B3A29' } }
+  tom:  { id: 'tom', name: 'Tom', kind: 'prudent', look: { outfit: 'street', body: '#F4A261', hatC: '#2B2D42' } },
+  lila: { id: 'lila', name: 'Lila', kind: 'prudent', look: { outfit: 'leather', jacket: '#3A0CA3', sleeveC: '#3A0CA3', body: '#F72585' } },
+  sam:  { id: 'sam', name: 'Sam', kind: 'regulier', look: { outfit: 'puffer', jacket: '#4CC9F0', shorts: '#277DA1', legs: '#277DA1', hatC: '#FFD166', hair: '#4CC9F0' } },
+  nino: { id: 'nino', name: 'Nino', kind: 'fonceur', look: { outfit: 'nerd', body: '#06D6A0', argyle: '#048A6B', bagC: '#EF476F', hair: '#5B3A29' } }
 };
 const kid = (id, over) => Object.assign({}, KIDS[id], over || {});
 const T = (fr, en) => ({ fr, en });

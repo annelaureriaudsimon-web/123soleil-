@@ -46,12 +46,14 @@ func _color_for(mat_name: String) -> Variant:
 		"Legs": return SKIN_COLOR if o.get("legs") == Outfits.SKIN else o.get("legs")
 		"Shoes": return o.get("shoes")
 		"Hair": return o.get("hair")
-		"Stripe": return o.get("stripe", o.get("body"))
+		"Stripe": return o.get("trim", o.get("stripe", o.get("body")))
 		"AccA":
-			return o.get("hatC", o.get("wrist", "#FFD166"))
+			return o.get("hatC", o.get("bagC", o.get("wrist", "#FFD166")))
 		"AccB":
-			var c := Color(String(o.get("hatC", "#E8B84A")))
+			var c := Color(String(o.get("hatC", o.get("bagC", "#E8B84A"))))
 			return c.darkened(0.18)
+		"Sleeve": return o.get("sleeveC", o.get("body"))           # v2.9 : les manches longues (du haut, ou du blouson)
+		"Jacket": return o.get("jacket", "#1C1C22")                # blouson, doudoune, costume
 		"Hand": return o.get("body") if o.get("hood", false) else SKIN_COLOR     # gants verts du dino
 		"Cape": return o.get("cape", "#16161F")
 		"CapeIn": return o.get("capeIn", "#C1121F")
@@ -89,9 +91,13 @@ func _apply_outfit() -> void:
 				"Skin":
 					m.set_shader_parameter("shade_tint", Color(0.9, 0.74, 0.76))      # l'ombre de la peau : rosée
 				"Gold":
-					m.set_shader_parameter("shine", 0.35)                             # la couronne brille
-				"Shirt":
-					_pattern(m)                                                       # rayures du pyjama, pois de la tenue paille
+					m.set_shader_parameter("shine", 0.35)                             # la couronne, les chaînes, la montre brillent
+				"Frame":
+					m.set_shader_parameter("shine", 0.9)                              # les lunettes
+				"Chrome":
+					m.set_shader_parameter("shine", 0.7)                              # fermetures éclair, chaîne de portefeuille
+				"Shirt", "Sleeve":
+					_pattern(m)                                                       # rayures, pois, losanges du pull
 				"Eye", "Shine":
 					m.set_shader_parameter("shade_tint", Color(0.88, 0.88, 0.96))
 				"Pupil", "Mouth", "Brow", "Cheek":
@@ -99,6 +105,9 @@ func _apply_outfit() -> void:
 				"Hair":
 					m.set_shader_parameter("shade_tint", Color(0.66, 0.56, 0.66))
 					m.set_shader_parameter("shine", 0.22)                             # un petit reflet net
+			var shine: Dictionary = outfit.get("shine", {})               # v2.9 : ce qui brille dans cette tenue (survêt', cuir…)
+			if shine.has(src.resource_name):
+				m.set_shader_parameter("shine", float(shine[src.resource_name]))
 			if not NO_INK.has(src.resource_name):
 				m.next_pass = ink_thin if src.resource_name == "Eye" else ink
 			m3.set_surface_override_material(i, m)
@@ -112,7 +121,11 @@ func _accessories(spiky: bool) -> void:
 	var o := outfit
 	var hat: String = String(o.get("hat", ""))
 	var hood: bool = o.get("hood", false)
-	_show("acc_cap", not spiky and hat == "cap")
+	var turn: String = String(o.get("capTurn", ""))           # v2.9 : la casquette à l'endroit, à l'envers, de côté
+	_show("acc_cap", not spiky and hat == "cap" and turn == "")
+	_show("acc_cap_back", not spiky and hat == "cap" and turn == "back")
+	_show("acc_cap_side", not spiky and hat == "cap" and turn == "side")
+	_show("acc_beanie", not spiky and hat == "beanie")
 	_show("acc_band", not spiky and hat == "band")
 	_show("acc_straw", not spiky and hat == "straw")
 	for n in ["acc_night", "nightcone", "pompom"]:
@@ -130,8 +143,50 @@ func _accessories(spiky: bool) -> void:
 	_show("longsleeve_R", o.get("sleeves") == "long")
 	_show("stripe", o.has("stripe"))
 	_show("bib", o.get("bib", false))
+	var slick: bool = String(o.get("hairStyle", "")) == "slick"
 	_show("hair_spiky", spiky and not hood)
-	_show("hair", not spiky and not hood)
+	_show("hair", not spiky and not hood and not slick)
+	_show("hair_slick", not spiky and not hood and slick)
+	# v2.9 — les tenues de « niais » à « sigma » : les vêtements (sous une veste, pas de manches courtes du t-shirt)
+	var top: String = String(o.get("top", ""))
+	var shoe: String = String(o.get("shoeType", "sneakers"))
+	var coat: bool = top in ["leather", "puffer", "suit"]
+	_show("sleeve_L", not coat)
+	_show("sleeve_R", not coat)
+	_show("longsleeve_short_L", o.get("sleeves") == "tooShort")
+	_show("longsleeve_short_R", o.get("sleeves") == "tooShort")
+	_show("shoes_L", shoe == "sneakers")
+	_show("shoes_R", shoe == "sneakers")
+	for k in ["sandals", "hightops", "boots", "dress"]:
+		_show(k, shoe == k)
+	_show("socks", o.get("socks") == "high")
+	_show("socks_low", o.get("socks") == "low")
+	_show("ankles", o.get("hem", false))
+	_show("tuck", o.get("tuck", false))
+	_show("acc_collarflap", top in ["polo", "sweater"])
+	_show("acc_placket", top == "polo")
+	_show("acc_zip", top == "track")
+	_show("acc_track", top == "track")
+	_show("acc_hoodie", top == "hoodie")
+	_show("acc_jacket", top == "leather")
+	_show("acc_puffer", top == "puffer")
+	_show("acc_puffsleeves", top == "puffer")
+	_show("acc_suit", top == "suit")
+	_show("acc_turtleneck", top == "suit")
+	_show("acc_backpack", o.get("bag") == "backpack")
+	_show("acc_fanny", o.get("bag") == "fanny")
+	_show("acc_belt", o.get("belt", false))
+	_show("acc_cargo", o.get("cargo", false))
+	_show("acc_glasses", o.get("glasses", false))
+	_show("acc_chain", o.get("chain") == "silver")
+	_show("acc_goldchain", o.get("chain") == "gold")
+	_show("acc_watch", o.get("watch", false))
+	# le visage : le nez romain et la fossette du menton des tenues stylées (la version web redessine aussi la mâchoire,
+	# les sourcils, les paupières, le regard et la bouche)
+	var g := _sigma()
+	_show("nose", g < 0.15)
+	_show("nose_roman", g >= 0.15)
+	_show("chin_cleft", g > 0.5)
 	_show("ears_L", not hood)
 	_show("ears_R", not hood)
 	_show("cowlick", _has_cowlick() and not spiky)
@@ -139,7 +194,14 @@ func _accessories(spiky: bool) -> void:
 
 func _has_cowlick() -> bool:          # comme la version web : pas d'épi sous un chapeau, une couronne ou la capuche
 	var hat: String = String(outfit.get("hat", ""))
-	return hat in ["", "band"] and not outfit.get("crown", false) and not outfit.get("hood", false)
+	return hat in ["", "band"] and not outfit.get("crown", false) and not outfit.get("hood", false) \
+		and String(outfit.get("hairStyle", "")) != "slick"
+
+
+# v2.9 : de 0 (« niais ») à 1 (« sigma »), comme dans la version web : les traits marqués commencent à mood = 0,2
+func _sigma() -> float:
+	var mood := float(outfit.get("mood", -1.0))
+	return clampf((mood - 0.2) / 0.8, 0.0, 1.0) if mood >= 0.0 else 0.0
 
 
 # Les motifs du t-shirt, dessinés par le rendu (shaders/cartoon.gdshader) : rayures du pyjama, pois de la tenue paille
@@ -150,6 +212,9 @@ func _pattern(m: ShaderMaterial) -> void:
 	elif outfit.has("dots"):
 		m.set_shader_parameter("pattern", 2)
 		m.set_shader_parameter("pattern_color", Color(String(outfit["dots"])))
+	elif outfit.has("argyle"):                                # v2.9 : le pull à losanges (premier de la classe)
+		m.set_shader_parameter("pattern", 3)
+		m.set_shader_parameter("pattern_color", Color(String(outfit["argyle"])))
 
 
 func _show(node_name: String, on: bool) -> void:
@@ -214,6 +279,8 @@ func set_face(f: String) -> void:
 	_show("eyes_open", f != "dizzy")
 	_show("eyes_x", f == "dizzy")
 	_show("mouth_smile", f == "normal" or f == "happy")
+	var mood := float(outfit.get("mood", -1.0))           # v2.9 : les dents de lapin des tenues « bof »
+	_show("teeth", (f == "normal" or f == "happy") and mood >= 0.0 and mood < 0.45)
 	_show("mouth_o", f == "scared" or f == "dizzy")
 
 

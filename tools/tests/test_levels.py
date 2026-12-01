@@ -184,11 +184,12 @@ async def t_save(b):
       set('best', 321); set('stars', 45); set('owned', ['classic', 'cap']); set('outfit', 'cap'); set('medals', ['midi']); set('plays', 12); set('ghost', [0, 10, 25, 40]); }""")
     await page.goto(URL + '?oldsave'); await page.wait_for_function("Soleil.Poki && Soleil.Poki.loaded"); await page.wait_for_timeout(300); await page.evaluate(FAST)
     a = await page.evaluate("({ best: Soleil.best, stars: Soleil.stars, owned: Soleil.owned, outfit: Soleil.outfit, plays: Soleil.plays, ghost: !!Soleil.ghost })")
-    check('ancienne sauvegarde relue telle quelle', a['best'] == 321 and a['stars'] == 45 and a['owned'] == ['classic', 'cap'] and a['outfit'] == 'cap' and a['plays'] == 12 and a['ghost'], json.dumps(a))
+    # v2.9 : les tenues ont changé ; l'ancienne « cap » (10 ⭐) devient « sandals », celle qui a le même prix
+    check('ancienne sauvegarde relue (la tenue de 10 ⭐ devient la nouvelle tenue de 10 ⭐)', a['best'] == 321 and a['stars'] == 45 and a['owned'] == ['classic', 'sandals'] and a['outfit'] == 'sandals' and a['plays'] == 12 and a['ghost'], json.dumps(a))
     await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-1', false)")
     await page.evaluate("LVBOT('good', 60 * 90, () => Soleil.Levels.phase === 'results')")
     c = await page.evaluate("({ best: Soleil.store.get('best'), stars: Soleil.store.get('stars'), owned: Soleil.store.get('owned'), lv: Soleil.store.get('levels') })")
-    check('après un niveau : record et tenues inchangés, ⭐ gagnées en plus, niveaux ajoutés', c['best'] == 321 and c['stars'] > 45 and c['owned'] == ['classic', 'cap'] and c['lv']['w1-1']['done'], f"⭐ {c['stars']}")
+    check('après un niveau : record et tenues inchangés, ⭐ gagnées en plus, niveaux ajoutés', c['best'] == 321 and c['stars'] > 45 and c['owned'] == ['classic', 'sandals'] and c['lv']['w1-1']['done'], f"⭐ {c['stars']}")
     ERRS.extend(page.errs); await ctx.close()
 
 async def t_boss(b):

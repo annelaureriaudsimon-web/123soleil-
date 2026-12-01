@@ -13,7 +13,7 @@ uniform float edge = 0.06;           // la douceur de la limite ombre / lumière
 uniform float offset = -0.3;         // où tombe la limite (négatif : l'ombre n'est qu'un croissant sur le bord)
 uniform float lift = 0.0;            // un peu plus clair (les yeux)
 uniform float shine = 0.0;           // un petit reflet net (cheveux)
-uniform int pattern = 0;             // un motif sur le t-shirt : 0 rien, 1 rayures (pyjama), 2 pois (tenue paille)
+uniform int pattern = 0;             // un motif sur le t-shirt : 0 rien, 1 rayures, 2 pois, 3 losanges (le pull, v2.9)
 uniform vec4 pattern_color : source_color = vec4(1.0);
 
 varying vec3 body_pos;               // la position sur le personnage (repère du modèle) : le motif bouge avec lui
@@ -35,6 +35,12 @@ void fragment() {
 		q.x += 0.5 * mod(floor(q.y) + floor(q.z), 2.0);
 		float d = length(fract(q) - 0.5);
 		base = mix(base, pattern_color.rgb, smoothstep(0.27, 0.25, d));
+	} else if (pattern == 3) {           // losanges (le pull du premier de la classe), et de fines lignes croisées
+		vec2 q = vec2(body_pos.x / 0.1, body_pos.y / 0.13);
+		vec2 r = vec2(q.x + q.y, q.x - q.y);
+		vec2 e = abs(fract(r) - 0.5);
+		if (mod(floor(r.x) + floor(r.y), 2.0) > 0.5) base = pattern_color.rgb;
+		if (min(e.x, e.y) < 0.045) base = vec3(0.96, 0.93, 0.84);
 	}
 	vec3 col = base * mix(shade_tint.rgb, vec3(1.0), lit);
 	if (shine > 0.0) {

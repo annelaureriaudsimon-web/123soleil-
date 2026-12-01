@@ -44,10 +44,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -55,10 +54,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -182,10 +181,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       }
      ],
@@ -271,11 +270,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       },
       {
@@ -283,10 +280,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -371,10 +368,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        },
        "brain": {
@@ -390,10 +386,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       }
      ],
@@ -469,10 +464,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -481,11 +476,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       },
       {
@@ -493,11 +486,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       }
@@ -564,13 +556,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        }
       },
       {
@@ -589,10 +580,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       }
      ],
@@ -657,10 +648,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -669,10 +660,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -692,10 +682,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -703,10 +692,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -779,10 +768,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -791,10 +780,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -803,10 +791,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       }
      ],
@@ -973,10 +960,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -1050,10 +1037,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -1132,11 +1118,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       },
@@ -1145,10 +1130,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       },
       {
@@ -1156,13 +1141,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        }
       }
      ],
@@ -1238,10 +1222,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -1250,10 +1233,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -1262,11 +1245,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       }
      ],
@@ -1363,10 +1344,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -1444,13 +1424,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        }
       },
       {
@@ -1458,11 +1437,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       },
@@ -1471,10 +1449,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -1552,10 +1530,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        },
        "z0": 10
@@ -1565,10 +1543,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        },
        "z0": 16
@@ -1590,10 +1567,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -1601,10 +1577,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       }
      ],
@@ -1712,10 +1688,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -1735,11 +1711,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       }
      ],
@@ -1897,10 +1871,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -1921,13 +1895,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        },
        "z0": 18
       }
@@ -2019,11 +1992,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       },
       {
@@ -2031,11 +2002,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       }
@@ -2113,10 +2083,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -2125,10 +2094,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       },
       {
@@ -2136,13 +2105,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        }
       }
      ],
@@ -2218,10 +2186,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -2230,11 +2198,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       },
@@ -2243,13 +2210,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        },
        "z0": 8
       },
@@ -2330,11 +2296,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       },
@@ -2343,10 +2308,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -2354,10 +2318,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       }
      ],
@@ -2438,13 +2402,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        }
       },
       {
@@ -2452,10 +2415,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -2464,11 +2426,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       }
      ],
@@ -2543,10 +2503,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        },
        "z0": 8
@@ -2556,10 +2516,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        },
        "z0": 14
@@ -2581,10 +2540,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -2592,10 +2550,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       }
@@ -2687,10 +2645,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -2710,11 +2668,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       }
@@ -2888,11 +2845,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        }
       },
       {
@@ -2900,10 +2855,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -2912,11 +2867,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       }
@@ -3021,10 +2975,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       },
@@ -3033,10 +2986,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       }
      ],
@@ -3137,13 +3089,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        },
        "z0": 10
       },
@@ -3152,10 +3103,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        },
        "z0": 16
@@ -3252,10 +3203,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        }
       },
       {
@@ -3263,11 +3213,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       },
@@ -3276,10 +3225,10 @@
        "name": "Lila",
        "kind": "prudent",
        "look": {
-        "outfit": "vampire",
-        "cape": "#3A0CA3",
-        "capeIn": "#F72585",
-        "body": "#3A0CA3"
+        "outfit": "leather",
+        "jacket": "#3A0CA3",
+        "sleeveC": "#3A0CA3",
+        "body": "#F72585"
        }
       }
      ],
@@ -3392,13 +3341,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        },
        "z0": 8
       },
@@ -3407,10 +3355,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        },
        "z0": 14
@@ -3420,11 +3368,9 @@
        "name": "Tom",
        "kind": "prudent",
        "look": {
-        "outfit": "pyjama",
+        "outfit": "street",
         "body": "#F4A261",
-        "shorts": "#F4A261",
-        "legs": "#F4A261",
-        "hatC": "#F4A261"
+        "hatC": "#2B2D42"
        },
        "z0": 22
       }
@@ -3523,10 +3469,10 @@
        "name": "Zoé",
        "kind": "prudent",
        "look": {
-        "outfit": "tennis",
-        "stripe": "#7B2CBF",
-        "hatC": "#7B2CBF",
-        "wrist": "#7B2CBF",
+        "outfit": "nerd",
+        "body": "#7B2CBF",
+        "argyle": "#B388EB",
+        "bagC": "#06D6A0",
         "hair": "#2B1B12"
        }
       },
@@ -3546,10 +3492,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       }
@@ -3646,10 +3592,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        },
        "z0": 8
@@ -3659,13 +3605,12 @@
        "name": "Sam",
        "kind": "regulier",
        "look": {
-        "outfit": "dino",
-        "body": "#4CC9F0",
-        "shorts": "#4CC9F0",
-        "legs": "#3AA8CC",
-        "shoes": "#277DA1",
-        "hair": "#4CC9F0",
-        "spikes": "#FFD166"
+        "outfit": "puffer",
+        "jacket": "#4CC9F0",
+        "shorts": "#277DA1",
+        "legs": "#277DA1",
+        "hatC": "#FFD166",
+        "hair": "#4CC9F0"
        },
        "z0": 14
       },
@@ -3686,10 +3631,9 @@
        "name": "Léo",
        "kind": "prudent",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#06D6A0",
-        "hatC": "#FFFFFF",
-        "shoes": "#FFFFFF"
+        "bagC": "#3A3F66"
        },
        "z0": 24
       },
@@ -3698,10 +3642,9 @@
        "name": "Max",
        "kind": "fonceur",
        "look": {
-        "outfit": "cap",
+        "outfit": "sandals",
         "body": "#E63946",
-        "hatC": "#2B2D42",
-        "shoes": "#FFD166",
+        "bagC": "#2B2D42",
         "hair": "#E0B04A"
        }
       }
@@ -3824,10 +3767,10 @@
        "name": "Inès",
        "kind": "regulier",
        "look": {
-        "outfit": "straw",
+        "outfit": "tracksuit",
         "body": "#9B5DE5",
-        "dots": "#FFFFFF",
-        "shorts": "#3A3F66",
+        "shorts": "#9B5DE5",
+        "legs": "#9B5DE5",
         "hatC": "#FFD166"
        }
       },
@@ -3847,11 +3790,10 @@
        "name": "Nino",
        "kind": "fonceur",
        "look": {
-        "outfit": "tennis",
-        "body": "#FFFFFF",
-        "stripe": "#06D6A0",
-        "hatC": "#06D6A0",
-        "wrist": "#06D6A0",
+        "outfit": "nerd",
+        "body": "#06D6A0",
+        "argyle": "#048A6B",
+        "bagC": "#EF476F",
         "hair": "#5B3A29"
        }
       }

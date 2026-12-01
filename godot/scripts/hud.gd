@@ -350,11 +350,11 @@ func _draw_bar() -> void:
 	for i in m.rivals.size():
 		var rv: Dictionary = m.rivals[i]
 		var rk := 1.0 if rv["state"] == "done" else clampf(float(rv["z"]) / L, 0.0, 1.0)
-		var c: Color = Color("#2A2524") if rv["state"] == "grilled" else Color(String(lv.rival_chars[i].outfit.get("body", "#FFFFFF")))
+		var c: Color = Color("#2A2524") if rv["state"] == "grilled" else Color(String(lv.rival_chars[i].outfit.get("jacket", lv.rival_chars[i].outfit.get("body", "#FFFFFF"))))
 		draw_circle(Vector2(x0 + w * rk, y + bh * 0.5), bh * 0.42, c)
 		draw_arc(Vector2(x0 + w * rk, y + bh * 0.5), bh * 0.42, 0, TAU, 20, INK, 2.0, true)
 	var pc := Vector2(x0 + w * k, y + bh * 0.5)
-	draw_circle(pc, bh * 0.62, Color(String(lv.player.outfit.get("body", "#FFFFFF"))))
+	draw_circle(pc, bh * 0.62, Color(String(lv.player.outfit.get("jacket", lv.player.outfit.get("body", "#FFFFFF")))))
 	draw_arc(pc, bh * 0.62, 0, TAU, 24, Color.WHITE, 3.0, true)
 	_sun_icon(Vector2(x1 + bh * 0.9, y + bh * 0.5), bh * 0.55)
 	var fs := clampf(U * 0.075, 22.0, 38.0) * (ks if land else 1.0)

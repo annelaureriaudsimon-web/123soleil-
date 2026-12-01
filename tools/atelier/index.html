@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'atelier du personnage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : un jeu pour enfants, joyeux et clair : on joue avec son personnage, on ne remplit pas un formulaire.
+   IDEA   : la loge du jeu « 1, 2, 3… SOLEIL ! » : une scène au soleil couchant où le personnage pose, et à côté le
+            casier plein de couleurs, de vêtements et de réglages.
+   PICTURE: le vrai personnage 3D du jeu, en grand, qui court, s'arrête net (la cape et les bras partent sur leur
+            lancée), grille ou fait la fête ; on le tourne à la main.
+   COLOUR and TYPE : le rose du t-shirt (#EF476F), le jaune du soleil (#FFD166), l'encre du jeu (#2B2D42) ; Fredoka
+            pour les titres et les boutons, Nunito pour le reste.
+   LAYOUT : la scène en haut (ou à gauche sur grand écran), les onglets dessous (ou à droite), l'enregistrement en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#FFF6EA,#1C1929);--ink:light-dark(#2B2D42,#F3F0FF);--soft:light-dark(#6B6478,#B8B0CC);
+  --card:light-dark(#FFFFFF,#2A2540);--line:light-dark(#EEDFCB,#3E3858);--chip:light-dark(#FFF0DC,#352F4E);
+  --pink:#EF476F;--sun:#FFD166;--blue:#118AB2;--ok:#06A77D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,.tab,.lab{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(3vw,14px) 10px}
+.top h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:700}
+.top h1 span{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:4px}
+.top .act{margin-left:auto;display:flex;gap:8px}
+button{cursor:pointer;border:0;border-radius:999px;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;
+  background:var(--chip);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+.wrap{display:grid;gap:14px;padding:0 max(3vw,14px) 24px;max-width:1240px;margin:0 auto}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+  .stage{top:12px;border-radius:28px;height:min(78vh,720px)}}
+.stage{position:sticky;top:0;z-index:2;border-radius:0 0 28px 28px;overflow:hidden;background:#FFD9A8;height:min(46vh,500px);
+  min-height:300px;box-shadow:0 10px 30px -14px rgba(43,45,66,.45);touch-action:none;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font:600 18px Fredoka,system-ui;color:#2B2D42}
+.anims{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.anims button{min-height:40px;padding:0 13px;font-size:14px;background:rgba(255,255,255,.86);color:#2B2D42;box-shadow:0 2px 0 rgba(43,45,66,.15)}
+.anims button[aria-pressed=true]{background:#2B2D42;color:#fff}
+.turn{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.turn button{min-height:38px;font-size:13px;padding:0 12px;background:rgba(255,255,255,.86);color:#2B2D42}
+.hint{position:absolute;top:14px;left:16px;font:600 13px Fredoka,system-ui;color:rgba(43,45,66,.7)}
+.panel{background:var(--card);border-radius:28px;padding:14px;border:1px solid var(--line)}
+.fromlab{font:600 14px Fredoka,system-ui;color:var(--soft);margin:0 0 6px 4px}
+.from{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px}
+.from button{flex:none;min-height:38px;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--chip);border-radius:999px;padding:5px}
+.tab{min-height:42px;padding:0 6px;background:transparent;font-size:15px}
+.tab[aria-selected=true]{background:var(--pink);color:#fff}
+.pane{padding:6px 2px 4px}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:600;margin-bottom:8px}
+.lab small{font:700 13px Nunito,system-ui;color:var(--soft)}
+.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw button{width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;border:2px solid rgba(43,45,66,.18)}
+.sw button[aria-pressed=true]{border:3px solid var(--ink);transform:scale(1.08)}
+.sw input[type=color]{width:44px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;font-size:14px;padding:0 13px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:34px;accent-color:var(--pink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:700;margin-top:-4px}
+.save{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);display:grid;gap:10px}
+.save .btns{display:flex;gap:8px;flex-wrap:wrap}
+.save .main{background:var(--pink);color:#fff;font-size:17px;padding:0 22px}
+.status{font-size:15px;font-weight:700;min-height:22px}
+.status.ok{color:var(--ok)}.status.err{color:#D62839}
+.note{font-size:14px;color:var(--soft);margin:0}
+textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:10px}
+@media(max-width:600px){.top .act button{padding:0 12px}.stage{height:44vh}.anims{gap:4px}.anims button{padding:0 9px;font-size:13px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.sw button[aria-pressed=true]{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>L'atelier du personnage<span>1, 2, 3… SOLEIL ! · le vrai personnage du jeu, en 3D</span></h1>
+  <div class="act"><button id="undo" type="button" disabled>↶ Annuler</button><button id="reset" type="button">Recommencer</button></div>
+</header>
+<main class="wrap">
+  <section class="stage" id="stage" aria-label="Ton personnage, en 3D (fais-le tourner en glissant)">
+    <canvas id="cv"></canvas>
+    <div class="hint" id="hint">Glisse pour le faire tourner</div>
+    <div class="turn"><button type="button" data-yaw="face">De face</button><button type="button" data-yaw="dos">De dos</button></div>
+    <div class="anims" id="anims" role="group" aria-label="Ce qu'il fait"></div>
+    <div class="msg" id="msg">Le personnage arrive…</div>
+  </section>
+  <section class="panel">
+    <p class="fromlab">Partir d'une tenue du jeu (ton visage et ton corps restent)</p>
+    <div class="from" id="from"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pane" id="pane" role="tabpanel"></div>
+    <div class="save">
+      <div class="btns"><button class="main" id="saveBtn" type="button">Enregistrer pour le jeu</button><button id="copyBtn" type="button">Copier le code</button></div>
+      <div class="status" id="status" role="status"></div>
+      <p class="note">Quand ton personnage te plaît, clique sur « Enregistrer pour le jeu », puis dis à Claude « c'est bon » : il le met dans le jeu à la place de la tenue Classique.</p>
+      <textarea id="code" hidden readonly aria-label="Le code de ton personnage"></textarea>
+    </div>
+  </section>
+</main>
+<script>
+// Ce que js/render/chars3d.js attend du jeu (window.Soleil) : quelques réglages, rien d'autre
+window.Soleil = { TAU: Math.PI * 2, CAM_H: 3, SKIN: '#F2B48C', INK: '#2B2D42',
+  FONT: 'ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,sans-serif',
+  clamp: (v, a, b) => Math.max(a, Math.min(b, v)) };
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+const { WebGLRenderer, Scene, OrthographicCamera, ShaderMaterial, Vector3, Quaternion, Matrix4, AnimationMixer, BackSide,
+  FrontSide, BufferGeometry, BufferAttribute, SkinnedMesh } = THREE;
+window.SoleilTHREE = { WebGLRenderer, Scene, OrthographicCamera, ShaderMaterial, Vector3, Quaternion, Matrix4, AnimationMixer,
+  BackSide, FrontSide, BufferGeometry, BufferAttribute, SkinnedMesh, GLTFLoader, skeletonClone };
+const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok;
+  s.onerror = () => ko(new Error(src)); document.body.appendChild(s); });
+load('chars3d-model.js').then(() => load('chars3d.js'))
+  .then(() => window.atelierStart && window.atelierStart())
+  .catch(e => window.atelierFail && window.atelierFail(e));
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), S = window.Soleil;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// ---------- Les tenues du jeu (js/game/content.js) : des points de départ ----------
+const SKIN = '#F2B48C';
+const OUTFITS = [
+  { id: 'classic', fr: 'Classique', body: '#EF476F', shorts: '#3A3F66', legs: '#2B2D42', shoes: '#FFFFFF', hair: '#5B3A29', bib: true },
+  { id: 'cap', fr: 'Casquette', body: '#118AB2', shorts: '#2B2D42', legs: '#2B2D42', shoes: '#FFD166', hair: '#2B1B12', bib: true, hat: 'cap', hatC: '#FFD166' },
+  { id: 'tennis', fr: 'Tennis', body: '#FFFFFF', stripe: '#EF476F', shorts: '#FFFFFF', legs: SKIN, shoes: '#FFFFFF', hair: '#E0B04A', bib: true, hat: 'band', hatC: '#EF476F', wrist: '#EF476F' },
+  { id: 'straw', fr: 'Touriste', body: '#F4A261', dots: '#FFFFFF', shorts: '#2A9D8F', legs: SKIN, shoes: '#E76F51', hair: '#5B3A29', hat: 'straw', hatC: '#E9C46A', ribbon: '#E63946' },
+  { id: 'pyjama', fr: 'Pyjama', body: '#8EB8E5', stripes: '#FFFFFF', shorts: '#8EB8E5', legs: '#8EB8E5', shoes: '#F28482', hair: '#5B3A29', hat: 'night', hatC: '#8EB8E5' },
+  { id: 'vampire', fr: 'Vampire', body: '#22223B', shorts: '#22223B', legs: '#1B1B2F', shoes: '#111111', hair: '#111111', cape: '#16161F', capeIn: '#C1121F', collar: true },
+  { id: 'dino', fr: 'Dino', body: '#5DBB63', shorts: '#5DBB63', legs: '#4CA64F', shoes: '#3E8E41', hair: '#5DBB63', hood: true, spikes: '#F4A261', tail: true },
+  { id: 'king', fr: 'Roi du Soleil', body: '#FFD166', shorts: '#7B2CBF', legs: '#2B2D42', shoes: '#7B2CBF', hair: '#5B3A29', cape: '#7B2CBF', capeIn: '#FFFFFF', ermine: true, crown: true }
+];
+const FACE0 = { eye: 1, gap: 0, brow: 1, browY: 0, browOn: true, mouth: 1, cheek: 1, cheekOn: true, nose: 1, ear: 1 };
+const SHAPE0 = { size: 1, head: 1, build: 1, arms: 1, legs: 1 };
+const LOOKS = { skin: SKIN, eyes: '#2A2238', browC: '#3B2418', cheekC: '#FF9BAE' };
+const CLOTHES = ['body', 'shorts', 'legs', 'shoes', 'bib', 'hat', 'hatC', 'wrist', 'cape', 'capeIn', 'collar', 'ermine', 'crown',
+  'hood', 'spikes', 'tail', 'stripe', 'stripes', 'dots', 'ribbon', 'sleeves'];
+function fromOutfit(o) {
+  const p = { face: Object.assign({}, FACE0), shape: Object.assign({}, SHAPE0) };
+  for (const [k, v] of Object.entries(o)) if (!['id', 'fr', 'price', 'en'].includes(k)) p[k] = v;
+  for (const [k, v] of Object.entries(LOOKS)) if (!p[k]) p[k] = v;
+  if (!p.sleeves) p.sleeves = o.cape || o.hood || o.stripes ? 'long' : 'short';
+  return p;
+}
+function clean(p) {                                        // un personnage lu ailleurs (sauvegarde) : on garde le connu
+  const q = fromOutfit(OUTFITS[0]);
+  if (!p || typeof p !== 'object') return q;
+  const hex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+  for (const k of [...CLOTHES, 'hair', 'skin', 'eyes', 'browC', 'cheekC', 'hairStyle', 'cowlick']) {
+    if (!(k in p)) { if (CLOTHES.includes(k)) delete q[k]; continue; }
+    const v = p[k];
+    if (hex(v) || typeof v === 'boolean' || ['cap', 'band', 'straw', 'night', 'long', 'short', 'spiky', 'none', ''].includes(v)) q[k] = v;
+  }
+  for (const [box, def] of [['face', FACE0], ['shape', SHAPE0]]) for (const k of Object.keys(def)) {
+    const v = p[box] && p[box][k];
+    if (typeof v === typeof def[k] && (typeof v !== 'number' || Number.isFinite(v))) q[box][k] = v;
+  }
+  return q;
+}
+
+// ---------- Les couleurs proposées ----------
+const PAL = {
+  skin: ['#FFE3CC', '#F7CBA8', '#F2B48C', '#E5A07A', '#C98A5E', '#A86B3C', '#8D5524', '#6B3E1F', '#4A2B16'],
+  hair: ['#111111', '#2B1B12', '#5B3A29', '#8B5A2B', '#B87333', '#E0B04A', '#F4D46B', '#D2452E', '#EF476F', '#4CC9F0', '#7B2CBF', '#F5F5F5'],
+  eyes: ['#2A2238', '#111111', '#6B3E1F', '#3B7DD8', '#2E8B57', '#7B2CBF', '#C1121F'],
+  cloth: ['#EF476F', '#FF8FA3', '#E63946', '#F4A261', '#FFD166', '#06D6A0', '#5DBB63', '#2A9D8F', '#4CC9F0', '#118AB2',
+    '#3A3F66', '#7B2CBF', '#22223B', '#2B2D42', '#111111', '#FFFFFF'],
+  cheek: ['#FF9BAE', '#FF7A8A', '#F4A6B8', '#E8826F', '#C8606E']
+};
+const HATS = ['cap', 'band', 'straw', 'night'];
+const COLORS = [
+  { k: 'skin', label: 'Peau', pal: 'skin' }, { k: 'hair', label: 'Cheveux', pal: 'hair', when: p => !p.hood && p.hairStyle !== 'none' },
+  { k: 'eyes', label: 'Yeux', pal: 'eyes' }, { k: 'body', label: 'T-shirt', pal: 'cloth' },
+  { k: 'shorts', label: 'Short', pal: 'cloth' }, { k: 'legs', label: 'Jambes (chaussettes)', pal: 'cloth', withSkin: true },
+  { k: 'shoes', label: 'Chaussures', pal: 'cloth' },
+  { k: 'hatC', label: 'Chapeau et poignets', pal: 'cloth', when: p => HATS.includes(p.hat) || p.wrist },
+  { k: 'ribbon', label: 'Ruban du chapeau', pal: 'cloth', when: p => p.hat === 'straw' },
+  { k: 'cape', label: 'Cape (dehors)', pal: 'cloth', when: p => p.cape },
+  { k: 'capeIn', label: 'Cape (dedans) et col', pal: 'cloth', when: p => p.cape || p.collar },
+  { k: 'pattern', label: 'Rayures ou pois', pal: 'cloth', when: p => p.stripes || p.dots },
+  { k: 'stripe', label: 'Bande du t-shirt', pal: 'cloth', when: p => p.stripe },
+  { k: 'spikes', label: 'Épines', pal: 'cloth', when: p => p.spikes },
+  { k: 'cheekC', label: 'Joues', pal: 'cheek', when: p => p.face.cheekOn !== false },
+  { k: 'browC', label: 'Sourcils', pal: 'hair', when: p => p.face.browOn !== false }
+];
+const colorOf = (p, k) => k === 'pattern' ? p.stripes || p.dots : k === 'hatC' ? p.hatC || p.wrist || '#FFD166' : p[k];
+function withColor(p, k, v) {
+  const q = Object.assign({}, p);
+  if (k === 'pattern') { if (q.stripes) q.stripes = v; else q.dots = v; }
+  else if (k === 'hatC') { if (HATS.includes(q.hat)) q.hatC = v; if (q.wrist) q.wrist = v; if (!HATS.includes(q.hat)) q.hatC = undefined; }
+  else q[k] = v;
+  return q;
+}
+
+// ---------- Les vêtements, le corps, le visage ----------
+const seg = (k, label, opts, get, set) => ({ t: 'seg', k, label, opts, get, set });
+const yesNo = [['non', 'Non'], ['oui', 'Oui']];
+const head = p => p.hood ? 'hood' : p.crown ? 'crown' : HATS.includes(p.hat) ? p.hat : 'none';
+const CLOTHING = [
+  seg('head', 'Sur la tête', [['none', 'Rien'], ['cap', 'Casquette'], ['band', 'Bandeau'], ['straw', 'Chapeau de paille'],
+    ['night', 'Bonnet de nuit'], ['crown', 'Couronne'], ['hood', 'Capuche de dino']], head, (p, v) => {
+    const q = Object.assign({}, p, { hat: HATS.includes(v) ? v : undefined, crown: v === 'crown' || undefined, hood: v === 'hood' || undefined });
+    if (HATS.includes(v) && !q.hatC) q.hatC = q.wrist || (v === 'straw' ? '#E9C46A' : '#FFD166');
+    if (v === 'straw' && !q.ribbon) q.ribbon = '#E63946';
+    return q; }),
+  seg('cape', 'Cape', yesNo, p => p.cape ? 'oui' : 'non', (p, v) => Object.assign({}, p, v === 'oui'
+    ? { cape: p.cape || '#7B2CBF', capeIn: p.capeIn || '#FFFFFF', sleeves: 'long' } : { cape: undefined })),
+  seg('col', 'Col', [['none', 'Aucun'], ['collar', 'Col de vampire'], ['ermine', 'Col de roi']],
+    p => p.collar ? 'collar' : p.ermine ? 'ermine' : 'none',
+    (p, v) => Object.assign({}, p, { collar: v === 'collar' || undefined, ermine: v === 'ermine' || undefined,
+      capeIn: v === 'collar' ? p.capeIn || '#C1121F' : p.capeIn })),
+  seg('back', 'Dans le dos', [['none', 'Rien'], ['spikes', 'Épines'], ['tail', 'Une queue'], ['both', 'Les deux']],
+    p => p.spikes && p.tail ? 'both' : p.spikes ? 'spikes' : p.tail ? 'tail' : 'none',
+    (p, v) => Object.assign({}, p, { spikes: v === 'spikes' || v === 'both' ? p.spikes || '#F4A261' : undefined,
+      tail: v === 'tail' || v === 'both' || undefined })),
+  seg('wrist', 'Poignets', yesNo, p => p.wrist ? 'oui' : 'non',
+    (p, v) => Object.assign({}, p, { wrist: v === 'oui' ? p.hatC || '#EF476F' : undefined })),
+  seg('sleeves', 'Manches', [['short', 'Courtes'], ['long', 'Longues']], p => p.sleeves, (p, v) => Object.assign({}, p, { sleeves: v })),
+  seg('motif', 'T-shirt', [['plain', 'Uni'], ['stripes', 'Rayures'], ['dots', 'Pois']],
+    p => p.stripes ? 'stripes' : p.dots ? 'dots' : 'plain',
+    (p, v) => { const c = p.stripes || p.dots || '#FFFFFF'; return Object.assign({}, p, { stripes: v === 'stripes' ? c : undefined, dots: v === 'dots' ? c : undefined }); }),
+  seg('stripe', 'Bande sur le t-shirt', yesNo, p => p.stripe ? 'oui' : 'non',
+    (p, v) => Object.assign({}, p, { stripe: v === 'oui' ? p.stripe || '#FFFFFF' : undefined })),
+  seg('bib', 'Dossard dans le dos', yesNo, p => p.bib ? 'oui' : 'non', (p, v) => Object.assign({}, p, { bib: v === 'oui' || undefined }))
+];
+const range = (k, label, min, max, step, lo, hi, when) => ({ t: 'range', k, label, min, max, step, lo, hi, when });
+const BODY = [
+  range('shape.size', 'Taille', 0.88, 1.12, 0.01, 'petit', 'grand'),
+  range('shape.head', 'Tête', 0.8, 1.32, 0.01, 'petite', 'grosse'),
+  range('shape.build', 'Carrure', 0.85, 1.25, 0.01, 'fine', 'costaude'),
+  range('shape.arms', 'Bras', 0.85, 1.2, 0.01, 'courts', 'longs'),
+  range('shape.legs', 'Jambes', 0.82, 1.25, 0.01, 'courtes', 'longues')
+];
+const FACE = [
+  seg('hairStyle', 'Coiffure', [['', 'Normale'], ['spiky', 'En pétard'], ['none', 'Rasée']], p => p.hairStyle || '',
+    (p, v) => Object.assign({}, p, { hairStyle: v || undefined })),
+  seg('cowlick', 'Épi sur la tête', yesNo, p => p.cowlick === false ? 'non' : 'oui', (p, v) => Object.assign({}, p, { cowlick: v === 'oui' ? undefined : false })),
+  range('face.eye', 'Yeux', 0.7, 1.5, 0.01, 'petits', 'grands'),
+  range('face.gap', 'Écart des yeux', -0.12, 0.16, 0.01, 'serrés', 'écartés'),
+  range('face.mouth', 'Bouche', 0.6, 1.6, 0.01, 'petite', 'grande'),
+  range('face.nose', 'Nez', 0.6, 1.7, 0.01, 'petit', 'gros'),
+  range('face.ear', 'Oreilles', 0.7, 1.6, 0.01, 'petites', 'grandes'),
+  seg('browOn', 'Sourcils', yesNo, p => p.face.browOn === false ? 'non' : 'oui', (p, v) => withFace(p, 'browOn', v === 'oui')),
+  range('face.browY', 'Hauteur des sourcils', -0.02, 0.035, 0.001, 'bas', 'hauts', p => p.face.browOn !== false),
+  range('face.brow', 'Épaisseur des sourcils', 0.7, 1.6, 0.01, 'fins', 'épais', p => p.face.browOn !== false),
+  seg('cheekOn', 'Joues roses', yesNo, p => p.face.cheekOn === false ? 'non' : 'oui', (p, v) => withFace(p, 'cheekOn', v === 'oui')),
+  range('face.cheek', 'Taille des joues', 0.6, 1.6, 0.01, 'petites', 'grandes', p => p.face.cheekOn !== false)
+];
+const withFace = (p, k, v) => Object.assign({}, p, { face: Object.assign({}, p.face, { [k]: v }) });
+const getK = (p, k) => k.split('.').reduce((o, x) => (o == null ? undefined : o[x]), p);
+const setK = (p, k, v) => { const [a, b] = k.split('.'); return b ? Object.assign({}, p, { [a]: Object.assign({}, p[a], { [b]: v }) }) : Object.assign({}, p, { [a]: v }); };
+const TABS = [['couleurs', 'Couleurs'], ['vetements', 'Vêtements'], ['corps', 'Corps'], ['visage', 'Visage']];
+
+// ---------- L'état : le personnage, l'historique, le brouillon ----------
+let P = fromOutfit(OUTFITS[0]), tab = 'couleurs';
+const hist = [];
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* pas de stockage : tant pis */ } } };
+const draft = store.get('atelier.perso');
+if (draft) P = clean(draft);
+function commit(next) {                                   // un vrai changement : l'historique, le brouillon, l'écran
+  hist.push(JSON.stringify(P)); if (hist.length > 80) hist.shift();
+  P = next; store.set('atelier.perso', P); $('#undo').disabled = !hist.length; render(); dirty();
+}
+function preview(next) { P = next; }                     // pendant qu'on glisse un curseur : le dessin seulement
+$('#undo').onclick = () => { if (!hist.length) return; P = JSON.parse(hist.pop()); store.set('atelier.perso', P);
+  $('#undo').disabled = !hist.length; render(); dirty(); };
+$('#reset').onclick = () => commit(fromOutfit(OUTFITS[0]));
+
+// ---------- Le panneau ----------
+const fromBox = $('#from');
+fromBox.insertAdjacentHTML('beforeend', OUTFITS.map(o => `<button type="button" data-from="${o.id}">${esc(o.fr)}</button>`).join(''));
+fromBox.onclick = e => {
+  const b = e.target.closest('[data-from]'); if (!b) return;
+  const o = OUTFITS.find(x => x.id === b.dataset.from), q = fromOutfit(o);
+  for (const k of ['skin', 'eyes', 'browC', 'cheekC', 'hair', 'hairStyle', 'cowlick', 'face', 'shape']) if (k in P) q[k] = P[k];   // tes traits restent
+  if (o.hood) q.hair = o.hair;
+  commit(q);
+};
+$('#tabs').innerHTML = TABS.map(([id, name]) => `<button class="tab" role="tab" type="button" data-tab="${id}">${name}</button>`).join('');
+$('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } };
+
+function swatches(c) {
+  const cur = String(colorOf(P, c.k) || '').toUpperCase(), list = PAL[c.pal].slice();
+  if (c.withSkin && !list.includes(P.skin)) list.unshift(P.skin);
+  return `<div class="sw">${list.map(v => `<button type="button" data-k="${c.k}" data-c="${v}" style="background:${v}" aria-label="${v}" aria-pressed="${v.toUpperCase() === cur}"></button>`).join('')}
+    <input type="color" data-k="${c.k}" value="${esc(cur || '#FFFFFF').toLowerCase()}" aria-label="Autre couleur : ${esc(c.label)}"></div>`;
+}
+function rowHTML(c) {
+  if (c.when && !c.when(P)) return '';
+  if (c.t === 'seg') {
+    const cur = c.get(P);
+    return `<div class="row"><div class="lab">${esc(c.label)}</div><div class="seg">${c.opts.map(([v, n]) =>
+      `<button type="button" data-seg="${c.k}" data-v="${v}" aria-pressed="${v === cur}">${esc(n)}</button>`).join('')}</div></div>`;
+  }
+  if (c.t === 'range') {
+    const v = getK(P, c.k);
+    return `<div class="row"><div class="lab"><label for="r_${c.k}">${esc(c.label)}</label><small>${fmt(c, v)}</small></div>
+      <input type="range" id="r_${c.k}" data-r="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}">
+      <div class="ends"><span>${esc(c.lo)}</span><span>${esc(c.hi)}</span></div></div>`;
+  }
+  return `<div class="row"><div class="lab">${esc(c.label)}</div>${swatches(c)}</div>`;
+}
+const fmt = (c, v) => c.k === 'face.gap' || c.k === 'face.browY' ? (v === 0 ? 'normal' : v > 0 ? '+' + Math.round(v / c.max * 100) + ' %' : '−' + Math.round(v / c.min * 100) + ' %')
+  : Math.round(v * 100) + ' %';
+const LISTS = { couleurs: COLORS, vetements: CLOTHING, corps: BODY, visage: FACE };
+function render() {
+  for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  $('#pane').innerHTML = LISTS[tab].map(rowHTML).join('') || '<p class="note">Rien à régler ici pour cette tenue.</p>';
+}
+const pane = $('#pane');
+pane.onclick = e => {
+  const sw = e.target.closest('[data-c]');
+  if (sw) return commit(withColor(P, sw.dataset.k, sw.dataset.c));
+  const sb = e.target.closest('[data-seg]');
+  if (sb) { const c = [...CLOTHING, ...FACE].find(x => x.k === sb.dataset.seg); if (c) commit(c.set(P, sb.dataset.v)); }
+};
+let before = null;
+pane.addEventListener('input', e => {
+  const t = e.target;
+  if (before == null) before = JSON.stringify(P);
+  if (t.type === 'color') preview(withColor(P, t.dataset.k, t.value.toUpperCase()));
+  if (t.type === 'range') {
+    const c = BODY.concat(FACE).find(x => x.k === t.dataset.r);
+    preview(setK(P, c.k, Number(t.value)));
+    t.parentElement.querySelector('small').textContent = fmt(c, Number(t.value));
+  }
+});
+pane.addEventListener('change', e => {
+  const t = e.target; if (t.type !== 'color' && t.type !== 'range') return;
+  const now = P; if (before != null) P = JSON.parse(before); before = null;
+  commit(now);
+});
+
+// ---------- Ce qu'il fait, et la scène ----------
+const ANIMS = [['demo', 'Démo'], ['idle', 'Attente'], ['run', 'Course'], ['statue', 'Statue'], ['grille', 'Grillé'], ['win', 'Victoire'], ['spin', 'Toupie']];
+let mode = 'demo', modeT = 0;
+$('#anims').innerHTML = ANIMS.map(([id, n]) => `<button type="button" data-a="${id}" aria-pressed="${id === mode}">${n}</button>`).join('');
+$('#anims').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; mode = b.dataset.a; modeT = 0;
+  for (const x of document.querySelectorAll('[data-a]')) x.setAttribute('aria-pressed', String(x === b)); };
+let yaw = Math.PI, yawGo = null;                         // π : de face (la caméra est derrière, comme dans le jeu)
+document.querySelector('.turn').onclick = e => { const b = e.target.closest('[data-yaw]'); if (b) yawGo = b.dataset.yaw === 'face' ? Math.PI : 0; };
+const cv = $('#cv'), stage = $('#stage'), anims = $('#anims');
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, yaw }; yawGo = null; cv.setPointerCapture(e.pointerId); $('#hint').hidden = true; });
+cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x) * 0.012; });
+cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointercancel', () => { drag = null; });
+let W = 0, H = 0, DPR = 1;
+function size() { const r = stage.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+new ResizeObserver(size).observe(stage);
+size();
+
+function backdrop(g, fx, fy, s) {
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#FFE1A8'); sky.addColorStop(0.55, '#FFB8A8'); sky.addColorStop(0.56, '#F6C9A6'); sky.addColorStop(1, '#F2B894');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const sun = g.createRadialGradient(fx, H * 0.36, 0, fx, H * 0.36, H * 0.42);      // un soleil couchant, sans visage
+  sun.addColorStop(0, 'rgba(255,214,102,.95)'); sun.addColorStop(0.45, 'rgba(255,190,90,.55)'); sun.addColorStop(1, 'rgba(255,170,120,0)');
+  g.fillStyle = sun; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,248,236,.85)'; g.beginPath(); g.ellipse(fx, fy + s * 0.02, s * 0.72, s * 0.17, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(239,71,111,.35)'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = 'rgba(43,45,66,.22)'; g.beginPath(); g.ellipse(fx, fy, s * 0.34, s * 0.075, 0, 0, Math.PI * 2); g.fill();
+}
+
+let ready = false, last = 0, t = 1, ph = 0, rx = 0, rz = 0, tz = 0, spinA = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
+  const g = cv.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // la place du personnage : au-dessus des boutons, assez petit pour que la tête (et la couronne) tienne
+  const SH = P.shape, tall = 1.42 * SH.size * (1 + 0.42 * (SH.legs - 1)) + 0.32 * (SH.head - 1)
+    + (P.crown || P.hat === 'night' || P.hat === 'straw' ? 0.2 : 0.06);
+  const fx = W / 2, fy = H - anims.offsetHeight - 26, s = Math.max(40, Math.min((fy - 58) / tall, W * 0.9 / 1.15));
+  backdrop(g, fx, fy, s);
+  if (!ready) return;
+  t += dt; modeT += dt;
+  if (yawGo != null) { const d = Math.atan2(Math.sin(yawGo - yaw), Math.cos(yawGo - yaw)); yaw += d * Math.min(1, dt * 8); if (Math.abs(d) < 0.003) yawGo = null; }
+  let sp = 0, st = 0, win = false;
+  if (mode === 'demo') { const c = modeT % 4.6; if (c < 2) sp = 1; else if (c < 4.2) st = 1; }
+  else if (mode === 'run') sp = 1;
+  else if (mode === 'statue') st = 1;
+  else if (mode === 'win') win = true;
+  tz = mode === 'grille' ? Math.min(1, tz + dt * 1.6) : Math.max(0, tz - dt * 3);
+  spinA = mode === 'spin' ? (modeT < 1.2 ? modeT / 1.2 * Math.PI * 4 : 0) : 0;
+  if (sp) { ph += dt * 8; rx += Math.sin(yaw) * 5 * dt; rz += Math.cos(yaw) * 5 * dt; }   // il avance (pour la physique souple)
+  try {
+    S.Chars3D.draw(g, fx, fy, s, { key: 'atelier', t, sp, ph, st, tz, win, z: rz, rootX: rx, lane: 0, dz: 6, turn: 0, look: 0,
+      yaw: yaw + spinA }, P, false, '1');
+  } catch (e) { showFail(e); }
+}
+requestAnimationFrame(frame);
+function showFail(e) { ready = false; const m = $('#msg'); m.hidden = false;
+  m.textContent = 'La 3D n’a pas pu se charger ici (' + (e && e.message ? e.message : 'erreur') + '). Essaie de recharger la page.'; }
+window.atelierFail = showFail;
+window.atelierStart = () => {
+  const C = S.Chars3D; if (!C) return showFail(new Error('chars3d.js'));
+  C.force = true; C.C3.maxTile = 2048;
+  const t0 = performance.now();
+  const wait = () => {
+    if (C.ok) { ready = true; $('#msg').hidden = true; return; }
+    if (C.C3.failed || performance.now() - t0 > 15000) return showFail(new Error(C.C3.failed ? 'WebGL 2 indisponible' : 'trop long'));
+    setTimeout(wait, 60);
+  };
+  wait();
+};
+
+// ---------- Enregistrer pour le jeu (Claude le lit), copier le code ----------
+const status = (txt, cls) => { const el = $('#status'); el.textContent = txt; el.className = 'status' + (cls ? ' ' + cls : ''); };
+let db = null, saved = '';
+function dirty() { if (saved && saved !== JSON.stringify(P)) status('Modifié depuis le dernier enregistrement.'); }
+const code = () => JSON.stringify(P);
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    db = await window.claude.use('db');
+    if (!db) return;
+    const timer = new Promise(ok => setTimeout(() => ok(null), 10000));
+    const snap = await Promise.race([db.doc('atelier/perso').get(), timer]);
+    if (snap && snap.exists) {
+      const d = snap.data() || {};
+      saved = JSON.stringify(clean(d.perso));
+      if (!draft) { P = clean(d.perso); render(); }
+      status('Ton dernier personnage enregistré est là.', 'ok');
+    }
+  } catch (e) { db = null; }
+})();
+$('#saveBtn').onclick = async () => {
+  if (!db) { showCode(); return status('Je ne peux pas enregistrer ici : copie le code et colle-le à Claude.', 'err'); }
+  status('Enregistrement…');
+  const body = { perso: JSON.parse(code()), savedAt: new Date().toISOString() };
+  try {
+    try { await db.doc('atelier/perso').set(body); }
+    catch (e) { if (e && e.code === 'unavailable') { await new Promise(ok => setTimeout(ok, 600 + Math.random() * 600)); await db.doc('atelier/perso').set(body); } else throw e; }
+    saved = code();
+    const h = new Date(); status('Enregistré à ' + h.getHours() + ' h ' + String(h.getMinutes()).padStart(2, '0') + ' ✓ Dis à Claude « c’est bon ».', 'ok');
+  } catch (e) { showCode(); status('Pas pu enregistrer (' + ((e && e.code) || 'erreur') + ') : copie le code et colle-le à Claude.', 'err'); }
+};
+function showCode() { const ta = $('#code'); ta.value = code(); ta.hidden = false; ta.select(); }
+$('#copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(code()); status('Code copié ✓ Colle-le dans la conversation avec Claude.', 'ok'); }
+  catch (e) { showCode(); status('Sélectionne le code ci-dessous et copie-le (Ctrl+C ou appui long).'); }
+};
+render();
+}
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@ const STAR_DELAY := 0.45           # résultats : une étoile s'allume toutes le
 const LANE_W := 1.0                # une voie = 1 m. Toi, tu es dans la voie de droite (la plus près de la caméra) :
                                    # les rivaux sont à ta gauche, dans l'ordre de leurs voies, et ne te cachent jamais.
 const SUN_DIST := 220.0            # le soleil est loin dans le ciel, derrière tout le décor
-const KIDS := ["leo", "zoe", "hugo", "jade", "max"]
+const KIDS := ["leo", "zoe", "hugo", "ines", "max", "jade", "tom", "lila", "sam", "nino"]
 const CAM_DEFAULT := {
 	"yaw_p": 13.0, "pitch_p": -6.0, "rx_p": 0.47, "ry_p": 0.8, "dist_p": 4.2, "fov_p": 64.0,
 	"yaw_l": 30.0, "pitch_l": -2.5, "rx_l": 0.5, "ry_l": 0.78, "dist_l": 4.4, "fov_l": 46.0,
@@ -113,7 +113,7 @@ func _ready() -> void:
 		var rd: Dictionary = def["rivals"][i]
 		var c := Character.new()
 		add_child(c)
-		c.setup(Outfits.kid(String(rd["id"])) if KIDS.has(String(rd["id"])) else Outfits.make("classic", rd.get("look", {})))
+		c.setup(Outfits.kid(String(rd["id"])) if KIDS.has(String(rd["id"])) else Outfits.make(String((rd.get("look", {}) as Dictionary).get("outfit", "classic")), rd.get("look", {})))
 		c.enable_springs()
 		rival_chars.append(c)
 	sun = Sun3D.new()

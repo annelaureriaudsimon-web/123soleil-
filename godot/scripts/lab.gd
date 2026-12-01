@@ -2,15 +2,15 @@
 # ?view=lab&scene=stop : il court, puis s'arrête net (la statue) ; scene=oops : la toupie du « OUPS ! » ;
 # scene=win : il saute de joie ; scene=idle : il attend ; scene=lineup : toi et les 5 enfants de la cour, en rang
 # (ils courent, se figent, repartent ; Hugo, le fonceur, se fait prendre et fait la toupie).
-# ?kid=leo (zoe, hugo, jade, max) : un enfant de la cour au lieu de toi ; ?outfit=cap : une tenue du casier ;
-# scene=lineup&set=casier : les 8 tenues du casier en rang (capes, queue, bonnet de nuit qui flottent).
+# ?kid=leo (zoe, hugo, jade, max…) : un enfant de la cour au lieu de toi ; ?outfit=street : une tenue du casier ;
+# scene=lineup&set=casier : les 8 tenues du casier en rang (de « niais » à « sigma »).
 # ?springs=0 : sans la physique souple (pour comparer) ; ?cam=side|front|game|back|wide|wideback.
 # Avec Godot en « Movie Maker » (--write-movie), chaque image est rendue au même rythme : on peut comparer.
 class_name MotionLab
 extends Node3D
 
 const LINEUP := ["zoe", "hugo", "", "leo", "jade", "max"]   # "" : toi (la tenue classique), au milieu
-const CASIER := ["king", "dino", "classic", "vampire", "straw", "pyjama", "tennis", "cap"]   # ?set=casier : les 8 tenues
+const CASIER := ["boss", "puffer", "classic", "leather", "tracksuit", "street", "nerd", "sandals"]   # ?set=casier : les 8 tenues
 const GAP := 1.15                                            # entre deux couloirs (m)
 
 var chars: Array[Character] = []
