@@ -1,5 +1,60 @@
 # Journal des versions
 
+## v3.0 — le décor 3D du monde 1, fait avec l'IA Meshy 🌳
+
+La demande : « utilise ces outils (Meshy, Sloyd AI, PicLumen) pour refaire les décors du jeu, commence par le monde 1 ».
+Choix faits ensemble avant de commencer : **Meshy seul, gratuit** (Sloyd gratuit est réservé à un usage personnel, et
+les images de PicLumen gratuit n'ont pas de droits commerciaux), avec ton compte, pour refaire **les 5 objets de la cour
+et l'école au fond**.
+
+### Ce qui change dans le jeu
+- **Monde 1, « La cour de récré »** : les arbres, les bancs, les paniers de basket et les plots sont des modèles 3D
+  faits avec Meshy, rendus dans le style des personnages 3D : couleurs pleines au soleil, une ombre teintée de l'autre
+  côté, le même contour noir, et une **ombre douce au sol**. Chaque objet a 2 images : à gauche du chemin, on le voit un
+  peu depuis sa droite, et inversement. Les arbres gardent des tailles différentes.
+- **L'école au loin** (nouveau) : une école de dessin animé (toit de tuiles, horloge, drapeau, porte bleue) posée sur
+  l'horizon, à gauche du soleil. Elle est **derrière le soleil et derrière les collines** : elle ne cache jamais son
+  visage, même sur un téléphone en hauteur. Seulement dans les niveaux du monde 1.
+- **La lumière** : le décor suit le moment du niveau (un peu doré le soir, bleuté la nuit quand elle tombe) et la brume
+  du lointain, comme avant.
+- **Le ballon** n'est pas un modèle Meshy (c'est une sphère : inutile de dépenser des crédits) : il est fait dans le
+  même outil, rouge ou jaune, avec sa couture et son reflet.
+- **Le crédit** : « Décor 3D : Meshy · licence CC BY 4.0 », en petit en bas du **menu pause** d'un niveau du monde 1,
+  dans les 6 langues (sans lien : règle de Poki). Aussi dans `README.md` (Crédits).
+
+### Comment c'est fait
+- **Sur Meshy** (offre gratuite) : une image par objet (texte → image), puis **image → 3D avec « Meshy 6 Lite »** (le
+  seul modèle qu'on peut télécharger gratuitement), puis **la texture** (couleurs prises de l'image). L'image de l'école
+  vient de l'agent Meshy. Licence de l'offre gratuite : **CC BY 4.0**, usage commercial permis en citant Meshy.
+- **`tools/make_decor.py`** fabrique `js/render/decor-data.js` à partir des 5 GLB : Chrome (sans écran) ouvre
+  `tools/decor3d/render.html`, qui pose chaque modèle au sol, à sa taille en mètres, et le rend avec three.js (couleur,
+  normales, profondeur), 3 fois plus grand ; le script trace le contour et les traits intérieurs (là où la profondeur
+  saute ou la surface se plie, sans les petits points), ajoute l'ombre au sol, réduit et écrit des images **WebP** dans
+  le code (rien à télécharger pendant le jeu, et le jeu marche toujours en double-cliquant sur `index.html`).
+- **`js/render/decor.js`** pose les images au sol, à l'échelle, avec la brume : un objet proche est dessiné en 2 fois
+  (l'image, puis sa silhouette couleur brume) ; un objet plus loin vient d'une petite copie (½, ¼, ⅛) où la brume est
+  déjà mélangée (1 seul dessin). La lumière du moment est mélangée une fois dans une copie, refaite seulement quand elle
+  change.
+- **Filet de sécurité** : tant qu'une image n'est pas décodée (ou si le navigateur ne lit pas le WebP), le jeu dessine
+  l'objet d'avant, en code. Rien ne touche à la logique du jeu.
+
+### Les chiffres (ordinateur de test, sans carte graphique)
+- **Les modèles Meshy** : arbre 140 078 triangles, banc 61 486, panier 37 324, plot 62 178, école 465 242 (31 Mo de
+  GLB en tout, pas dans le dépôt). Dans le jeu : 13 images, **148 Ko** (`js/render/decor-data.js`).
+- **La vitesse** : une image du niveau 1-7 (téléphone, 5 rivaux) prend autant de temps qu'avec l'ancien décor (médiane
+  6,3 ms contre 6,2 ms, mesurés tour à tour).
+- **Le build Poki** : `game.js` 2 219 Ko (2 061 Ko), ZIP 765 Ko (652 Ko). Toujours « TOUT EST OK ».
+- **Les tests** : 173/173 (Poki) et 153/153 (niveaux), dont 10 nouveaux pour le décor (images posées au sol, tailles,
+  dessinées dans le monde 1 et pas ailleurs, l'école, l'ancien dessin si les images manquent, la lumière, le crédit).
+
+### À savoir
+- **Le panneau « Ecole »** au-dessus de la porte vient de l'image faite par Meshy : c'est du décor (illisible au loin),
+  pas un texte du jeu.
+- **Les mondes 2, 3 et 4** gardent leur décor dessiné en code. Pour les refaire de la même façon : faire les modèles
+  sur Meshy (« Meshy 6 Lite » + texture), les ajouter dans `OBJECTS` (`tools/make_decor.py`), lancer le script, et
+  les poser dans le décor du monde comme dans `js/render/playground.js`.
+- **La version Godot** n'a pas encore ces modèles (elle pourrait les prendre en vrai 3D).
+
 ## v2.9 — les tenues, de « niais » à « sigma » 🕶️
 
 La demande : « Je veux qu'il ait l'air encore plus niais avec une tête à baffe, et plus un skin coûte d'étoiles, plus
