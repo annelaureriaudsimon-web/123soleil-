@@ -905,10 +905,14 @@ async def t_w1_decor(b):
     check('midi, soir, nuit : le feuillage suit la lumière (3 couleurs)', len(set(t)) == 3, ' / '.join(t))
     # v3.0.1 : la carte du monde 1 (arbres et école 3D, à la lumière de midi) et l'écran d'accueil (arbres 3D)
     seen = """((what) => { const S = Soleil, ds = S.decorSprite, n = {};
-      S.decorSprite = function (k, x, y, sc, fog, side, k2, day) { const r = ds.apply(this, arguments); if (r) n[k + (day ? ':midi' : '')] = (n[k + (day ? ':midi' : '')] || 0) + 1; return r; };
+      S.decorSprite = function (k, x, y, sc, fog, side, k2, day) { const r = ds.apply(this, arguments); if (r) n[k + (day ? ':midi' : '')] = (n[k + (day ? ':midi' : '')] || 0) + 1;
+        if (r && k === 'school' && day) n.schoolPx = Math.round(sc * S.decorSize('school')[1]); return r; };
       try { if (what === 'carte') { S.WorldMap.open(); S.WorldMap.select && S.WorldMap.select(1); } else S.goHome(); S.render(); } finally { S.decorSprite = ds; } return n; })"""
     m1 = await page.evaluate(seen, 'carte')
     check('carte du monde 1 : les arbres et l’école 3D, à la lumière de midi', m1.get('tree:midi', 0) >= 3 and m1.get('school:midi', 0) == 1, str(m1))
+    check('carte du monde 1 : l’école est grande (au moins 100 px de haut sur ce téléphone)', m1.get('schoolPx', 0) >= 100, f"{m1.get('schoolPx')} px")
+    nodes = await page.evaluate("Soleil.WorldMap.nodes.every(n => n.x - n.r >= 0 && n.x + n.r <= innerWidth && n.y - n.r > 100 && n.y + n.r * 1.5 <= innerHeight)")
+    check('carte du monde 1 : les niveaux restent dans l’écran', nodes)
     h1 = await page.evaluate(seen, 'accueil')
     check('écran d’accueil (et course infinie) : les arbres 3D', h1.get('tree', 0) >= 2, str(h1))
     # le crédit (licence CC BY 4.0 de Meshy) : dans le menu pause du monde 1 seulement

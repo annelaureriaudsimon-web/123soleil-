@@ -42,7 +42,10 @@ function selectWorld(id) {
 // Positions des niveaux et des onglets de monde, selon l'écran (portrait ou paysage)
 function layout() {
   const land = S.W > S.H * 1.1;
-  const head = safe.t + 108, school = S.H > 520 ? clamp(S.H * 0.085, 46, 84) : 0;   // bandeau, puis l'école (si la place)
+  // bandeau, puis l'école (si la place). v3.0.2 : monde 1, la bande de l'école est plus haute (l'école 3D, presque
+  // carrée, y est plus grande, encore plus en paysage où la place est en largeur) ; la cour commence un peu plus bas
+  const big = MAP.world === 1 && S.decorSize && S.decorSize('school');
+  const head = safe.t + 108, school = S.H > 520 ? (big ? clamp(S.H * (land ? 0.2 : 0.14), 60, 170) : clamp(S.H * 0.085, 46, 84)) : 0;
   const top = head + school + 8, bot = S.H - safe.b - 18, left = safe.l + 16, right = S.W - safe.r - 16;
   MAP.area = { head, school, top, bot, left, right, land };
   const base = land ? LANDSCAPE : PORTRAIT, pts = MAP.world % 2 ? base : base.map(([x, y]) => [1 - x, y]);   // le parc : chemin en miroir
@@ -176,8 +179,8 @@ const n2s = r => r * 1.25;                         // taille du personnage selon
 
 function drawSchool(g, A) {                        // l'école, au fond, avec son horloge
   if (A.school >= 40 && S.decorSize && S.decorSize('school')) {   // v3.0 : l'école 3D des niveaux (modèle Meshy)
-    const m = S.decorSize('school'), h = A.school + 8;             // entre le bandeau et la cour, posée au bord du bitume
-    if (S.decorSprite('school', S.W / 2, A.top - 3, h / m[1], 0, -1, 1, true)) return;
+    const m = S.decorSize('school'), h = A.school + 2;             // entre le bandeau et la cour, posée au bord du bitume
+    if (S.decorSprite('school', S.W / 2, A.top - 9, h / m[1], 0, -1, 1, true)) return;
   }
   const h = A.school * 0.72, w = Math.min(S.W * 0.62, 520), x = S.W / 2 - w / 2, y = A.top - 10 - h;
   if (h < 30) return;

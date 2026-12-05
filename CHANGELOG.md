@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v3.0.2 — l'école plus grande sur la carte du monde 1
+
+La demande : l'école de la carte était petite (elle tenait dans la bande entre le bandeau et la cour) : la grossir.
+- **Monde 1** : la bande de l'école est plus haute (14 % de la hauteur de l'écran, 20 % en paysage, au plus 170 px) :
+  l'école fait ≈ 120 px de haut sur un téléphone en hauteur et ≈ 150 px sur un écran en paysage, au lieu de ≈ 70.
+  Elle est posée au bord du bitume, porte comprise. La cour commence un peu plus bas ; les niveaux restent dans l'écran.
+- **Les mondes 2, 3 et 4** gardent leur carte telle quelle.
+- Tests : 2 vérifications de plus (l'école fait au moins 100 px de haut sur le téléphone du test ; les niveaux restent
+  dans l'écran). Version des fichiers : `?v=3.0.2` (`node tools/version.js 3.0.2`).
+
 ## v3.0.1 — le nouveau décor partout où on le voit, et toujours la dernière version en ligne
 
 Le retour : « ça ne marche pas, regarde sur GitHub » → « je vois encore l'ancien décor ». La mise en ligne avait marché,
