@@ -120,6 +120,9 @@ Object.assign(TXT.en, {
 // Qualité d'image (v2.4, js/render/quality.js)
 Object.assign(TXT.fr, { qualityLbl: m => `Qualité : ${{ auto: 'Auto', high: 'Haute', low: 'Basse' }[m] || m}` });
 Object.assign(TXT.en, { qualityLbl: m => `Quality: ${{ auto: 'Auto', high: 'High', low: 'Low' }[m] || m}` });
+// v3.0 — le crédit du décor 3D du monde 1 (modèles faits avec Meshy, licence CC BY 4.0 : on cite l'auteur), menu pause
+Object.assign(TXT.fr, { decorCredit: 'Décor 3D : Meshy · licence CC BY 4.0' });
+Object.assign(TXT.en, { decorCredit: '3D scenery: Meshy · CC BY 4.0 license' });
 // v2.5 — la pression : la nuit, les transats, la glace (game/match.js, render/pressure.js)
 Object.assign(TXT.fr, {
   nightFall: 'LA NUIT TOMBE !',

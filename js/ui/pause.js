@@ -41,6 +41,10 @@ function fillMenu() {
   $('pRestart').classList.toggle('hide', daily);   // le défi du jour : un seul essai
   $('pRestart').innerHTML = icon('restart') + esc(lvl ? L.restartLevel : L.restart);
   $('pExit').innerHTML = icon(lvl ? 'grid' : 'home') + esc(lvl ? L.mapBtn : daily ? L.giveUp : L.home);
+  // v3.0 : le crédit du décor 3D (modèles Meshy, licence CC BY 4.0), quand on joue un niveau du monde 1
+  const w1 = lvl && S.Levels.def && (S.Levels.def.world || 1) === 1 && S.decorHas('tree');
+  $('pCredit').classList.toggle('hide', !w1);
+  $('pCredit').textContent = w1 ? L.decorCredit : '';
   soundLabel();
 }
 function soundLabel() { $('pSound').innerHTML = icon(Sound.muted ? 'soundOff' : 'soundOn') + esc(Sound.muted ? L.soundOff : L.soundOn); qualLabel(); }

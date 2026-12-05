@@ -141,6 +141,7 @@ S.TXT.de = {
   trialTag: n => `Test: ${n}`, trialBadge: 'Test',
   noVideo: 'Video nicht verfügbar', rewardDone: 'Erledigt', revived: '2. CHANCE!', noChallengeRevive: 'nicht möglich nach einer 2. Chance',
   qualityLbl: m => `Qualität: ${{ auto: 'Auto', high: 'Hoch', low: 'Niedrig' }[m] || m}`,
+  decorCredit: '3D-Kulisse: Meshy · Lizenz CC BY 4.0',   // v3.0 : le décor 3D du monde 1 (menu pause)
   // v2.5 — la pression : la nuit, les transats, la glace
   nightFall: 'DIE NACHT BRICHT AN!',
   nightWhy: 'Die Sonne ist untergegangen, bevor du da warst!',
