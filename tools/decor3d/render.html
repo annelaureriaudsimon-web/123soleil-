@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- tools/decor3d/render.html — Rend un modèle 3D (GLB de Meshy, ou un modèle fait ici) en images « dessin animé »
+     pour le décor du jeu. Utilisé par tools/make_decor.py (Chrome sans écran) : ce n'est pas une page du jeu.
+     Pour chaque vue, la page rend 3 images de travail : la couleur (éclairage en 2 tons, comme les personnages 3D),
+     les normales et la profondeur. Le contour noir et la réduction sont faits ensuite par tools/make_decor.py. -->
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Décor 3D → images</title>
+<style>html, body { margin: 0; background: #888; }</style>
+<script type="importmap">
+{ "imports": { "three": "../web3d/node_modules/three/build/three.module.js",
+               "three/addons/": "../web3d/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const renderer = new T.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+
+// La couleur : comme js/render/chars3d.js (BODY_FS) : couleur pleine au soleil, couleur × « ombre » de l'autre côté
+const VS = `
+  varying vec2 vUv;
+  varying vec3 vN;
+  void main() {
+    vUv = uv;
+    vN = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+const COLOR_FS = `
+  uniform sampler2D map;
+  uniform float hasMap;
+  uniform vec3 baseColor;
+  uniform vec3 lightView;
+  uniform vec3 shade;
+  uniform vec2 band;
+  uniform float shine;
+  varying vec2 vUv;
+  varying vec3 vN;
+  void main() {
+    vec3 base = baseColor;
+    if (hasMap > 0.5) base *= texture2D(map, vUv).rgb;
+    vec3 n = normalize(vN);
+    if (!gl_FrontFacing) n = -n;
+    vec3 l = normalize(lightView);
+    float lit = smoothstep(band.x, band.y, dot(n, l));
+    vec3 col = base * mix(shade, vec3(1.0), lit);
+    if (shine > 0.0) {
+      float s = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
+      col = mix(col, vec3(1.0), smoothstep(0.55, 0.6, s) * shine);
+    }
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+const NORMAL_FS = `
+  varying vec3 vN;
+  void main() {
+    vec3 n = normalize(vN);
+    if (!gl_FrontFacing) n = -n;
+    gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
+  }`;
+const DEPTH_FS = `
+  void main() {                                    // profondeur sur 16 bits (rouge = gros, vert = fin)
+    float d = clamp(gl_FragCoord.z, 0.0, 1.0) * 255.0;
+    gl_FragColor = vec4(floor(d) / 255.0, fract(d), 0.0, 1.0);
+  }`;
+
+// Les modèles faits ici (pas de GLB) : le ballon de la cour
+function procedural(name, o) {
+  const grp = new T.Group();
+  if (name === 'ball') {
+    const g = new T.SphereGeometry(0.5, 96, 64);
+    g.translate(0, 0.5, 0);
+    const m = new T.Mesh(g); m.userData.color = o.color || '#EF476F'; m.userData.shine = 0.9;
+    grp.add(m);
+    if (o.seam) {                                   // la couture du ballon : un anneau fin, un peu plus foncé
+      const s = new T.TorusGeometry(0.502, 0.012, 12, 128); s.rotateY(Math.PI / 2.6); s.rotateX(0.5); s.translate(0, 0.5, 0);
+      const sm = new T.Mesh(s); sm.userData.color = o.seam; grp.add(sm);
+    }
+  }
+  return grp;
+}
+
+async function loadModel(spec) {
+  if (spec.proc) return procedural(spec.proc, spec);
+  const loader = new GLTFLoader();
+  const draco = new DRACOLoader(); draco.setDecoderPath('../web3d/node_modules/three/examples/jsm/libs/draco/gltf/');
+  loader.setDRACOLoader(draco);
+  const gltf = await loader.loadAsync(spec.url);
+  return gltf.scene;
+}
+
+// Le matériau « dessin animé » de chaque morceau (la texture de Meshy est gardée, lue telle quelle en sRGB)
+function toonOf(mesh, spec) {
+  const src = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  let map = src && src.map ? src.map : null;
+  if (map) { map.colorSpace = T.NoColorSpace; map.anisotropy = 8; map.needsUpdate = true; }
+  const hex = h => { const n = parseInt(String(h).slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  const bc = src && src.color && !mesh.userData.color
+    ? (c => [c.r, c.g, c.b])(src.color.getRGB({}, T.SRGBColorSpace))      // couleur du GLB (linéaire) → sRGB
+    : hex(mesh.userData.color || '#FFFFFF');                                // couleur écrite ici : déjà en sRGB
+  return new T.ShaderMaterial({
+    uniforms: {
+      map: { value: map }, hasMap: { value: map ? 1 : 0 }, baseColor: { value: new T.Vector3(...(map ? [1, 1, 1] : bc)) },
+      lightView: { value: new T.Vector3(...spec.light) }, shade: { value: new T.Vector3(...spec.shade) },
+      band: { value: new T.Vector2(...spec.band) }, shine: { value: mesh.userData.shine || 0 }
+    },
+    vertexShader: VS, fragmentShader: COLOR_FS, side: T.DoubleSide
+  });
+}
+
+window.renderModel = async function (spec) {
+  const root = await loadModel(spec);
+  const meshes = [];
+  root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    if (!m.geometry.attributes.uv) m.geometry.setAttribute('uv', new T.BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 2), 2));
+    m.userData.toon = toonOf(m, spec);
+  }
+  // Remise en place : tourné de yaw0, la base à y = 0, centré en x et z, à la bonne hauteur (m)
+  const holder = new T.Group(); holder.add(root);
+  root.rotation.y = (spec.yaw0 || 0) * Math.PI / 180;
+  holder.updateMatrixWorld(true);
+  let box = new T.Box3().setFromObject(holder, true);
+  const size = box.getSize(new T.Vector3());
+  const k = spec.height / size.y;
+  holder.scale.setScalar(k);
+  holder.updateMatrixWorld(true);
+  box = new T.Box3().setFromObject(holder, true);
+  const c = box.getCenter(new T.Vector3());
+  holder.position.set(-c.x, -box.min.y, -c.z);
+  holder.updateMatrixWorld(true);
+  box = new T.Box3().setFromObject(holder, true);
+  const sphere = box.getBoundingSphere(new T.Sphere());
+  const scene = new T.Scene(); scene.add(holder);
+  const R = sphere.radius * 1.04, N = Math.round(2 * R * spec.ppm);   // une image carrée qui contient tout le modèle
+  renderer.setSize(N, N, false);
+  const out = [];
+  for (const v of spec.views) {
+    const az = v.az * Math.PI / 180, el = v.el * Math.PI / 180, dist = R * 4;
+    const cam = new T.OrthographicCamera(-R, R, R, -R, dist - R * 1.2, dist + R * 1.2);
+    const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    cam.position.copy(sphere.center).addScaledVector(dir, dist);
+    cam.lookAt(sphere.center);
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const shots = {};
+    for (const pass of ['color', 'normal', 'depth']) {
+      for (const m of meshes) {
+        m.material = pass === 'color' ? m.userData.toon
+          : new T.ShaderMaterial({ vertexShader: VS, fragmentShader: pass === 'normal' ? NORMAL_FS : DEPTH_FS, side: T.DoubleSide });
+      }
+      renderer.render(scene, cam);
+      shots[pass] = renderer.domElement.toDataURL('image/png');
+    }
+    const foot = new T.Vector3(0, 0, 0).project(cam);   // le point posé au sol, au centre : l'ancre de l'image
+    out.push({ az: v.az, el: v.el, n: N, ppm: N / (2 * R), depthRange: 2.4 * R,
+      footX: (foot.x + 1) / 2 * N, footY: (1 - foot.y) / 2 * N, ...shots });
+  }
+  return { views: out, size: [size.x * k, size.y * k, size.z * k], tris: meshes.reduce((s, m) => s + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0) };
+};
+window.rendererReady = true;
+</script>

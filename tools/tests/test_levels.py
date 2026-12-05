@@ -861,11 +861,57 @@ async def t_w4_langs(b):
         check(f'{lg} : tous les textes de la montagne', ok, out[-1][:120])
         ERRS.extend(page.errs); await ctx.close()
 
+async def t_w1_decor(b):
+    print('\n33) v3.0 : le décor 3D du monde 1 (modèles Meshy rendus en images), l’école au loin, le crédit')
+    ctx, page = await new_page(b, 'fr-FR', 390, 844)
+    await page.wait_for_function("['tree', 'bench', 'hoop', 'cone', 'ball', 'ball2', 'school'].every(k => Soleil.decorHas(k))", timeout=5000)
+    # chaque objet : les images décodées, posées au sol (le pied de l'image est sur le sol), à la bonne taille en mètres
+    r = await page.evaluate("""(() => { const S = Soleil, D = S.DECOR_DATA, out = {};
+      for (const k of Object.keys(D)) { const d = D[k];
+        out[k] = { n: d.views.length, m: d.m, ok: d.views.every(v => v.ax > 0 && v.ax < v.w && v.ay > v.h * 0.6 && v.ay <= v.h + 1) }; }
+      return out; })()""")
+    check('7 objets, 2 images par côté du chemin (l’école : 1)', all(r[k]['n'] == (1 if k == 'school' else 2) for k in r) and len(r) == 7, ', '.join(f"{k}:{v['n']}" for k, v in r.items()))
+    check('chaque image a son pied en bas (posée au sol)', all(v['ok'] for v in r.values()))
+    check('tailles en mètres : arbre ~3,7, banc ~0,95, panier ~3,7, plot ~0,55 de haut',
+          abs(r['tree']['m'][1] - 3.7) < 0.05 and abs(r['bench']['m'][1] - 0.95) < 0.02 and abs(r['hoop']['m'][1] - 3.7) < 0.05 and abs(r['cone']['m'][1] - 0.55) < 0.02,
+          str({k: r[k]['m'] for k in ('tree', 'bench', 'hoop', 'cone')}))
+    count = """((lvl) => { const S = Soleil, ds = S.decorSprite, n = {};
+      S.decorSprite = function (k) { const r = ds.apply(this, arguments); if (r) n[k] = (n[k] || 0) + 1; return r; };
+      S.WorldMap.open(); S.Levels.open(lvl, false); LVBOT('good', 60 * 4); S.render(); S.decorSprite = ds; return n; })"""
+    await page.wait_for_function("Soleil.decorReady()", timeout=5000)
+    n1 = await page.evaluate(count, 'w1-3')
+    total = sum(v for k, v in n1.items() if k != 'school')
+    check('monde 1 : le décor est dessiné en images 3D (arbres, bancs…)', total >= 15 and n1.get('tree', 0) >= 5, str(n1))
+    check('monde 1 : l’école au loin', n1.get('school', 0) == 1)
+    n2 = await page.evaluate(count, 'w2-1')
+    check('monde 2 : ni ces objets ni l’école', not n2, str(n2))
+    # si les images ne sont pas prêtes (ou WebP illisible) : l'ancien dessin, sans erreur
+    err = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite; S.decorSprite = () => false;
+      try { S.WorldMap.open(); S.Levels.open('w1-3', false); LVBOT('good', 60 * 3); S.render(); return ''; } catch (e) { return String(e); } finally { S.decorSprite = ds; } })()""")
+    check('images pas prêtes : l’ancien dessin, sans erreur', err == '', err)
+    # midi, soir, nuit : le feuillage de l'arbre le plus proche change de couleur avec la lumière
+    t = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite; S.WorldMap.open(); S.Levels.open('w1-3', false); LVBOT('good', 60 * 3);
+      let best = null; S.decorSprite = function (k, x, y, sc, fog, side, k2) { const r = ds.apply(this, arguments);
+        if (r && k === 'tree' && x > 20 && x < S.W - 20 && (!best || sc > best.sc)) best = { x, y, sc, k2 }; return r; };
+      S.render(); S.decorSprite = ds; if (!best) return [];
+      const z0 = S.lvSkyZ, res = [], px = Math.round(best.x * S.DPR), py = Math.round((best.y - 2.6 * best.sc * best.k2) * S.DPR);
+      for (const z of [80, 150, 205]) { S.lvSkyZ = z; S.computePalette(z); S.tintLevel(); S.render(); res.push(Array.from(S.ctx.getImageData(px, py, 1, 1).data.slice(0, 3)).join(',')); }
+      S.lvSkyZ = z0; S.computePalette(z0); S.tintLevel(); S.render(); return res; })()""")
+    check('midi, soir, nuit : le feuillage suit la lumière (3 couleurs)', len(set(t)) == 3, ' / '.join(t))
+    # le crédit (licence CC BY 4.0 de Meshy) : dans le menu pause du monde 1 seulement
+    c1 = await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-2', false); LVBOT('good', 60); Soleil.pauseGame('test'); [getComputedStyle(document.getElementById('pCredit')).display, document.getElementById('pCredit').textContent]")
+    await page.evaluate("Soleil.resumeGame && Soleil.resumeGame()")
+    c2 = await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w2-1', false); LVBOT('good', 60); Soleil.pauseGame('test'); getComputedStyle(document.getElementById('pCredit')).display")
+    await page.evaluate("Soleil.resumeGame && Soleil.resumeGame()")
+    check('menu pause du monde 1 : « Décor 3D : Meshy · licence CC BY 4.0 »', c1[0] != 'none' and 'Meshy' in c1[1] and 'CC BY 4.0' in c1[1], c1[1])
+    check('menu pause du monde 2 : pas de crédit', c2 == 'none', c2)
+    ERRS.extend(page.errs); await ctx.close()
+
 TESTS = [t_flow, t_fail, t_determinism, t_fair, t_rivals, t_map, t_save, t_boss, t_english, t_perf,
          t_w2_rule, t_w2_signal, t_w2_fair, t_w2_mud, t_w2_map, t_w2_reward, t_w2_boss, t_w2_english,
          t_v25_lies, t_v25_lies_screen, t_v25_rivals, t_v25_rivals_screen,
          t_w3_fair, t_w3_map, t_w3_pressure, t_w3_boss, t_endless_lies,
-         t_w4_fair, t_w4_ground, t_w4_map, t_w4_boss, t_w4_langs]
+         t_w4_fair, t_w4_ground, t_w4_map, t_w4_boss, t_w4_langs, t_w1_decor]
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

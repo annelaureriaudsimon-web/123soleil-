@@ -141,6 +141,7 @@ S.TXT.it = {
   trialTag: n => `Prova: ${n}`, trialBadge: 'Prova',
   noVideo: 'Video non disponibile', rewardDone: 'Fatto', revived: '2ª POSSIBILITÀ!', noChallengeRevive: 'impossibile dopo una 2ª possibilità',
   qualityLbl: m => `Qualità: ${{ auto: 'Auto', high: 'Alta', low: 'Bassa' }[m] || m}`,
+  decorCredit: 'Scenografia 3D: Meshy · licenza CC BY 4.0',   // v3.0 : le décor 3D du monde 1 (menu pause)
   // v2.5 — la pression : la nuit, les transats, la glace
   nightFall: 'CALA LA NOTTE!',
   nightWhy: 'Il sole è tramontato prima del tuo arrivo!',

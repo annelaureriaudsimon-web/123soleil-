@@ -141,6 +141,7 @@ S.TXT.pt = {
   trialTag: n => `Teste: ${n}`, trialBadge: 'Teste',
   noVideo: 'Vídeo indisponível', rewardDone: 'Feito', revived: '2ª CHANCE!', noChallengeRevive: 'impossível depois de uma 2ª chance',
   qualityLbl: m => `Qualidade: ${{ auto: 'Auto', high: 'Alta', low: 'Baixa' }[m] || m}`,
+  decorCredit: 'Cenário 3D: Meshy · licença CC BY 4.0',   // v3.0 : le décor 3D du monde 1 (menu pause)
   // v2.5 — la pression : la nuit, les transats, la glace
   nightFall: 'A NOITE CHEGOU!',
   nightWhy: 'O sol se pôs antes de você chegar!',

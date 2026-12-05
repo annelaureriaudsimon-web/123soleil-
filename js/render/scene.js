@@ -15,6 +15,7 @@ function render() {
   const camZ = isDuo ? S.duoCam : S.runner.z - CAM_BACK;
   S.updateLight();                                                 // v2.7 : la lumière du soleil bas (render/characters.js)
   drawSky();
+  S.drawSchool();                                                  // v3.0 : l'école au loin, derrière le soleil (monde 1)
   drawWatcher();
   drawCloud();
   S.drawPlane();                                                   // v2.5 : l'avion menteur, devant le soleil (jamais sur ses yeux)

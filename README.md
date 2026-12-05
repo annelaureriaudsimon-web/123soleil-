@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v2.8
+# 1, 2, 3… SOLEIL ! — v3.0
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -15,6 +15,8 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 **Les personnages en 3D** (v2.8) : toi, les rivaux, les 2 joueurs, le fantôme, le casier et la carte sont les vrais personnages 3D de la version Godot, avec leur contour noir et leurs 8 tenues. Ils sont **souples** : quand tu t'arrêtes net au « SOLEIL ! », les bras, la tête et l'épi partent sur leur lancée, puis reviennent en tremblotant. Ils sont dessinés avec three.js (voir Crédits). Le dessin d'avant reste là, en filet de sécurité : il revient tout seul sur les appareils sans vraie carte graphique ou trop lents (`?chars=2d` pour le forcer, `?chars=3d` pour forcer la 3D). Voir `CHANGELOG.md`.
 
 **Les tenues, de « niais » à « sigma »** (v2.9) : plus une tenue coûte d'étoiles, plus il a l'air sigma (mâchoire carrée, nez romain, sourcils froncés). Celles à 10, 20 et 35 ⭐ sont « bof » (chaussettes-sandales, premier de la classe, survêt' trop petit), les suivantes de vraies tenues stylées (streetwear, blouson cuir, doudoune, Le Boss). Les rivaux les portent aussi.
+
+**Le décor 3D du monde 1** (v3.0) : dans « La cour de récré », les arbres, les bancs, les paniers de basket, les plots et **l'école au loin** sont des modèles 3D faits avec l'IA **Meshy** (offre gratuite, voir Crédits), puis rendus dans le style dessin animé des personnages (2 tons, contour noir) avec une ombre douce au sol. L'école se tient sur l'horizon, derrière le soleil : elle ne cache jamais son visage. Le décor suit la lumière (soir doré, nuit bleue) et la brume du lointain, et ne coûte pas plus cher à dessiner que l'ancien. Voir `CHANGELOG.md`.
 
 **Les graphismes** (v2.7) : ombres et reflets sur le coureur, les rivaux et le soleil, la lumière dorée du soleil couchant (ombres longues, liseré, horizon), et de vrais effets d'artiste (poussière, fumée, étincelles, scintillements) quand on court, quand on gagne et quand on est grillé. Les effets viennent du « Particle Pack » de Kenney, libre de droits (voir Crédits). La qualité automatique les allège sur les appareils lents. Voir `CHANGELOG.md`.
 
@@ -59,12 +61,12 @@ js/core/          réglages, textes (FR/EN dans i18n.js, ES/PT/DE/IT dans lang/)
 js/platform/      Poki : la couche SDK (poki.js), le fil du jeu et les pauses pub (flow.js), le mode debug (debug.js) et la vitrine pour les miniatures (showcase.js), dev seulement
 js/audio/         sons 8-bit, voix (course infinie), musiques des boss
 js/game/          logique sans affichage : chant, soleil, coureur, physique, rivaux, moteur d'un niveau (match.js)
-js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7) ; les personnages 3D (chars3d.js et chars3d-model.js, v2.8)
+js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7) ; les personnages 3D (chars3d.js et chars3d-model.js, v2.8) ; le décor 3D du monde 1 (decor.js et decor-data.js, v3.0)
 js/vendor/        three.js réduit (three-lite.js, fabriqué par tools/web3d/) et les textes de ses licences
 js/modes/         course infinie, défi du jour, 2 joueurs, niveaux
 js/ui/            accueil, choix de la langue, premiers pas, carte du monde, intro, résultats, pause, casier, icônes (SVG)
 levels/           les mondes et leurs niveaux (données)
-tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/) et tests automatiques
+tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/), décor 3D du monde 1 (make_decor.py et decor3d/) et tests automatiques
 docs/             design des mondes 1 à 4, les pièges, la courbe de difficulté, résultats de la simulation, tests, notes pour la suite
 godot/            la version 3D en préparation (Godot 4.7 + modèles écrits pour Blender) : voir godot/README.md
 essai-godot/      cette version, exportée pour le web (à essayer en ligne ; pas dans le build Poki)
@@ -112,6 +114,13 @@ Pense à garder `index.html` à la racine.
 - **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
   **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
   `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.
+- **Le décor 3D du monde 1** (v3.0) : l'arbre, le banc, le panier de basket, le plot et l'école sont des modèles faits
+  avec **Meshy** (meshy.ai, offre gratuite : image → 3D « Meshy 6 Lite », puis texture), sous licence **CC BY 4.0**
+  (creativecommons.org/licenses/by/4.0) : usage commercial permis, en citant Meshy. Changements faits : les modèles
+  sont rendus en images « dessin animé » (éclairage en 2 tons, contour noir, ombre au sol) puis réduits, par
+  `tools/make_decor.py` → `js/render/decor-data.js`. Le crédit est aussi dans le jeu, en bas du menu pause d'un niveau
+  du monde 1 (sans lien, règle de Poki). Les modèles d'origine (GLB, 31 Mo) ne sont pas dans le dépôt : ils restent dans
+  le compte Meshy. Le ballon est une sphère faite pour le jeu.
 - **Les personnages 3D de la version web** (v2.8) : dessinés avec **three.js** 0.170 (« three.js authors », licence
   **MIT**, threejs.org) et son décodeur de modèles compressés **meshoptimizer** (Arseny Kapoulkine, licence **MIT**).
   Le texte des deux licences est en tête de `js/vendor/three-lite.js` (il voyage donc dans le `game.js` du build Poki)

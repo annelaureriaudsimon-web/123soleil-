@@ -45,8 +45,18 @@ function drawHopscotch(g, z0, camZ) {
   }
 }
 
-// Un objet de la cour sur le côté du chemin
-function drawYardProp(t, x, y, sc, fog, seed) {
+// v3.0 : l'objet en 3D (modèle Meshy rendu en image : js/render/decor.js) ; false tant que l'image n'est pas prête
+function yardSprite(t, x, y, sc, fog, seed, side) {
+  if (t < 0.25 || t >= 0.78) return S.decorSprite('tree', x, y, sc, fog, side, 0.85 + 0.35 * hash(seed + 3));
+  if (t < 0.4) return S.decorSprite('bench', x, y, sc, fog, side);
+  if (t < 0.52) return S.decorSprite('hoop', x, y, sc, fog, side);
+  if (t < 0.66) return S.decorSprite('cone', x, y, sc, fog, side);
+  return S.decorSprite(hash(seed) < 0.5 ? 'ball' : 'ball2', x, y, sc, fog, side);
+}
+
+// Un objet de la cour sur le côté du chemin (le dessin d'avant, en code, si l'image 3D n'est pas là)
+function drawYardProp(t, x, y, sc, fog, seed, side) {
+  if (yardSprite(t, x, y, sc, fog, seed, side)) return;
   const g = S.ctx, f = c => mix(c, pal.haze, fog), ol = fog < 0.6 && sc > 4;
   g.lineWidth = Math.max(1, 0.05 * sc); g.strokeStyle = css(INK, 1 - fog); g.lineJoin = 'round'; g.lineCap = 'round';
   if (t < 0.25 || t >= 0.78) { drawProp(0.1, x, y, sc, fog, seed); return; }   // arbre
@@ -100,10 +110,24 @@ function drawPlayground(camZ) {
       const lat = side * (PATH_W + 2.75 + Math.pow(hash(k * 3.17 + side * 5.9), 1.5) * 9);  // assez loin des rivaux
       const sc = Lt.F / dz, x = Lt.cx + lat * sc;
       if (x < -3 * sc || x > S.W + 3 * sc) continue;
-      drawYardProp(hash(k * 4.79 + side * 2.3), x, yAt(dz), sc, Math.pow(clamp(dz / 115, 0, 1), 0.85), k * 13 + side);
+      drawYardProp(hash(k * 4.79 + side * 2.3), x, yAt(dz), sc, Math.pow(clamp(dz / 115, 0, 1), 0.85), k * 13 + side, side);
     }
   }
 }
 
-Object.assign(S, { tintPlayground, drawPlayground });
+// v3.0 : l'école, au loin, posée sur l'horizon à gauche du soleil (derrière lui et derrière les collines : elle ne
+// cache jamais son visage). Dessinée juste après le ciel (render/scene.js), seulement dans un niveau du monde 1.
+const SCHOOL_W = 2.1;          // largeur à l'écran (× le rayon du soleil)
+const SCHOOL_X = 2.75;         // son centre, à gauche du centre de l'écran (× le rayon du soleil)
+const SCHOOL_HAZE = 0.4;       // brume du lointain
+function drawSchool() {
+  if (S.state !== 'level' || !S.Levels.def || (S.Levels.def.world || 1) !== 1) return;
+  const m = S.decorSize('school');
+  if (!m) return;
+  const R = Lt.R, w = R * SCHOOL_W;
+  const x = Math.max(Lt.cx - R * SCHOOL_X, w * 0.3);          // téléphone en hauteur : un bout passe derrière le soleil
+  S.decorSprite('school', x, Lt.hy + R * 0.03, w / m[0], SCHOOL_HAZE, -1);
+}
+
+Object.assign(S, { tintPlayground, drawPlayground, drawSchool });
 })(window.Soleil);
