@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.0
+# 1, 2, 3… SOLEIL ! — v3.0.1
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -16,7 +16,7 @@ La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, l
 
 **Les tenues, de « niais » à « sigma »** (v2.9) : plus une tenue coûte d'étoiles, plus il a l'air sigma (mâchoire carrée, nez romain, sourcils froncés). Celles à 10, 20 et 35 ⭐ sont « bof » (chaussettes-sandales, premier de la classe, survêt' trop petit), les suivantes de vraies tenues stylées (streetwear, blouson cuir, doudoune, Le Boss). Les rivaux les portent aussi.
 
-**Le décor 3D du monde 1** (v3.0) : dans « La cour de récré », les arbres, les bancs, les paniers de basket, les plots et **l'école au loin** sont des modèles 3D faits avec l'IA **Meshy** (offre gratuite, voir Crédits), puis rendus dans le style dessin animé des personnages (2 tons, contour noir) avec une ombre douce au sol. L'école se tient sur l'horizon, derrière le soleil : elle ne cache jamais son visage. Le décor suit la lumière (soir doré, nuit bleue) et la brume du lointain, et ne coûte pas plus cher à dessiner que l'ancien. Voir `CHANGELOG.md`.
+**Le décor 3D du monde 1** (v3.0) : dans « La cour de récré », les arbres, les bancs, les paniers de basket, les plots et **l'école au loin** sont des modèles 3D faits avec l'IA **Meshy** (offre gratuite, voir Crédits), puis rendus dans le style dessin animé des personnages (2 tons, contour noir) avec une ombre douce au sol. L'école se tient sur l'horizon, derrière le soleil : elle ne cache jamais son visage. Le décor suit la lumière (soir doré, nuit bleue) et la brume du lointain, et ne coûte pas plus cher à dessiner que l'ancien. Depuis la v3.0.1, l'arbre 3D est aussi sur l'écran d'accueil (et en course infinie), et la carte du monde 1 a ses arbres et son école 3D. Voir `CHANGELOG.md`.
 
 **Les graphismes** (v2.7) : ombres et reflets sur le coureur, les rivaux et le soleil, la lumière dorée du soleil couchant (ombres longues, liseré, horizon), et de vrais effets d'artiste (poussière, fumée, étincelles, scintillements) quand on court, quand on gagne et quand on est grillé. Les effets viennent du « Particle Pack » de Kenney, libre de droits (voir Crédits). La qualité automatique les allège sur les appareils lents. Voir `CHANGELOG.md`.
 
@@ -107,6 +107,8 @@ Le jeu est un simple dossier de fichiers. N'importe quel hébergeur de pages sta
 - **itch.io** : compresse le dossier en `.zip`, crée un projet « HTML » et coche « This file will be played in the browser ».
 
 Pense à garder `index.html` à la racine.
+
+**À chaque nouvelle version** : `node tools/version.js 3.0.2` (avec le numéro du CHANGELOG). Ça colle le numéro aux fichiers du jeu dans `index.html` (`?v=3.0.2`). Sans ça, juste après la mise en ligne, un simple rechargement de la page peut reprendre les anciens scripts (GitHub Pages les fait garder 10 minutes par le navigateur). Le build Poki vérifie que le numéro est le bon.
 
 ## Crédits
 

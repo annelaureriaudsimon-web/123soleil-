@@ -1,5 +1,35 @@
 # Journal des versions
 
+## v3.0.1 — le nouveau décor partout où on le voit, et toujours la dernière version en ligne
+
+Le retour : « ça ne marche pas, regarde sur GitHub » → « je vois encore l'ancien décor ». La mise en ligne avait marché,
+mais on voyait encore les anciens arbres (les « sucettes ») à deux endroits que la v3.0 n'avait pas touchés, et un
+rechargement de la page juste après la mise en ligne pouvait reprendre les anciens fichiers.
+
+### Ce qui change
+- **La carte du monde 1** : les arbres le long de la cour et l'école au fond sont les modèles 3D des niveaux (toujours
+  à la lumière de midi, quel que soit le moment du dernier niveau joué). La carte est le premier écran quand on joue.
+- **L'écran d'accueil, la course infinie, le défi du jour et le mode 2 joueurs** : l'arbre est l'arbre 3D, un peu plus
+  loin du chemin (son feuillage est plus large). Les touffes d'herbe, les fleurs et les cailloux ne changent pas.
+- **Le monde 2 (le parc)** garde ses arbres : il sera refait à son tour.
+- **Toujours la dernière version** : chaque fichier du jeu porte maintenant le numéro de version dans `index.html`
+  (`?v=3.0.1`). GitHub Pages fait garder chaque fichier 10 minutes par le navigateur : juste après une mise en ligne,
+  un simple rechargement reprenait les anciens scripts. Avec le numéro, la nouvelle page demande de nouvelles adresses.
+  Pour la prochaine version : `node tools/version.js 3.0.2` ; `tools/build-poki.js` vérifie que le numéro est celui du
+  CHANGELOG (et le retire dans le build Poki, qui n'a qu'un seul `game.js`).
+- **Plus solide** : si un navigateur mélange quand même des fichiers d'avant et d'après la mise à jour, le jeu ne plante
+  pas : il dessine l'ancien décor.
+- **Plus léger à dessiner** : les petites copies du décor (½, ¼, ⅛) sont faites une fois l'une depuis l'autre, puis
+  deviennent des images toutes prêtes (ImageBitmap, que Chrome dessine plus vite qu'un canvas).
+- **Le test de fluidité** (`t_perf`) mesure le même passage du niveau 1-7 deux fois et garde la meilleure, avec le même
+  seuil (8 ms). L'ordinateur de test (2 cœurs, sans carte graphique) varie de plus d'1 ms d'une fois à l'autre : même la
+  version d'avant la v3.0 dépassait parfois les 8 ms (mesures : 6,6 à 10,5 ms).
+
+### Vérifié
+- Tests : Poki et niveaux tout vert, dont 2 vérifications de plus (la carte du monde 1 : arbres et école 3D à la lumière
+  de midi ; l'accueil : arbres 3D).
+- Build Poki : « TOUT EST OK », avec la nouvelle vérification de la version.
+
 ## v3.0 — le décor 3D du monde 1, fait avec l'IA Meshy 🌳
 
 La demande : « utilise ces outils (Meshy, Sloyd AI, PicLumen) pour refaire les décors du jeu, commence par le monde 1 ».

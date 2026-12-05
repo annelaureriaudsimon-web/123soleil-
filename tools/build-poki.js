@@ -28,7 +28,7 @@ const NAMESPACES = ['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xhtml'
 
 // ---------- 1. Les scripts de index.html, dans l'ordre ----------
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1].replace(/\?.*$/, ''));   // sans le « ?v= » (tools/version.js)
 const kept = scripts.filter(s => !DEV_ONLY.includes(s));
 let debugLines = 0;
 const MARK = /\/\/ *@debug(?![-\w])/, START = /^\s*\/\/ *@debug-start\s*$/, END = /^\s*\/\/ *@debug-end\s*$/;
@@ -54,7 +54,7 @@ const game = `/* ${GAME_TITLE} (1, 2, 3… SOLEIL !) — version Poki (tools/bui
 let page = html
   .replace(/<!--[\s\S]*?-->\n?/g, '')                                           // les notes pour les développeurs
   .replace(/<script async src="[^"]*poki-sdk\.js"[^>]*><\/script>/, `<script src="${SDK}"></script>`)
-  .replace('href="css/style.css"', 'href="style.css"');
+  .replace(/href="css\/style\.css(\?[^"]*)?"/, 'href="style.css"');
 let first = true;
 page = page.replace(/<script src="(?!https?:)[^"]+"><\/script>\n?/g, () => (first ? (first = false, '<script src="game.js"></script>\n') : ''));
 
@@ -219,6 +219,14 @@ const refs = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter
 const missing = refs.filter(u => !files[u]);
 check(inDist === 'game.js, index.html, style.css' && missing.length === 0, 'Seulement les fichiers utiles, rien qui manque',
   missing.length ? 'manquants : ' + missing.join(', ') : inDist);
+
+// h) v3.0.1 : la version collée aux fichiers de index.html (« ?v= », tools/version.js) est celle du CHANGELOG :
+//    sinon, juste après la mise en ligne, un rechargement de la page reprendrait d'anciens scripts gardés en cache
+const changelogV = (fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8').match(/^## v(\d+\.\d+(?:\.\d+)?)/m) || [])[1] || '?';
+const local = [...html.matchAll(/<script src="(js\/[^"]+)"|<link rel="stylesheet" href="(css\/[^"]+)"/g)].map(m => m[1] || m[2]);
+const stamps = [...new Set(local.map(u => (u.match(/\?v=([^"&]+)/) || [])[1] || 'aucune'))];
+check(stamps.length === 1 && stamps[0] === changelogV, 'Les fichiers de index.html portent la version du CHANGELOG (?v=)',
+  stamps.length === 1 && stamps[0] === changelogV ? `v${changelogV}, ${local.length} fichiers` : `index.html : ${stamps.join(', ')} ; CHANGELOG : ${changelogV} (node tools/version.js ${changelogV})`);
 
 // ---------- 6. Le rapport ----------
 const bad = checks.filter(c => !c.ok).length;
