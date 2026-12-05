@@ -47,6 +47,7 @@ function drawHopscotch(g, z0, camZ) {
 
 // v3.0 : l'objet en 3D (modèle Meshy rendu en image : js/render/decor.js) ; false tant que l'image n'est pas prête
 function yardSprite(t, x, y, sc, fog, seed, side) {
+  if (!S.decorSprite) return false;                              // ancien index.html encore en cache : l'ancien dessin
   if (t < 0.25 || t >= 0.78) return S.decorSprite('tree', x, y, sc, fog, side, 0.85 + 0.35 * hash(seed + 3));
   if (t < 0.4) return S.decorSprite('bench', x, y, sc, fog, side);
   if (t < 0.52) return S.decorSprite('hoop', x, y, sc, fog, side);
@@ -121,7 +122,7 @@ const SCHOOL_W = 2.1;          // largeur à l'écran (× le rayon du soleil)
 const SCHOOL_X = 2.75;         // son centre, à gauche du centre de l'écran (× le rayon du soleil)
 const SCHOOL_HAZE = 0.4;       // brume du lointain
 function drawSchool() {
-  if (S.state !== 'level' || !S.Levels.def || (S.Levels.def.world || 1) !== 1) return;
+  if (S.state !== 'level' || !S.Levels.def || (S.Levels.def.world || 1) !== 1 || !S.decorSize) return;
   const m = S.decorSize('school');
   if (!m) return;
   const R = Lt.R, w = R * SCHOOL_W;

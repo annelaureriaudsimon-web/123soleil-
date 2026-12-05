@@ -175,6 +175,10 @@ function drawUnlock(g) {
 const n2s = r => r * 1.25;                         // taille du personnage selon la taille d'un rond
 
 function drawSchool(g, A) {                        // l'école, au fond, avec son horloge
+  if (A.school >= 40 && S.decorSize && S.decorSize('school')) {   // v3.0 : l'école 3D des niveaux (modèle Meshy)
+    const m = S.decorSize('school'), h = A.school + 8;             // entre le bandeau et la cour, posée au bord du bitume
+    if (S.decorSprite('school', S.W / 2, A.top - 3, h / m[1], 0, -1, 1, true)) return;
+  }
   const h = A.school * 0.72, w = Math.min(S.W * 0.62, 520), x = S.W / 2 - w / 2, y = A.top - 10 - h;
   if (h < 30) return;
   g.fillStyle = '#E76F51'; g.strokeStyle = INK; g.lineWidth = 3;
@@ -191,6 +195,8 @@ function drawMapTrees(g, A) {                      // arbres et bancs le long de
   for (let i = 0; i < 4; i++) for (const sd of [0, 1]) {
     const x = sd ? A.right - r * 0.3 : A.left + r * 0.3, y = lerp(A.top + r * 2, A.bot - r, (i + (sd ? 0.5 : 0)) / 4);
     if (S.hash(i * 5.3 + sd) < 0.35) continue;
+    // v3.0 : l'arbre 3D des niveaux (modèle Meshy), à peu près à la taille de l'ancien (2,5 rayons de haut)
+    if (S.decorSprite && S.decorSprite('tree', x, y + r * 0.7, r * 2.5 / 3.7, 0, sd ? 1 : -1, 0.92 + 0.16 * S.hash(i * 2.7 + sd), true)) continue;
     g.fillStyle = '#94603F'; g.fillRect(x - r * 0.12, y - r * 0.2, r * 0.24, r * 0.9);
     g.fillStyle = S.hash(i + sd * 9) < 0.5 ? '#3FAE4A' : '#33983F'; g.strokeStyle = INK; g.lineWidth = 3;
     g.beginPath(); g.arc(x, y - r * 0.55, r, 0, TAU); g.fill(); g.stroke();
