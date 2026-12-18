@@ -36,8 +36,10 @@ function resize() {
   const cs = getComputedStyle($('safe'));
   safe.t = parseFloat(cs.top) || 0; safe.r = parseFloat(cs.right) || 0;
   safe.b = parseFloat(cs.bottom) || 0; safe.l = parseFloat(cs.left) || 0;
-  if (S.state === 'over') S.placeOver();
-  if (S.state === 'title') S.layoutHome();
+  // v3.3 : la page autour du jeu (sur Poki, une iframe) peut changer sa taille PENDANT le chargement, avant que
+  // js/ui/home.js soit là : la mise en page de l'accueil se fera alors au démarrage (S.refreshUI)
+  if (S.state === 'over' && S.placeOver) S.placeOver();
+  if (S.state === 'title' && S.layoutHome) S.layoutHome();
 }
 
 const viewZ = () => (S.mode === 'level' && S.lvSkyZ != null ? S.lvSkyZ : S.mode === 'duo' && S.duo ? S.duoCam + CAM_BACK : S.runner.z);   // distance « vue » par la caméra (niveau : moment de la journée fixe)
