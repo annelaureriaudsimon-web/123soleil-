@@ -98,7 +98,6 @@ function boot() {                                  // le titre tout de suite, pe
     S.refreshUI();
     syncGameplay();
     if (S.Later) S.Later.start();                  // v3.1 : la 3D se télécharge maintenant (js/platform/later.js)
-    if (S.Music && S.Music.theme) S.Music.theme.load();   // v3.2 : la musique aussi (js/audio/music.js)
   });
 }
 

@@ -1,5 +1,33 @@
 # Journal des versions
 
+## v3.3 — la musique du jeu : « Soleil en récré », jouée par le code
+
+La demande : mettre dans le jeu la musique 8-bit composée pour lui (écoutée et validée en MP3), à la place de la voix.
+- **« Soleil en récré »** (`js/audio/theme.js`, nouveau) : la partition (124 battements par minute, do majeur, 32 mesures,
+  une boucle de 62 s) et son petit synthé : mélodie en carré « 25 % », arpèges en carré fin, basse en triangle, batterie au
+  bruit blanc, une clochette. Le thème sautillant, deux fois, puis la mélodie dit « 1, 2, 3… » ; un passage sur la pointe
+  des pieds où la musique **se fige deux fois**, comme les joueurs ; un roulement qui relance le thème. Musique originale.
+- **Jouée par le code**, comme les musiques des boss : aucun fichier à télécharger (+9 Ko de code dans `game.js`, au lieu
+  d'un MP3 d'environ 1 Mo), et une boucle parfaite. `Music.theme` (`js/audio/music.js`) programme ses notes 0,25 s à
+  l'avance, à chaque image. Mêmes moments qu'avant : pendant les parties (niveaux, course infinie, 2 joueurs), pas sur
+  l'accueil ni la carte, ni pendant un boss (il a sa musique) ; plus bas pendant le chant ; coupée par 🔊, en pause, pendant
+  une pub et onglet caché, puis elle reprend là où elle s'était arrêtée. Une nouvelle partie la reprend au début.
+- **Son volume** : celui des musiques de boss (mesuré : environ -46 LUFS, 10 dB sous les bruitages du chant), pour qu'on
+  entende toujours bien « 1… 2… 3… SOLEIL ! ». Pour la monter : `THEME_VOL` dans `js/audio/music.js`.
+- Retiré : la musique en fichier de la v3.2 (`THEME_FILE`, le téléchargement après le démarrage, le fichier dans le build
+  Poki, `tools/tests/musique_test.mp3`). Le build vérifie maintenant que la musique est dans le code, sans fichier audio.
+- **Correction** : quand la page autour du jeu (sur Poki, une iframe) changeait sa taille pendant le chargement, la
+  console pouvait afficher l'erreur « S.layoutHome is not a function » (5 chargements sur 12 dans une iframe secouée
+  exprès ; elle était apparue une fois dans les tests de la v3.2). La mise en page de l'accueil attend maintenant que
+  l'accueil soit chargé (`js/render/canvas.js`) : 0 sur 12.
+- `tools/music/render.py` (nouveau) : joue la partition du jeu hors temps réel et en fait `dist/soleil_en_recre.mp3`, pour
+  l'écouter après avoir changé une note.
+- Tests : test 34 (la partition ; un tour entier joué et « écouté » temps par temps : jamais saturé, jamais muet sauf les
+  deux temps figés ; elle joue note après note dans un niveau, se tait sur l'accueil, la carte et pendant un boss, s'arrête
+  en pause et avec 🔊 et reprend où elle en était, baisse pendant le chant, joue à 2 joueurs, aucun fichier audio). Le test
+  33 ne parle plus de musique. Test 12 : la taille du jeu change après chacun de ses scripts, aucune erreur (le test voit
+  l'erreur sans la correction). Version des fichiers : `?v=3.3`.
+
 ## v3.2 — l'accueil lance les niveaux, des drapeaux pour les langues, une musique à la place de la voix
 
 La demande : le jeu dans la langue de l'utilisateur, avec des drapeaux (et le nom dessous) ; un appui qui lance le

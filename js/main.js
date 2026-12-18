@@ -111,7 +111,7 @@ function frame(now) {
   }
   S.syncGameplay();                                 // gameplayStart / gameplayStop si « en jeu » a changé
   S.syncButtons();
-  if (S.Music && S.Music.theme) S.Music.theme.sync();   // v3.2 : la musique du jeu (js/audio/music.js)
+  if (S.Music && S.Music.theme) S.Music.theme.sync();   // v3.3 : la musique du jeu, « Soleil en récré » (js/audio/music.js)
   if (bootText) {                                   // v3.1 : le « 1, 2, 3… » du chargement (index.html) est caché par
     const b = bootText; bootText = null;            // cette 1re image ; il s'en va 1 s plus tard (le navigateur a eu le temps
     setTimeout(() => b.remove(), 1000);             // de le compter comme « plus grand affichage » : mesure LCP)

@@ -352,6 +352,14 @@ async def t_iframe_share(b):
     src = ''.join(open(os.path.join(ROOT, 'js', d, f)).read() for d in os.listdir(os.path.join(ROOT, 'js')) if os.path.isdir(os.path.join(ROOT, 'js', d)) for f in os.listdir(os.path.join(ROOT, 'js', d)) if f.endswith('.js'))
     left = [w for w in ('navigator.share', 'clipboard', 'canShare', 'shareText', 'prepareStory') if w in src]
     check('le code ne contient plus rien de partage (navigator.share, presse-papiers…)', not left, ', '.join(left) or 'rien')
+    # v3.3 : la page autour du jeu (sur Poki, une iframe) peut changer sa taille PENDANT le chargement. On le provoque juste
+    # après chaque script du jeu (avant : « S.layoutHome is not a function », 5 chargements sur 12 dans une iframe secouée)
+    ctx, page = await new_page(b, init_js="""document.addEventListener('load', e => { const s = (e.target && e.target.src) || '';
+      if (/\\/js\\//.test(s)) { window.__resized = (window.__resized || 0) + 1; window.dispatchEvent(new Event('resize')); } }, true);""")
+    st = await page.evaluate("({ n: window.__resized, s: Soleil.state, home: !document.getElementById('home').classList.contains('hide') })")
+    check('la taille du jeu change pendant son chargement (après chacun de ses scripts) : aucune erreur, l’accueil est là',
+          st['n'] > 70 and st['s'] == 'title' and st['home'] and not page.errs, f"{st['n']} changements · " + ('; '.join(page.errs[:2]) or 'aucune erreur'))
+    await done(page, ctx)
 
 async def t_build(b):
     print('\n13) Le build Poki (dist/poki) marche dans le navigateur, avec et sans SDK')
@@ -1097,11 +1105,10 @@ async def t_finitions(b):
     check('boss : la cinématique d’intro (il met ses lunettes, 3 s) se passe d’un appui', r == ['boss', 'play'], json.dumps(r))
     await done(page, ctx)
 
-# v3.2 — l'accueil lance le prochain niveau, les drapeaux, plus de voix ni de défi du jour, la musique du jeu (un fichier)
-THEME_STATE = """(() => { const t = Soleil.Music.theme; return { el: !!t.el, joue: !!(t.el && !t.el.paused), err: t.err }; })()"""
+# v3.2 — l'accueil lance le prochain niveau, les drapeaux, plus de voix ni de défi du jour (la musique : test 34)
 
 async def t_v32(b):
-    print('\n33) v3.2 — accueil → prochain niveau, drapeaux et langue de l’appareil, plus de voix, la musique du jeu')
+    print('\n33) v3.2 — accueil → prochain niveau, drapeaux et langue de l’appareil, plus de voix')
     for how in ('décor', 'Espace'):
         ctx, page = await new_page(b)
         await page.wait_for_timeout(200)
@@ -1129,43 +1136,87 @@ async def t_v32(b):
       return { dit: window.__spoken, Voice: typeof S.Voice, bouton: !!document.getElementById('voice'), phrases: typeof S.L.say, cycles: S.cycleN }; })()""")
     check('plus de voix du soleil : rien n’est dit pendant une course, plus de bouton 🗣️', r['dit'] == 0 and r['Voice'] == 'undefined' and not r['bouton'] and r['phrases'] == 'undefined' and r['cycles'] >= 2, json.dumps(r))
     await done(page, ctx)
-    # la musique du jeu (ici un petit fichier de test) : en partie seulement, pas pendant un boss, ni en pause, ni son coupé
-    ctx, page = await new_page(b, init_js="window.__themeFile = 'tools/tests/musique_test.mp3';")
+
+# v3.3 — « Soleil en récré », la musique du jeu, jouée par le code (js/audio/theme.js : la partition ; Music.theme : quand)
+THEME_STATE = """(() => { const t = Soleil.Music.theme; return { joue: t.playing, pas: t.steps, pos: t.pos, err: t.err }; })()"""
+SCORE = """(() => { const G = Soleil.Song, bars = G.melody.map(b => b.reduce((a, n) => a + n[1], 0));
+  return { titre: G.title, mesures: G.BARS, pas: G.STEPS, bpm: G.BPM, duree: +(G.STEPS * G.SIX).toFixed(2), faux: bars.filter(x => x !== 16).length,
+           accords: G.chords.length, inconnus: G.chords.flat().filter(c => !G.chordNames.includes(c)).length }; })()"""
+RENDER = """(async () => {                    // un tour entier joué hors temps réel, puis « écouté » temps par temps
+  const G = Soleil.Song, sr = 22050, t0 = 0.02, off = new OfflineAudioContext(2, Math.ceil(sr * (t0 + G.STEPS * G.SIX + 0.5)), sr);
+  const p = G.make(off, off.destination); for (let i = 0; i < G.STEPS; i++) p.step(i, t0 + i * G.SIX);
+  const d = (await off.startRendering()).getChannelData(0), beat = 4 * G.SIX, rms = [];
+  for (let k = 0; k < G.STEPS / 4; k++) {
+    let a = 0, n = 0;
+    for (let j = Math.floor((t0 + k * beat) * sr); j < Math.floor((t0 + (k + 1) * beat) * sr); j++) { a += d[j] * d[j]; n++; }
+    rms.push(Math.sqrt(a / n));
+  }
+  let peak = 0; for (let j = 0; j < d.length; j++) peak = Math.max(peak, Math.abs(d[j]));
+  const frozen = k => G.freeze.includes(k >> 2) && k % 4 === 3, played = rms.filter((_, k) => !frozen(k));
+  return { crete: +peak.toFixed(3), moyenne: +(played.reduce((a, b) => a + b) / played.length).toFixed(4), temps: rms.length,
+           plusCalme: +Math.min(...played).toFixed(4), fige: +Math.max(...rms.filter((_, k) => frozen(k))).toFixed(5) }; })()"""
+
+async def t_v33(b):
+    print('\n34) v3.3 — « Soleil en récré » : la musique du jeu, jouée par le code')
+    ctx, page = await new_page(b)
+    s = await page.evaluate(SCORE)
+    check('la partition : 32 mesures de 16 pas, 124 battements par minute, une boucle de 62 s, des accords connus',
+          s['titre'] == 'Soleil en récré' and s['mesures'] == 32 and s['pas'] == 512 and s['bpm'] == 124 and abs(s['duree'] - 61.94) < 0.01
+          and s['faux'] == 0 and s['accords'] == 32 and s['inconnus'] == 0, json.dumps(s, ensure_ascii=False))
+    r = await page.evaluate(RENDER)
+    check('jouée en entier : jamais saturée, jamais muette… sauf les deux temps où elle se fige', 0.2 < r['crete'] < 0.99
+          and r['temps'] == 128 and r['plusCalme'] > 0.004 and r['fige'] < r['plusCalme'] / 10, json.dumps(r))
+    # en partie seulement : pas sur l'accueil ni la carte, ni pendant un boss, ni en pause, ni son coupé
     await page.evaluate("Soleil.Sound.unlock()"); await page.wait_for_timeout(300)
     home = await page.evaluate(THEME_STATE)
     await page.click('#contBtn'); await page.wait_for_timeout(600)
     lvl = await page.evaluate(THEME_STATE)
     await page.keyboard.press('Space'); await page.wait_for_timeout(400)
     await page.keyboard.press('Escape'); await page.wait_for_timeout(300)
-    pz = await page.evaluate(THEME_STATE)
-    await page.click('#pResume'); await page.wait_for_timeout(1500)
+    pz = await page.evaluate(THEME_STATE); await page.wait_for_timeout(500)
+    pz2 = await page.evaluate(THEME_STATE)
+    await page.click('#pResume'); await page.wait_for_timeout(1000)
     rs = await page.evaluate(THEME_STATE)
     await page.evaluate("Soleil.toggleMute()"); await page.wait_for_timeout(300)
     mu = await page.evaluate(THEME_STATE)
     await page.evaluate("Soleil.toggleMute()"); await page.wait_for_timeout(300)
     back = await page.evaluate(THEME_STATE)
-    check('musique : téléchargée une fois le jeu prêt, muette sur l’accueil, joue dans un niveau', home['el'] and not home['joue'] and not home['err'] and lvl['joue'], f'accueil {home} · niveau {lvl}')
-    check('musique : s’arrête en pause et avec 🔊, reprend après', not pz['joue'] and rs['joue'] and not mu['joue'] and back['joue'], f'pause {pz} · reprise {rs} · son coupé {mu} · son remis {back}')
+    check('muette sur l’accueil ; joue dans un niveau, note après note', not home['joue'] and home['pas'] == 0 and lvl['joue']
+          and lvl['pas'] > 0 and not lvl['err'], f'accueil {home} · niveau {lvl}')
+    check('s’arrête en pause (plus une note) et avec 🔊 ; reprend là où elle s’était arrêtée', not pz['joue'] and pz2['pas'] == pz['pas']
+          and pz['pos'] > 0 and rs['joue'] and rs['pas'] > pz['pas'] and (pz['pos'] + rs['pas'] - pz['pas']) % 512 == rs['pos']
+          and not mu['joue'] and back['joue'], f'pause {pz} → {pz2} · reprise {rs} · son coupé {mu} · son remis {back}')
     await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-8', false); LVBOT('none', 15); Soleil.Levels.press(); LVBOT('none', 30)")
     await page.wait_for_timeout(300)
     intro = await page.evaluate(THEME_STATE)
     await page.evaluate("LVBOT('none', 60 * 3)")                  # il met ses lunettes : sa musique 8-bit démarre
     await page.wait_for_timeout(300)
     boss = await page.evaluate(THEME_STATE); bm = await page.evaluate("Soleil.Music.on")
-    boss['joue'] = boss['joue'] or intro['joue']
     await page.evaluate("Soleil.WorldMap.open()"); await page.wait_for_timeout(300)
     carte = await page.evaluate(THEME_STATE)
     await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
     await page.click('#freeBtn'); await page.wait_for_timeout(500)
     inf = await page.evaluate(THEME_STATE)
-    check('musique : se tait pendant un boss (sa musique 8-bit) et sur la carte ; joue en course infinie', bm and not boss['joue'] and not carte['joue'] and inf['joue'], f'boss {boss} · carte {carte} · infini {inf}')
+    check('se tait pendant un boss (il a sa musique) et sur la carte ; la partie suivante la reprend au début', bm and not intro['joue']
+          and not boss['joue'] and not carte['joue'] and carte['pos'] == 0 and inf['joue'] and 0 < inf['pos'] < 16, f'boss {intro} {boss} · carte {carte} · infini {inf}')
+    r = await page.evaluate("""(() => { const S = Soleil, T = S.Music.theme; let a = null, z = null;
+      for (let i = 0; i < 60 * 25 && S.state === 'play' && z === null; i++) { const w = S.watcher;
+        S.pressing = w.state === 'pause' || (w.state === 'chant' && w.textKind !== 'trigger') || (w.state === 'return' && !w.retTo); S.update(1 / 60);
+        if (a === null && w.state === 'chant') { T.sync(); a = T.duck; } else if (a !== null && w.state !== 'chant') { T.sync(); z = T.duck; } }
+      return [a, z]; })()""")
+    check('plus bas pendant que le soleil chante (on entend le chant), puis revient', r == [True, False], str(r))
+    await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
+    await page.click('#duoBtn'); await page.wait_for_timeout(800)
+    duo = await page.evaluate(THEME_STATE)
+    files = await page.evaluate("performance.getEntriesByType('resource').map(e => e.name).filter(n => /\\.(mp3|ogg|m4a|wav|aac|opus)(\\?|$)/i.test(n))")
+    check('joue aussi à 2 joueurs ; aucun fichier audio téléchargé', duo['joue'] and files == [], f'2 joueurs {duo} · fichiers {files}')
     await done(page, ctx)
 
 TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level, t_ads, t_fail_retry, t_hidden_blur,
          t_casier_duo, t_sdk_modes, t_scroll_debug, t_iframe_share, t_build,
          t_fix_toast, t_fix_pill, t_fix_late_ad, t_fix_typo,
          t_reward_revive_level, t_reward_refused, t_reward_hidden, t_reward_endless, t_reward_double, t_reward_trial,
-         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_event_log]
+         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_v33, t_event_log]
 
 async def main():
     only = sys.argv[1:]

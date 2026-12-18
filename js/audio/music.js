@@ -1,7 +1,7 @@
 /* js/audio/music.js — Musique 8-bit du boss et petits jingles du mode Niveaux, générés en Web Audio (aucun fichier).
    La musique passe par sa propre « prise » de volume (baissée pendant le chant, pour bien entendre les mots)
    et respecte le bouton 🔊 (Sound.muted) et les silences du jeu : pub, pause, onglet caché (Sound.quiet).
-   v3.2 : et LA musique du jeu, un fichier (Music.theme, en bas), qui remplace la voix du soleil. */
+   v3.3 : et LA musique du jeu, « Soleil en récré » (Music.theme, en bas ; sa partition : js/audio/theme.js). */
 (function (S) {
 'use strict';
 const { Sound } = S;
@@ -140,53 +140,58 @@ Object.assign(Sound, {
   buzzPitch(k) { if (this.fly) this.fly.o.frequency.setTargetAtTime(190 + 90 * k, this.ctx.currentTime, 0.05); }
 });
 
-// ---------- v3.2 : LA musique du jeu (un fichier : celle que tu as faite) ----------
+// ---------- v3.3 : LA musique du jeu, « Soleil en récré » (la partition et son synthé : js/audio/theme.js) ----------
 // Elle remplace la voix du soleil : elle joue pendant les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil
-// ni sur la carte, et se tait pendant un boss (il a sa musique 8-bit). Plus bas quand le soleil chante. Elle s'arrête avec
-// 🔊, en pause, pendant une pub et quand l'onglet est caché (Sound.quiet), puis reprend où elle en était.
-// Elle se télécharge APRÈS le démarrage (js/platform/flow.js) : le chargement du jeu ne change pas.
-// La mettre ou la changer : le fichier dans audio/, et son nom ici ; tools/build-poki.js l'emporte dans le build.
-const THEME_FILE = null;                    // ex. 'audio/musique.mp3' ; null : pas (encore) de musique
-const THEME_VOL = 0.45, THEME_DUCK = 0.2;   // volume normal, et pendant que le soleil chante
-const ME = document.currentScript, VER = (ME && /\?v=[^&#]*/.exec(ME.src) || [''])[0];   // la version (tools/version.js)
+// ni sur la carte, et se tait pendant un boss (il a sa musique 8-bit). Plus bas quand le soleil chante. Elle s'arrête
+// avec 🔊, en pause, pendant une pub et quand l'onglet est caché (Sound.quiet), puis reprend où elle en était ; une
+// nouvelle partie la reprend au début. Jouée par le code, comme celles des boss : aucun fichier à télécharger.
+const THEME_VOL = 0.045, THEME_DUCK = 0.016;   // aussi forte qu'une musique de boss (mesuré : ≈ -46 LUFS, 10 dB sous les bruitages) ; pendant le chant
 function chanting() {                       // le soleil chante-t-il en ce moment ?
   if (S.state === 'level') { const m = S.Levels && S.Levels.m; return !!(m && m.sun && m.sun.state === 'chant'); }
   return !!(S.watcher && S.watcher.state === 'chant');
 }
 const Theme = {
-  file: THEME_FILE, el: null, gain: null, playing: false, duck: false, err: false,
-  load() {                                  // une fois le jeu prêt : le fichier commence à se télécharger
-    if (!this.file || this.el) return;
-    const el = this.el = new Audio();
-    el.loop = true; el.preload = 'auto';
-    el.addEventListener('error', () => { this.err = true; this.playing = false; });
-    el.src = this.file + (/^(data|blob):/.test(this.file) ? '' : VER);
-  },
+  out: null, song: null, playing: false, duck: false, err: false,
+  pos: 0, next: 0, steps: 0,                // le pas de la partition, l'heure du prochain, et combien ont été joués (les tests)
   wanted() {                                // pendant une partie ; pas dans un niveau de boss (il a sa musique 8-bit)
     const st = S.state;
     if (st === 'level') return !(S.Levels && S.Levels.def && S.Levels.def.boss) && !Music.on;
     return (st === 'play' || st === 'caught' || st === 'over' || st === 'duo') && !Music.on;
   },
-  sync() {                                  // à chaque image (js/main.js)
-    const el = this.el;
-    if (!el || this.err) return;
-    const play = this.wanted() && !Sound.quiet && !!Sound.ctx && Sound.ctx.state === 'running';
-    if (play && !this.gain) {               // la 1re fois : branchée sur les haut-parleurs du jeu (le bouton 🔊 la coupe aussi)
-      try {
-        this.gain = Sound.ctx.createGain(); this.gain.gain.value = THEME_VOL;
-        Sound.ctx.createMediaElementSource(el).connect(this.gain); this.gain.connect(Sound.out);
-      } catch (e) { this.gain = null; el.volume = THEME_VOL; }   // sans Web Audio : le volume de la musique elle-même
+  sync() {                                  // à chaque image (js/main.js) : démarre, arrête, et programme les prochaines notes
+    const c = Sound.ctx, Song = S.Song;
+    const play = !this.err && !!Song && this.wanted() && !Sound.quiet && !!c && c.state === 'running';
+    if (play !== this.playing) { if (play) this.begin(); else this.end(); }
+    if (!this.playing) { if (!this.wanted()) this.pos = 0; return; }   // partie finie : la prochaine repart du début
+    const d = chanting();
+    if (d !== this.duck) { this.duck = d; this.out.gain.setTargetAtTime(d ? THEME_DUCK : THEME_VOL, c.currentTime, 0.08); }
+    if (this.next < c.currentTime - 0.1) this.next = c.currentTime + 0.05;   // image très en retard : pas de rafale de notes
+    while (this.next < c.currentTime + AHEAD) {
+      this.song.step(this.pos, this.next);
+      this.pos = (this.pos + 1) % Song.STEPS; this.next += Song.SIX; this.steps++;
     }
-    if (play !== this.playing) {
-      this.playing = play;
-      if (!play) el.pause();
-      else { const p = el.play(); if (p && p.catch) p.catch(() => { this.playing = false; }); }
-    }
-    const d = play && chanting();
-    if (this.gain && d !== this.duck) { this.duck = d; this.gain.gain.setTargetAtTime(d ? THEME_DUCK : THEME_VOL, Sound.ctx.currentTime, 0.08); }
+  },
+  begin() {                                 // une prise toute neuve, branchée sur les haut-parleurs du jeu (🔊 la coupe aussi)
+    const c = Sound.ctx;
+    try {
+      const g = c.createGain();
+      this.duck = chanting();
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setTargetAtTime(this.duck ? THEME_DUCK : THEME_VOL, c.currentTime, 0.03);
+      g.connect(Sound.out);
+      this.song = S.Song.make(c, g); this.out = g;
+    } catch (e) { this.err = true; this.out = this.song = null; return; }   // navigateur trop ancien : le jeu reste sans musique
+    this.playing = true; this.next = c.currentTime + 0.05;
+  },
+  end() {                                   // fondu très court : les notes déjà programmées (0,25 s d'avance) ne s'entendent pas
+    const c = Sound.ctx, g = this.out;
+    this.playing = false; this.out = this.song = null;
+    if (!g || !c) return;
+    const ahead = Math.max(0, Math.round((this.next - c.currentTime) / S.Song.SIX));
+    this.pos = (this.pos - ahead + S.Song.STEPS) % S.Song.STEPS;   // reprendra pile là où on l'a entendue s'arrêter
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.03);
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* déjà débranchée */ } }, 600);
   }
 };
-if (window.__themeFile) Theme.file = window.__themeFile;   // @debug (les tests : un petit fichier de test)
 Music.theme = Theme;
 
 S.Music = Music;
