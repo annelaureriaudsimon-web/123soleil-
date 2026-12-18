@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.2
+# 1, 2, 3… SOLEIL ! — v3.3
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -10,7 +10,7 @@ Le jeu se joue en **niveaux**, avec d'autres enfants qui courent contre toi :
 - **Monde 3, « La plage »** (12 ★ du monde 2 pour l'ouvrir, v2.5) : 8 niveaux, dont le boss « Le Soleil Vacancier » 🏖️. Les transats (un de moins que d'enfants), la glace qui fond, l'avion menteur et le reflet du soleil dans l'eau.
 - **Monde 4, « La montagne »** (12 ★ du monde 3 pour l'ouvrir, v2.6) : 8 niveaux, dont le boss « Le Soleil des Neiges » ❄️ (bonnet à pompon et masque de ski). Les descentes (on va plus vite, on freine mal) et le verglas (on glisse longtemps) : **près de la glace, lâche dès le « 3 »** ; les luges à l'arrivée (une de moins que d'enfants) et le reflet du soleil sur le lac gelé. Voir `docs/WORLD4_DESIGN.md`.
 
-La course infinie, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil (v3.2 : le défi du jour a été retiré, et la voix du soleil aussi : une musique la remplace).
+La course infinie, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil (v3.2 : le défi du jour a été retiré, et la voix du soleil aussi ; v3.3 : la musique du jeu, « Soleil en récré », la remplace).
 
 **Les personnages en 3D** (v2.8) : toi, les rivaux, les 2 joueurs, le fantôme, le casier et la carte sont les vrais personnages 3D de la version Godot, avec leur contour noir et leurs 8 tenues. Ils sont **souples** : quand tu t'arrêtes net au « SOLEIL ! », les bras, la tête et l'épi partent sur leur lancée, puis reviennent en tremblotant. Ils sont dessinés avec three.js (voir Crédits). Le dessin d'avant reste là, en filet de sécurité : il revient tout seul sur les appareils sans vraie carte graphique ou trop lents (`?chars=2d` pour le forcer, `?chars=3d` pour forcer la 3D). Voir `CHANGELOG.md`.
 
@@ -59,14 +59,14 @@ index.html        la page : charge les scripts dans l'ordre
 css/style.css     styles des boutons, cartes et écrans
 js/core/          réglages, textes (FR/EN dans i18n.js, ES/PT/DE/IT dans lang/), outils, hasard avec graine, sauvegarde, contrôles
 js/platform/      Poki : la couche SDK (poki.js), le fil du jeu et les pauses pub (flow.js), le mode debug (debug.js) et la vitrine pour les miniatures (showcase.js), dev seulement
-js/audio/         sons 8-bit, musiques des boss, la musique du jeu (un fichier, v3.2)
+js/audio/         sons 8-bit, musiques des boss, la musique du jeu « Soleil en récré » (theme.js, v3.3)
 js/game/          logique sans affichage : chant, soleil, coureur, physique, rivaux, moteur d'un niveau (match.js)
 js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7) ; les personnages 3D (chars3d.js et chars3d-model.js, v2.8) ; le décor 3D du monde 1 (decor.js et decor-data.js, v3.0)
 js/vendor/        three.js réduit (three-lite.js, fabriqué par tools/web3d/) et les textes de ses licences
 js/modes/         course infinie, 2 joueurs, niveaux ; daily.js : les missions du jour
 js/ui/            accueil, choix de la langue, premiers pas, carte du monde, intro, résultats, pause, casier, icônes (SVG)
 levels/           les mondes et leurs niveaux (données)
-tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/), décor 3D du monde 1 (make_decor.py et decor3d/) et tests automatiques
+tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/), décor 3D du monde 1 (make_decor.py et decor3d/), la musique du jeu en MP3 pour l'écouter (music/) et tests automatiques
 docs/             design des mondes 1 à 4, les pièges, la courbe de difficulté, résultats de la simulation, tests, notes pour la suite
 godot/            la version 3D en préparation (Godot 4.7 + modèles écrits pour Blender) : voir godot/README.md
 essai-godot/      cette version, exportée pour le web (à essayer en ligne ; pas dans le build Poki)
@@ -112,7 +112,7 @@ Pense à garder `index.html` à la racine.
 
 ## Crédits
 
-- Le jeu (code, dessins, sons, musiques, textes) est fait pour ce projet.
+- Le jeu (code, dessins, sons, musiques, textes) est fait pour ce projet, y compris sa musique « Soleil en récré » (v3.3).
 - **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
   **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
   `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.
@@ -134,16 +134,22 @@ Pense à garder `index.html` à la racine.
   prise dans le paquet npm `@fontsource/fredoka` 5.3.0. Ces licences sont livrées avec la version web Godot :
   `essai-godot/LICENCES-GODOT.txt` (Godot et ses composants) et `essai-godot/OFL-Fredoka.txt`.
 
-## La musique du jeu (v3.2)
+## La musique du jeu (v3.3) : « Soleil en récré »
 
-Elle remplace la voix du soleil : elle joue pendant les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil
-ni sur la carte, ni pendant un boss (il a sa musique 8-bit) ; plus bas quand le soleil chante ; coupée par 🔊, en pause et
-pendant une pub. Elle se télécharge **après** le démarrage (le chargement du jeu ne change pas).
+Une musique 8-bit originale, composée pour le jeu, à la place de la voix du soleil : 124 battements par minute, en do
+majeur, une boucle de 62 s. Le thème sautille (la cour de récré), puis la mélodie dit « 1, 2, 3… » ; vient un passage sur
+la pointe des pieds où la musique **se fige deux fois**, comme les joueurs quand le soleil se retourne ; un roulement de
+caisse claire relance le thème.
 
-Pour la mettre : un fichier `.mp3` dans `audio/` (par exemple `audio/musique.mp3`), son nom dans `THEME_FILE`
-(`js/audio/music.js`), puis `node tools/build-poki.js` (il l'emporte dans le build et vérifie qu'il est là).
-Conseils : une musique **instrumentale** (sans paroles : le jeu est en 6 langues), qui boucle bien, 1 à 3 minutes,
-2 Mo au plus (128 kbit/s). **Les droits** : la musique doit pouvoir servir dans un jeu avec des pubs. Avec Suno, seules
-les musiques faites pendant un abonnement payant (Pro ou Premier) le permettent ; celles du plan gratuit sont pour un
-usage personnel seulement.
+Elle est **jouée par le code**, comme les musiques des boss : aucun fichier à télécharger, et une boucle parfaite. Elle
+joue pendant les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil ni sur la carte, ni pendant un boss (il a
+sa musique) ; plus bas quand le soleil chante ; coupée par 🔊, en pause et pendant une pub, puis elle reprend où elle en
+était. Une nouvelle partie la reprend au début.
+
+- **La partition** : `js/audio/theme.js` (la mélodie note par note, les accords, les instruments ; une mesure = 16 pas).
+- **Quand elle joue, et son volume** : `Music.theme` dans `js/audio/music.js`. `THEME_VOL` : son volume, celui des
+  musiques de boss (sous les bruitages, pour bien entendre le chant) ; `THEME_DUCK` : pendant le chant.
+- **L'écouter sans jouer** : `python3 tools/music/render.py` fait `dist/soleil_en_recre.mp3` (deux tours de suite, pour
+  entendre la boucle ; il faut Playwright et ffmpeg). Pratique après avoir changé une note.
+- Le test 34 de `tools/tests/test_poki.py` vérifie la partition et tout ce qui précède.
 

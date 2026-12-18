@@ -136,7 +136,8 @@ partout, c'est testé) :
 | Italien | STE… | STELLA! | STECCO, STELO, STEREO… | LUNA! |
 
 Chaque langue a **12 mots pièges** et 5 pour la Lune (le même nombre partout : un même dé donne le même « numéro »
-de mot dans toutes les langues). v3.2 : la voix du soleil a été retirée (la musique du jeu la remplace).
+de mot dans toutes les langues). v3.2 : la voix du soleil a été retirée ; v3.3 : la musique du jeu, « Soleil en récré » (instrumentale, sans paroles,
+jouée par le code), la remplace.
 
 ### Traductions dont je ne suis pas sûr (à faire relire par quelqu'un qui parle la langue)
 
