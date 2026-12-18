@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.3
+# 1, 2, 3… SOLEIL ! — v3.3.1
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -148,8 +148,10 @@ sa musique) ; plus bas quand le soleil chante ; coupée par 🔊, en pause et pe
 
 - **La partition** : `js/audio/theme.js` (la mélodie note par note, les accords, les instruments ; une mesure = 16 pas).
 - **Quand elle joue, et son volume** : `Music.theme` dans `js/audio/music.js`. `THEME_VOL` : son volume, celui des
-  musiques de boss (sous les bruitages, pour bien entendre le chant) ; `THEME_DUCK` : pendant le chant.
+  musiques de boss ; `THEME_DUCK` : pendant le chant (4 dB plus bas, v3.3.1).
+- **Les bruitages** (`js/audio/sounds.js`) sont réglés par rapport à elle (v3.3.1) : le chant environ 5 dB au-dessus, les
+  sons fréquents au plus 6 dB, les plus rares 8 dB, le rayon qui grille 10 dB. Le test 35 le vérifie.
 - **L'écouter sans jouer** : `python3 tools/music/render.py` fait `dist/soleil_en_recre.mp3` (deux tours de suite, pour
   entendre la boucle ; il faut Playwright et ffmpeg). Pratique après avoir changé une note.
-- Le test 34 de `tools/tests/test_poki.py` vérifie la partition et tout ce qui précède.
+- Les tests 34 et 35 de `tools/tests/test_poki.py` vérifient la partition et tout ce qui précède.
 
