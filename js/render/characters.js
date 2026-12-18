@@ -129,7 +129,12 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
   }
   const bodyPath = () => rrp(g, -0.26, top, 0.52, -0.46 - bob - top, 0.17);
   g.fillStyle = C(O.jacket || O.body); bodyPath(); g.fill();
-  if (O.stripe || O.dots || O.stripes || O.argyle || O.top === 'puffer' || sh) {   // motifs du haut (v2.7 : puis l'ombrage, par-dessus)
+  const motif = O.stripe || O.dots || O.stripes || O.argyle || O.top === 'puffer';
+  if (!motif && sh) {                                // v3.1 : sans motif, l'ombrage remplit directement la forme du haut
+    g.save(); g.translate(0, -bob); rrp(g, -0.26, -1.02, 0.52, 0.56, 0.17);   // (= bodyPath, décalé comme les dégradés) :
+    g.fillStyle = sh.side; g.fill(); g.fillStyle = sh.low; g.fill();          // la même image, sans « clip » (plus rapide)
+    g.restore();
+  } else if (motif || sh) {                          // motifs du haut (v2.7 : puis l'ombrage, par-dessus)
     g.save(); bodyPath(); g.clip();
     if (O.stripe) { g.fillStyle = C(O.stripe); g.fillRect(-0.3, top + 0.09, 0.6, 0.05); g.fillRect(-0.3, top + 0.17, 0.6, 0.025); }
     if (O.stripes) { g.fillStyle = C(O.stripes); for (let i = -3; i <= 3; i++) g.fillRect(i * 0.09 - 0.017, top - 0.1, 0.034, 0.8); }
@@ -158,7 +163,7 @@ function drawRunnerFig(g, x, y, s, P, O, ghostMode, bibText) {
     g.strokeStyle = ink; g.lineWidth = lw;
   }
   g.fillStyle = C(O.shorts); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.fill();
-  if (sh) { g.save(); rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.clip(); g.fillStyle = sh.sideDark; g.fillRect(-0.3, -0.7, 0.6, 0.3); g.restore(); }
+  if (sh) { g.fillStyle = sh.sideDark; rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.fill(); }   // v3.1 : sans « clip », même image
   rrp(g, -0.25, -0.6 - bob, 0.5, 0.16, 0.06); g.stroke();
   if (O.stripes) { g.fillStyle = C(O.stripes); g.fillRect(-0.12, -0.6 - bob, 0.03, 0.16); g.fillRect(0.09, -0.6 - bob, 0.03, 0.16); }
   if ((O.belt && !O.jacket) || O.bag === 'fanny') { // v2.9 : la ceinture (cachée par une veste), la sangle de la banane

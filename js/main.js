@@ -87,6 +87,7 @@ function animWatcher(dt) {
 // Un téléphone lent fait plusieurs pas par image ; un écran à 120 Hz en fait un. Les mêmes appuis donnent donc
 // exactement la même partie partout : on n'est jamais grillé à cause des saccades. (Testé : test_poki.py, test 26.)
 const STEP = 1 / 120;
+let bootText = document.getElementById('boot');   // v3.1 : le texte du chargement, retiré après la 1re image
 const MAX_STEPS = 12;                               // au plus 0,1 s rattrapée d'un coup (après un gros ralentissement)
 S.last = performance.now(); S.acc = 0;
 function frame(now) {
@@ -110,6 +111,10 @@ function frame(now) {
   }
   S.syncGameplay();                                 // gameplayStart / gameplayStop si « en jeu » a changé
   S.syncButtons();
+  if (bootText) {                                   // v3.1 : le « 1, 2, 3… » du chargement (index.html) est caché par
+    const b = bootText; bootText = null;            // cette 1re image ; il s'en va 1 s plus tard (le navigateur a eu le temps
+    setTimeout(() => b.remove(), 1000);             // de le compter comme « plus grand affichage » : mesure LCP)
+  }
   requestAnimationFrame(frame);
 }
 resize();

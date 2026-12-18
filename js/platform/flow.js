@@ -97,6 +97,7 @@ function boot() {                                  // le titre tout de suite, pe
     S.Onboard.start();                             // 1re visite : le niveau 1 ; sinon : l'accueil
     S.refreshUI();
     syncGameplay();
+    if (S.Later) S.Later.start();                  // v3.1 : la 3D se télécharge maintenant (js/platform/later.js)
   });
 }
 

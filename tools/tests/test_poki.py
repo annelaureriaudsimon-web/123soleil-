@@ -3,7 +3,7 @@
 # Lance : python3 tools/tests/test_poki.py            (tous les tests)
 #         python3 tools/tests/test_poki.py t_ads      (un seul test)
 # Variable CHROME=/chemin/vers/chrome pour utiliser un autre navigateur.
-import asyncio, os, sys, json, tempfile, subprocess
+import asyncio, os, sys, json, tempfile, subprocess, time
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -369,7 +369,7 @@ async def t_build(b):
     url = 'file://' + ROOT + '/dist/poki/index.html'
     for sdk in ('fake', 'none'):
         ctx, page = await new_page(b, sdk=sdk, onboard=None, url=url)
-        st = await page.evaluate("[Soleil.state, Soleil.Levels.phase, typeof Soleil.debugHook, typeof Soleil.fakePoki, document.scripts.length]")
+        st = await page.evaluate("[Soleil.state, Soleil.Levels.phase, typeof Soleil.debugHook, typeof Soleil.fakePoki, [...document.scripts].filter(s => !/game3d/.test(s.src)).length]")
         await page.keyboard.down('Space'); await page.wait_for_timeout(250); await page.keyboard.up('Space')
         await page.keyboard.press('Escape'); await page.wait_for_timeout(250)
         await page.click('#pResume'); await page.wait_for_timeout(200)
@@ -379,6 +379,11 @@ async def t_build(b):
             ok = ok and log == ['init', 'gameLoadingFinished', 'gameplayStart', 'gameplayStop', 'commercialBreak', 'gameplayStart']
         check(f"build {'avec' if sdk == 'fake' else 'sans'} SDK : 1re visite, appui, pause, reprise ; aucun mode debug", ok, ' '.join(log) or json.dumps(st))
         await done(page, ctx)
+    # v3.1 : la 3D (game3d.js) n'est pas dans game.js ; elle se télécharge après le démarrage (ici forcée : pas de vraie carte graphique)
+    ctx, page = await new_page(b, onboard=None, url=url)
+    r = await page.evaluate("Soleil.Later.start(true).then(ok => [ok, Soleil.Later.state, !!Soleil.Chars3D, [...document.scripts].map(s => s.src.split('/').pop())])")
+    check('build : la 3D (game3d.js) arrive après le démarrage et se charge sans erreur', r[0] and r[1] == 'prêt' and r[2] and 'game3d.js' in r[3], json.dumps(r))
+    await done(page, ctx)
 
 async def t_event_log(b):
     print('\n14) Le journal de tous les tests : jamais deux fois le même événement, rien pendant une pub')
@@ -1018,11 +1023,101 @@ async def t_night_revive(b):
           st['up'] and st['bonus'] in st['pop'] and ph == 'play' and st2['t'] > st2['night'], f"{ph}, t = {st2['t']:.1f} s, nuit à {st2['night']} s")
     await done(page, ctx)
 
+# v3.1 — les finitions avant Poki : ce qui fait monter les statistiques (tools/stats/measure.py) et les règles de Poki
+# qui n'avaient pas encore de test (tablettes, tutoriel, intro du boss passable)
+ADDED = """window.__added = []; new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes)
+  if (n.tagName === 'SCRIPT' && n.src) window.__added.push([n.src.split('/').pop(), performance.now()]); })
+  .observe(document, { childList: true, subtree: true });
+(() => { let sdk; Object.defineProperty(window, 'PokiSDK', { configurable: true, get: () => sdk, set: v => { sdk = v;
+  const f = v.gameLoadingFinished; v.gameLoadingFinished = function () { window.__readyAt = performance.now(); return f.apply(this, arguments); }; } }); })();"""
+FAKE_GPU = """(() => { const f = WebGL2RenderingContext.prototype.getParameter;   // une « vraie » carte graphique (nom imité)
+  WebGL2RenderingContext.prototype.getParameter = function (p) { return (p === 0x9246 || p === 0x1F01) ? 'ANGLE (Test GPU)' : f.call(this, p); }; })();"""
+NO_WEBGL2 = """(() => { const f = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (k, o) { return k === 'webgl2' ? null : f.call(this, k, o); }; })();"""
+
+async def t_finitions(b):
+    print('\n32) v3.1 — finitions : chargement, zoom, page GitHub, 3D après le démarrage, tablettes, tutoriel, boss')
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
+    lcp = "window.__lcp = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp.push(e.element ? e.element.id : '?'); }).observe({ type: 'largest-contentful-paint', buffered: true });"
+    ctx, page = await new_page(b, onboard=None, init_js=lcp)
+    r = await page.evaluate("""(() => { const cs = e => getComputedStyle(e).touchAction;
+      return { vp: document.querySelector('meta[name=viewport]').content, body: cs(document.body), canvas: cs(document.getElementById('c')) }; })()""")
+    check('zoom : la page ne l’interdit plus (accessibilité) ; le jeu, lui, ne zoome pas (touch-action: none)',
+          'user-scalable' not in r['vp'] and 'maximum-scale' not in r['vp'] and r['body'] == 'none' and r['canvas'] == 'none', json.dumps(r))
+    await page.wait_for_timeout(1300)
+    r = await page.evaluate("({ boot: !!document.getElementById('boot'), lcp: window.__lcp.slice() })")
+    order = html.index('id="boot"') < html.index('<canvas id="c"') < html.index('<script src="js/')
+    check('chargement : « 1, 2, 3… » au lieu d’un écran vide, compté comme « plus grand affichage » (LCP), puis retiré',
+          order and 'boot' in r['lcp'] and not r['boot'], json.dumps(r))
+    await done(page, ctx)
+
+    # La page GitHub (*.github.io) : pas de SDK Poki (il n'y marche pas et y écrivait une erreur), console vide
+    reqs, msgs = [], []
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR')
+    async def sdk_route(route): reqs.append(route.request.url); await route.abort()
+    async def gh_route(route):
+        u = route.request.url
+        f = os.path.join(ROOT, u.split('/123soleil-/', 1)[1].split('?')[0] or 'index.html') if '/123soleil-/' in u else ''
+        if not os.path.isfile(f): return await route.fulfill(status=404, body='')
+        ct = 'text/html' if f.endswith('.html') else 'text/css' if f.endswith('.css') else 'application/javascript'
+        await route.fulfill(status=200, content_type=ct, body=open(f, 'rb').read())
+    await ctx.route('**/poki-sdk.js', sdk_route)
+    await ctx.route('https://annelaureriaudsimon-web.github.io/**', gh_route)
+    page = await ctx.new_page()
+    page.on('console', lambda m: msgs.append(f'{m.type}: {m.text[:90]}') if m.type in ('error', 'warning') else None)
+    page.on('pageerror', lambda e: msgs.append(str(e)[:90]))
+    await page.goto('https://annelaureriaudsimon-web.github.io/123soleil-/', wait_until='domcontentloaded')
+    await page.wait_for_function("window.Soleil && Soleil.Poki && Soleil.Poki.loaded", timeout=8000, polling=50)
+    r = await page.evaluate("[Soleil.Poki.mode, Soleil.state, Soleil.Levels.phase]")
+    await page.keyboard.down('Space'); await page.wait_for_timeout(600); await page.keyboard.up('Space'); await page.wait_for_timeout(300)
+    check('page GitHub : le SDK Poki n’est pas demandé, le jeu démarre tout de suite, rien dans la console',
+          not reqs and r == ['secours', 'level', 'ready'] and not msgs, json.dumps({'sdk': reqs, 'jeu': r, 'console': msgs[:3]}))
+    await ctx.close()
+
+    # La 3D (three.js, le modèle, chars3d.js : la moitié du poids) arrive APRÈS gameLoadingFinished (js/platform/later.js)
+    ctx, page = await new_page(b, onboard=None, init_js=ADDED)
+    await page.wait_for_timeout(400)
+    r = await page.evaluate("({ st: Soleil.Later.state, c3: !!Soleil.Chars3D, added: window.__added.filter(a => /three|chars3d/.test(a[0])).length })")
+    check('3D : sans vraie carte graphique (ordinateur de test), rien de plus n’est téléchargé', r == {'st': 'non', 'c3': False, 'added': 0}, json.dumps(r))
+    await done(page, ctx)
+    ctx, page = await new_page(b, onboard=None, init_js=ADDED + FAKE_GPU)
+    await page.wait_for_function("Soleil.Later.state === 'prêt' && !!Soleil.Chars3D", timeout=20000)
+    r = await page.evaluate("""(() => { const a = window.__added.filter(x => /three|chars3d/.test(x[0]));
+      return { ready: Math.round(window.__readyAt), first: Math.round(a.length ? a[0][1] : -1), files: a.map(x => x[0]) }; })()""")
+    names = [f.split('?')[0] for f in r['files']]
+    check('3D : avec une carte graphique, three.js, le modèle puis chars3d.js arrivent après gameLoadingFinished (avec ?v=)',
+          r['first'] >= r['ready'] > 0 and names == ['three-lite.js', 'chars3d-model.js', 'chars3d.js'] and all('?v=' in f for f in r['files']), json.dumps(r))
+    await done(page, ctx)
+    ctx, page = await new_page(b, onboard=None, init_js=ADDED + NO_WEBGL2)
+    await page.wait_for_timeout(400)
+    r = await page.evaluate("({ st: Soleil.Later.state, added: window.__added.filter(a => /three|chars3d/.test(a[0])).length, errs: 0 })")
+    check('3D : sans WebGL 2 (vieux appareils), rien n’est téléchargé et le jeu marche', r['st'] == 'non' and r['added'] == 0 and not page.errs, json.dumps(r))
+    await done(page, ctx)
+
+    # Règles de Poki : commandes tactiles sur tablette, tutoriel visuel, intro passable
+    for w, h in ((1024, 768), (768, 1024)):
+        ctx, page = await new_page(b, onboard=None, w=w, h=h, touch=True)
+        r = await page.evaluate("[Soleil.touchUI, Soleil.forDevice('tactile', 'clavier')]")
+        check(f'tablette {w}×{h} : commandes tactiles (main animée, « Touche… »), pas le clavier', r == [True, 'tactile'], json.dumps(r))
+        await done(page, ctx)
+    ctx, page = await new_page(b, onboard=None)
+    r = await page.evaluate("(() => { const h = Soleil.Levels.hand; return [Soleil.Levels.phase, h && h.kind, h && h.text]; })()")
+    await page.keyboard.down('Space'); await page.wait_for_timeout(400)
+    r2 = await page.evaluate("Soleil.Levels.hand ? Soleil.Levels.hand.kind : null")
+    await page.keyboard.up('Space')
+    check('1re visite : tutoriel dessiné (la main + « MAINTIENS »), qui s’en va dès qu’on maintient', r == ['ready', 'hold', 'MAINTIENS'] and r2 != 'hold', json.dumps([r, r2]))
+    await done(page, ctx)
+    ctx, page = await new_page(b)
+    r = await page.evaluate("""(() => { const S = Soleil, L = S.Levels; S.WorldMap.open(); L.open('w1-8', false); LVBOT('none', 15); L.press(); LVBOT('none', 30);
+      const a = L.phase; L.press(); LVBOT('none', 2); return [a, L.phase]; })()""")
+    check('boss : la cinématique d’intro (il met ses lunettes, 3 s) se passe d’un appui', r == ['boss', 'play'], json.dumps(r))
+    await done(page, ctx)
+
 TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level_daily, t_ads, t_fail_retry, t_hidden_blur,
          t_casier_duo, t_sdk_modes, t_scroll_debug, t_iframe_share, t_build,
          t_fix_toast, t_fix_pill, t_fix_late_ad, t_fix_typo,
          t_reward_revive_level, t_reward_refused, t_reward_hidden, t_reward_endless, t_reward_double, t_reward_trial,
-         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_event_log]
+         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_event_log]
 
 async def main():
     only = sys.argv[1:]

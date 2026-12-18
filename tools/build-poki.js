@@ -6,6 +6,8 @@
    - retire les lignes qui finissent par le commentaire « // @debug » et les blocs entre les lignes
      « // @debug-start » et « // @debug-end » ;
    - les réunit dans UN seul fichier dist/poki/game.js ;
+   - v3.1 : réunit dans dist/poki/game3d.js les fichiers que le jeu télécharge APRÈS le démarrage (la 3D : la liste
+     « @later » de js/platform/later.js), et y fait pointer cette liste ;
    - copie css/style.css et écrit dist/poki/index.html (SDK Poki dans le <head>, balise normale) ;
    - n'emporte rien d'autre (ni tools/, ni docs/, ni README.md, CHANGELOG.md, .gitignore, .nojekyll) ;
    - fait le ZIP à envoyer à Poki, puis vérifie tout et affiche un rapport OK / ERREUR
@@ -30,6 +32,11 @@ const NAMESPACES = ['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xhtml'
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1].replace(/\?.*$/, ''));   // sans le « ?v= » (tools/version.js)
 const kept = scripts.filter(s => !DEV_ONLY.includes(s));
+// v3.1 : ce qui se télécharge après le démarrage (js/platform/later.js, la ligne « const FILES = [...]; // @later »)
+const LATER_JS = 'js/platform/later.js';
+const laterSrc = fs.readFileSync(path.join(ROOT, LATER_JS), 'utf8');
+const LATER_RE = /^const FILES = (\[[^\]\n]*\]);[ \t]*\/\/ *@later[^\n]*$/m;
+const later = JSON.parse(((laterSrc.match(LATER_RE) || [])[1] || '[]').replace(/'/g, '"'));
 let debugLines = 0;
 const MARK = /\/\/ *@debug(?![-\w])/, START = /^\s*\/\/ *@debug-start\s*$/, END = /^\s*\/\/ *@debug-end\s*$/;
 function stripDebug(src) {                                 // enlève tout ce qui est marqué pour le debug
@@ -44,16 +51,20 @@ function stripDebug(src) {                                 // enlève tout ce qu
   return out.join('\n');
 }
 const GAME_TITLE = (fs.readFileSync(path.join(ROOT, 'js/core/config.js'), 'utf8').match(/const GAME_TITLE = '([^']+)'/) || [])[1] || '1, 2, 3… SOLEIL !';   // js/core/config.js
-const sources = kept.map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
+const sources = kept.concat(later).map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 const stripped = sources.map(([f, src]) => [f, stripDebug(src)]);
-const parts = stripped.map(([f, src]) => `/* ===== ${f} ===== */\n` + src.trim() + '\n');
+const parts = stripped.map(([f, src]) => `/* ===== ${f} ===== */\n`
+  + (f === LATER_JS ? src.replace(LATER_RE, "const FILES = ['game3d.js'];   // @later (build Poki : tout dans game3d.js)") : src).trim() + '\n');
 const game = `/* ${GAME_TITLE} (1, 2, 3… SOLEIL !) — version Poki (tools/build-poki.js). Les sources lisibles sont dans le projet. */\n`
-  + 'window.Soleil = window.Soleil || {};\n' + parts.join(';\n');
+  + 'window.Soleil = window.Soleil || {};\n' + parts.slice(0, kept.length).join(';\n');
+const game3d = `/* ${GAME_TITLE} — la 3D, téléchargée après le démarrage (js/platform/later.js, tools/build-poki.js). */\n`
+  + parts.slice(kept.length).join(';\n');
 
 // ---------- 2. index.html du build ----------
 let page = html
   .replace(/<!--[\s\S]*?-->\n?/g, '')                                           // les notes pour les développeurs
   .replace(/<script async src="[^"]*poki-sdk\.js"[^>]*><\/script>/, `<script src="${SDK}"></script>`)
+  .replace(/<script id="pokiSdk">[\s\S]*?<\/script>/, `<script src="${SDK}"></script>`)      // v3.1 : le chargeur de la version dev
   .replace(/href="css\/style\.css(\?[^"]*)?"/, 'href="style.css"');
 let first = true;
 page = page.replace(/<script src="(?!https?:)[^"]+"><\/script>\n?/g, () => (first ? (first = false, '<script src="game.js"></script>\n') : ''));
@@ -62,6 +73,7 @@ page = page.replace(/<script src="(?!https?:)[^"]+"><\/script>\n?/g, () => (firs
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const files = { 'index.html': page, 'game.js': game, 'style.css': fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8') };
+if (later.length) files['game3d.js'] = game3d;
 for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
 
 // ---------- 4. Le ZIP (format ZIP classique, compression « deflate » de Node) ----------
@@ -184,15 +196,22 @@ check(dbg.length === 0, 'Aucun console.log ni code de debug', dbg.join(' ; ') ||
 // e) taille totale
 const sizes = Object.keys(files).map(n => [n, fs.statSync(path.join(OUT, n)).size]);
 const total = sizes.reduce((a, [, s]) => a + s, 0), zipSize = fs.statSync(ZIP).size;
-check(total < MAX_SIZE && zipSize < MAX_SIZE, 'Taille totale sous 8 Mo', `${kb(total)} (ZIP ${kb(zipSize)})`);
+const startSize = sizes.filter(([n]) => n !== 'game3d.js').reduce((a, [, s]) => a + s, 0);
+check(total < MAX_SIZE && zipSize < MAX_SIZE, 'Taille totale sous 8 Mo', `${kb(total)} (ZIP ${kb(zipSize)}) ; au démarrage : ${kb(startSize)}`);
+
+// e2) v3.1 : la 3D (three.js, le modèle, chars3d.js) n'est PAS dans game.js : elle arrive après, dans game3d.js
+const in3d = later.length && files['game3d.js'];
+check(later.length >= 3 && in3d && !/window\.SoleilTHREE\s*=|window\.SoleilModel\s*=/.test(game) && /window\.SoleilModel\s*=/.test(game3d)
+  && game.includes("const FILES = ['game3d.js'];"), 'La 3D est téléchargée après le démarrage (game3d.js), pas avec le jeu',
+  in3d ? `${later.join(', ')} → game3d.js` : 'liste « @later » introuvable dans ' + LATER_JS);
 
 // f) chaque JS passe node --check (le fichier du build et chaque source)
 const syntax = [];
-for (const f of [path.join(OUT, 'game.js'), ...scripts.map(s => path.join(ROOT, s))]) {
+for (const f of [path.join(OUT, 'game.js'), path.join(OUT, 'game3d.js'), ...scripts.concat(later).map(s => path.join(ROOT, s))]) {
   try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
   catch (e) { syntax.push(`${path.relative(ROOT, f)} : ${String(e.stderr || e.message).split('\n').find(l => l.trim()) || 'erreur'}`); }
 }
-check(syntax.length === 0, 'Chaque JS passe node --check', syntax.join(' ; ') || `game.js et les ${scripts.length} scripts sources`);
+check(syntax.length === 0, 'Chaque JS passe node --check', syntax.join(' ; ') || `game.js, game3d.js et les ${scripts.length + later.length} scripts sources`);
 
 // h) chaque fichier est entier après le retrait du debug (un commentaire mal fermé avalerait du code sans erreur de syntaxe)
 const broken = [];
@@ -201,7 +220,7 @@ sources.forEach(([f, src], i) => {
   const [a] = count(src), [b, open] = count(stripped[i][1]);
   if (a !== b || open !== 0) broken.push(f);
 });
-check(broken.length === 0, 'Chaque fichier est entier après le retrait du debug', broken.join(', ') || `${kept.length} fichiers`);
+check(broken.length === 0, 'Chaque fichier est entier après le retrait du debug', broken.join(', ') || `${sources.length} fichiers`);
 
 // i) le SDK n'est appelé QUE par la couche plateforme (js/platform/poki.js) : pubs, pubs récompensées, événements
 const direct = [];
@@ -217,7 +236,7 @@ check(direct.length === 0, 'Le SDK (pubs et pubs récompensées comprises) passe
 const inDist = fs.readdirSync(OUT).sort().join(', ');
 const refs = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith('data:') && u !== SDK);
 const missing = refs.filter(u => !files[u]);
-check(inDist === 'game.js, index.html, style.css' && missing.length === 0, 'Seulement les fichiers utiles, rien qui manque',
+check(inDist === 'game.js, game3d.js, index.html, style.css' && missing.length === 0, 'Seulement les fichiers utiles, rien qui manque',
   missing.length ? 'manquants : ' + missing.join(', ') : inDist);
 
 // h) v3.0.1 : la version collée aux fichiers de index.html (« ?v= », tools/version.js) est celle du CHANGELOG :
@@ -232,6 +251,7 @@ check(stamps.length === 1 && stamps[0] === changelogV, 'Les fichiers de index.ht
 const bad = checks.filter(c => !c.ok).length;
 console.log(`BUILD POKI — ${GAME_TITLE} (1, 2, 3… SOLEIL !)`);
 console.log(`  ${kept.length} scripts réunis dans game.js, dans l'ordre de index.html (retiré : ${DEV_ONLY.join(', ')})`);
+console.log(`  ${later.length} scripts téléchargés après le démarrage, réunis dans game3d.js (${LATER_JS})`);
 console.log(`  dist/poki : ${sizes.map(([n, s]) => `${n} (${kb(s)})`).join(' · ')}`);
 console.log(`  ZIP : ${path.relative(ROOT, ZIP)} (${kb(zipSize)})`);
 console.log('\nVÉRIFICATIONS');

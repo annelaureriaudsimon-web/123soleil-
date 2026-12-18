@@ -9,6 +9,8 @@
    Le dessin d'avant reste là, en filet de sécurité : sans WebGL 2 (vieux appareils), sans vraie carte graphique
    (WebGL dessiné par le processeur), si le chargement rate, si l'appareil est trop lent (voir SLOW_MS), ou si ?chars=2d
    est dans l'adresse. ?chars=3d force la 3D (pour les essais).
+   v3.1 : ce fichier, three.js et le modèle sont téléchargés APRÈS le démarrage (js/platform/later.js ; build Poki :
+   game3d.js) : en attendant, le dessin d'avant.
    Rien ici ne change ce qui sert à jouer (ni hasard, ni temps de jeu : seulement l'image). */
 (function (S) {
 'use strict';
