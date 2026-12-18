@@ -1,8 +1,7 @@
 /* js/modes/endless.js — Course infinie : départ, progression, GRILLÉ ! */
 (function (S) {
 'use strict';
-const { PHASE_LEN, STAR_EVERY, L, $, vibrate, mulberry32, store, dailyState, DAY, saveMissions, SEED, Sound, SAY,
-  Voice, Lt, over, newRunner, newRunStats, newWatcher, addStars, checkMissions, phaseSubText,
+const { PHASE_LEN, STAR_EVERY, L, $, vibrate, mulberry32, store, DAY, saveMissions, Sound, Lt, over, newRunner, newRunStats, newWatcher, addStars, checkMissions, phaseSubText,
   rankIndex, touchStreak, randomSeed, setRunSeed, vmaxAt, ghostZ } = S;   // déjà chargés
 
 function updateTrapWatch() {           // as-tu freiné pour un mot piège ?
@@ -56,7 +55,6 @@ function caught(reason, val) {
  
   S.timeScale = 0.18;                                          // petit ralenti dramatique
   Sound.busted(); Sound.wind(0);
-  Voice.quip(SAY.grilled, w.type === 'moon');                // « Bien cuit ! »
   // Après une 2e chance (pub récompensée), la 1re défaite a déjà été comptée (partie, distance, bonus) : on ne
   // compte que ce qui est nouveau, et le record se compare à celui d'AVANT la partie.
   const R0 = S.reviveFrom;
@@ -82,8 +80,6 @@ function caught(reason, val) {
   checkMissions();
   saveMissions();
   S.lastRun.stars = S.runStars;
-  if (S.mode === 'daily')                                     // résultat du défi gardé pour l'accueil
-    store.set('daily', { day: DAY, used: true, done: true, dist });
 }
 
 function updateCaught(dt) {
@@ -100,15 +96,11 @@ function updateCaught(dt) {
   if (S.state === 'caught' && S.caughtT >= 0.55) { S.state = 'over'; S.overT = S.gtime; S.showOver(); }
 }
 
-function startRun(m = 'free') {
-  if (m === 'daily') {
-    if (dailyState()) return;                                   // un seul essai par jour
-    store.set('daily', { day: DAY, used: true, done: false });  // compté dès le départ : recharger ne redonne pas d'essai
-  }
+function startRun(m = 'free') {                                // v3.2 : 'free' (course infinie) ; le défi du jour n'existe plus
   S.trialEnd();                                                 // une tenue d'essai ne dure qu'une partie (js/ui/reward.js)
   S.mode = m; S.duo = null;
   S.runNo = (S.runNo || 0) + 1; S.revivedRun = false; S.reviveFrom = null;   // 2e chance : une par partie
-  setRunSeed(m === 'daily' ? SEED : randomSeed());              // défi : même graine pour tous ; libre : graine au hasard
+  setRunSeed(randomSeed());                                     // une graine au hasard à chaque partie
   S.state = 'play';
   S.rng = mulberry32(S.runSeed);
   S.runner = newRunner();

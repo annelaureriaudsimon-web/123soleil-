@@ -111,10 +111,12 @@ async def t_returning(b):
     print('\n3) Joueur qui revient : accueil express, « Continuer – Niveau X » en un appui')
     ctx, page = await new_page(b, onboard=3, init_js="localStorage.setItem('soleil.levels', JSON.stringify({ 'w1-1': { s: [true, true, false], best: 30, tries: 2, done: true }, 'w1-2': { s: [true, false, false], best: 31, tries: 4, done: true } }));")
     t = await page.evaluate("document.getElementById('contBtn').innerText")
-    small = await page.evaluate("['lvBtn', 'freeBtn', 'duoBtn'].map(id => document.getElementById(id).getBoundingClientRect().height)")
+    small = await page.evaluate("['freeBtn', 'duoBtn'].map(id => document.getElementById(id).getBoundingClientRect().height)")
     big = await page.evaluate("document.getElementById('contBtn').getBoundingClientRect().height")
     check('gros bouton « CONTINUER – Niveau 3 »', 'CONTINUER' in t and 'Niveau 3' in t, t.replace('\n', ' / '))
-    check('les autres modes sont plus petits', all(h < big for h in small), f'{big:.0f} px contre {[round(h) for h in small]}')
+    check('les autres modes (Infini, 2 joueurs) sont plus petits', all(h < big for h in small), f'{big:.0f} px contre {[round(h) for h in small]}')
+    lv = await page.evaluate("({ t: document.getElementById('lvBtn').innerText.replace(/\\n/g, ' '), w: document.querySelectorAll('#lvBtn .wc').length, lock: document.querySelectorAll('#lvBtn .wc.lock').length, h: document.getElementById('lvBtn').getBoundingClientRect().height, daily: !!document.getElementById('dailyBox') || !!document.getElementById('dailyBtn') })")
+    check('v3.2 : les niveaux en grand sous « CONTINUER » (★ 3/96 et les 4 mondes), plus de défi du jour', '3/' in lv['t'] and lv['w'] == 4 and lv['lock'] == 3 and lv['h'] > max(small) and not lv['daily'], json.dumps(lv, ensure_ascii=False))
     await page.click('#contBtn'); await page.wait_for_timeout(200)
     st = await page.evaluate("[Soleil.state, Soleil.Levels.def.id, Soleil.Levels.phase]")
     check('un appui : la carte d’intro du niveau 3', st == ['level', 'w1-3', 'intro'], str(st))
@@ -131,8 +133,8 @@ async def t_pause_endless(b):
     log = await calls(page)
     check('« Course infinie » : gameplayStart', log[-1] == 'gameplayStart', ' '.join(log))
     await page.keyboard.down('Space'); await page.wait_for_timeout(350)
-    vis = await page.evaluate("[!document.getElementById('pauseBtn').classList.contains('hide'), document.getElementById('voice').classList.contains('hide')]")
-    check('bouton ⏸ visible pendant la partie (à la place de 🗣️)', vis == [True, True])
+    vis = await page.evaluate("[!document.getElementById('pauseBtn').classList.contains('hide'), !document.getElementById('voice')]")
+    check('bouton ⏸ visible pendant la partie (v3.2 : plus de bouton 🗣️, la voix a été retirée)', vis == [True, True])
     await page.keyboard.press('Escape'); await frames(page)
     st = await page.evaluate("({ p: Soleil.paused, z: Soleil.runner.z, press: Soleil.pressing, restart: document.getElementById('pRestart').innerText, exit: document.getElementById('pExit').innerText, hidden: document.getElementById('pRestart').classList.contains('hide') })")
     check('Échap : pause, gameplayStop, tout relâché', st['p'] and not st['press'] and (await calls(page))[-1] == 'gameplayStop')
@@ -160,8 +162,8 @@ async def t_pause_endless(b):
     check('Accueil : retour à l’accueil, aucun événement de plus', await page.evaluate("Soleil.state") == 'title' and tail(await calls(page), mark) == '')
     await done(page, ctx)
 
-async def t_pause_level_daily(b):
-    print('\n5) Pause en niveau (Carte) et dans le défi du jour (pas de Recommencer)')
+async def t_pause_level(b):
+    print('\n5) Pause en niveau (Carte), puis une pub à la reprise d’une course infinie')
     ctx, page = await new_page(b)
     await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-3', false)")
     await page.wait_for_timeout(300); await page.keyboard.press('Space'); await frames(page)
@@ -179,22 +181,12 @@ async def t_pause_level_daily(b):
     await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
     await page.evaluate("window.__adMs = 300")
     mark = len(await calls(page))
-    await page.click('#dailyBtn'); await frames(page)
-    check('Défi du jour : gameplayStart, sans pub avant', tail(await calls(page), mark) == 'gameplayStart', tail(await calls(page), mark))
-    d0 = await page.evaluate("JSON.stringify(Soleil.store.get('daily'))")
+    await page.click('#freeBtn'); await frames(page)
+    check('Course infinie depuis l’accueil : gameplayStart, sans pub avant', tail(await calls(page), mark) == 'gameplayStart', tail(await calls(page), mark))
     await page.keyboard.press('Escape'); await page.wait_for_timeout(250)
-    t = await page.evaluate("[document.getElementById('pRestart').classList.contains('hide'), document.getElementById('pExit').innerText]")
-    check('défi : pas de Recommencer (un seul essai), « Abandonner le défi »', t[0] and 'Abandonner' in t[1], t[1])
     mark = len(await calls(page))
     await page.click('#pResume'); await page.wait_for_timeout(800)
-    d1 = await page.evaluate("JSON.stringify(Soleil.store.get('daily'))")
-    check('Reprendre avec une pub : l’essai du défi ne change pas', tail(await calls(page), mark) == 'commercialBreak adStart adEnd gameplayStart' and d0 == d1, tail(await calls(page), mark))
-    await page.wait_for_timeout(1100)
-    await page.evaluate("Soleil.caught('running', 0.4)"); await page.wait_for_timeout(900)
-    mark = len(await calls(page))
-    await page.mouse.click(195, 420); await page.wait_for_timeout(300)
-    st = await page.evaluate("[Soleil.state, !!document.getElementById('dailyBtn'), !!document.querySelector('#dailyBox .dcard')]")
-    check('défi fini → accueil, sans événement ; le défi est marqué joué', st == ['title', False, True] and tail(await calls(page), mark) == '', str(st))
+    check('Reprendre avec une pub : commercialBreak, la pub, puis gameplayStart', tail(await calls(page), mark) == 'commercialBreak adStart adEnd gameplayStart', tail(await calls(page), mark))
     await done(page, ctx)
 
 async def t_ads(b):
@@ -354,8 +346,7 @@ async def t_iframe_share(b):
             await fr.evaluate("Soleil.caught('running', 0.4)"); await page.wait_for_timeout(1300)
             r = await fr.evaluate("""({ btns: [...document.querySelectorAll('#over button')].map(b => b.id || b.dataset.act || b.dataset.reward),
               ids: ['share', 'imgBtn', 'ovGrid', 'reshare'].filter(id => document.getElementById(id)),
-              fns: ['shareText', 'shareTextNow', 'prepareStory', 'shareImage', 'phaseLines', 'logEvent'].filter(f => typeof Soleil[f] !== 'undefined'),
-              daily: Object.keys(Soleil.store.get('daily', {}) || {}) })""")
+              fns: ['shareText', 'shareTextNow', 'prepareStory', 'shareImage', 'phaseLines', 'logEvent'].filter(f => typeof Soleil[f] !== 'undefined') })""")
             check('aucun bouton Partager / Image, aucune grille, aucune fonction de partage', not r['ids'] and not r['fns'] and 'share' not in ' '.join(map(str, r['btns'])), json.dumps(r))
         ERRS.extend(errs); await ctx.close()
     src = ''.join(open(os.path.join(ROOT, 'js', d, f)).read() for d in os.listdir(os.path.join(ROOT, 'js')) if os.path.isdir(os.path.join(ROOT, 'js', d)) for f in os.listdir(os.path.join(ROOT, 'js', d)) if f.endswith('.js'))
@@ -595,10 +586,6 @@ async def t_reward_hidden(b):
     check('mode de secours (aucun SDK) : aucun bouton 🎬 (défaite, fin de course, casier)', a and c and d, f'{a} {c} {d}')
     await done(page, ctx)
     ctx, page = await new_page(b)
-    await page.click('#dailyBtn'); await page.wait_for_timeout(200)
-    await page.evaluate("Soleil.caught('running', 0.4)"); await page.wait_for_timeout(1300)
-    check('défi du jour : pas de 2e chance (un seul essai, le même pour tous)', await page.evaluate("document.getElementById('ovPair').innerHTML === '' && !Soleil.Reward.canRevive()"))
-    await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
     await page.click('#duoBtn'); await page.wait_for_timeout(300)
     check('2 joueurs : aucune 2e chance', await page.evaluate("!Soleil.Reward.canRevive() && !document.querySelector('[data-reward]')"))
     await done(page, ctx)
@@ -666,10 +653,9 @@ async def t_reward_trial(b):
     st = await page.evaluate("({ t: Soleil.trial, worn: Soleil.wornOutfit(), outfit: Soleil.outfit, owned: Soleil.owned.slice(), saved: Soleil.store.get('owned'), fiche: document.getElementById('ofiche').classList.contains('hide'), badge: !!document.querySelector('.oc.trying') })")
     check('vidéo vue : portée tout de suite (badge « Essai »), jamais ajoutée aux tenues achetées', st['t'] == {'id': 'leather', 'state': 'ready'} and st['worn'] == 'leather' and st['outfit'] == 'classic' and 'leather' not in st['owned'] and 'leather' not in (st['saved'] or []) and st['badge'], json.dumps(st))
     await page.click('#pClose'); await page.wait_for_timeout(150)
-    await page.click('#dailyBtn'); await page.wait_for_timeout(250)
+    await page.click('#duoBtn'); await page.wait_for_timeout(300)   # v3.2 : à la place du défi du jour (retiré)
     st = await page.evaluate("({ worn: Soleil.wornOutfit(), t: Soleil.trial && Soleil.trial.state })")
-    check('défi du jour : pas d’essai (la tenue habituelle), l’essai reste en attente', st['worn'] == 'classic' and st['t'] == 'ready', json.dumps(st))
-    await page.evaluate("Soleil.caught('running', 0.4)"); await page.wait_for_timeout(1200)
+    check('2 joueurs : pas d’essai (la tenue habituelle), l’essai reste en attente', st['worn'] == 'classic' and st['t'] == 'ready', json.dumps(st))
     await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
     await page.click('#freeBtn'); await page.wait_for_timeout(250)
     st = await page.evaluate("({ worn: Soleil.wornOutfit(), t: Soleil.trial && Soleil.trial.state, tag: !document.getElementById('trialTag').classList.contains('hide') })")
@@ -882,23 +868,24 @@ async def t_languages(b):
     ref = res['fr']
     check('même niveau, même joueur : même résultat et même temps dans les 6 langues', all({k: v for k, v in x.items() if k != 'frames'} == {k: v for k, v in ref.items() if k != 'frames'} for x in res.values()),
           ' | '.join(f"{k} : {v['phase']} en {v['time']} s" for k, v in res.items()))
-    # le défi du jour ne dépend pas de la langue (même graine, mêmes dés : seuls les mots changent)
+    # les missions du jour ne dépendent pas de la langue
     days = []
     for lg in ('fr', 'de'):
         ctx, page = await new_page(b, url=URL + '?lang=' + lg)
         days.append(await page.evaluate("(() => { const S = Soleil; return [S.DAY, S.todayMissions ? S.todayMissions.map(m => m.id).join(',') : '', String(S.SEED)].join('|'); })()"))
         await done(page, ctx)
-    check('défi du jour : le même numéro, les mêmes missions dans toutes les langues', days[0] == days[1], ' / '.join(days))
-    # choix à la main : bouton « FR » sur l'accueil → carte des langues → Deutsch, sans recharger
+    check('missions du jour : le même jour, les mêmes missions dans toutes les langues', days[0] == days[1], ' / '.join(days))
+    # choix à la main : bouton du drapeau sur l'accueil → carte des langues → Deutsch, sans recharger
     ctx, page = await new_page(b, url=URL + '?x=1')
     await page.wait_for_timeout(300)
-    vis = await page.evaluate("!document.getElementById('langBtn').classList.contains('hide') && document.getElementById('langBtn').textContent")
+    vis = await page.evaluate("!document.getElementById('langBtn').classList.contains('hide') && !!document.querySelector('#langBtn img.flag') && document.getElementById('langBtn').getAttribute('aria-label')")
     await page.click('#langBtn'); await page.wait_for_timeout(200)
     names = await page.evaluate("[...document.querySelectorAll('#lList [data-lang]')].map(b => b.textContent).join(', ')")
-    check('accueil : bouton de langue, puis les 6 langues écrites dans leur langue (sans drapeaux)', vis == 'FR' and names == 'Français, English, Español, Português, Deutsch, Italiano', f'{vis} → {names}')
+    flags = await page.evaluate("[...document.querySelectorAll('#lList [data-lang]')].filter(b => { const i = b.querySelector('img.flag'), s = b.querySelector('span'); return i && /^data:image\\/svg/.test(i.src) && i.complete && i.naturalWidth > 0 && s && i.getBoundingClientRect().bottom <= s.getBoundingClientRect().top + 1; }).length")
+    check('accueil : bouton avec le drapeau, puis les 6 langues : un drapeau et, dessous, le nom écrit dans sa langue (v3.2)', 'Français' in str(vis) and names == 'Français, English, Español, Português, Deutsch, Italiano' and flags == 6, f'{vis} → {names} · {flags} drapeaux')
     await page.click('#lList [data-lang="de"]'); await page.wait_for_timeout(200)
-    st = await page.evaluate("({ lang: Soleil.LANG, html: document.documentElement.lang, btn: document.getElementById('langBtn').textContent, cont: document.getElementById('contBtn').innerText, title: document.title, saved: localStorage.getItem('soleil.lang'), traps: Soleil.SUN_TRAPS[0], calls: (window.__pokiCalls || []).filter(c => /init/.test(c)).length })")
-    check('Deutsch choisi : tout l’accueil change tout de suite, le chant aussi, et c’est mémorisé', st['lang'] == 'de' and st['btn'] == 'DE' and ('SPIELEN' in st['cont'].upper() or 'WEITER' in st['cont'].upper()) and st['saved'] == '"de"' and st['traps'] == 'SOFA!' and 'SONNE' in st['title'] and st['html'] == 'de', json.dumps(st, ensure_ascii=False))
+    st = await page.evaluate("({ lang: Soleil.LANG, html: document.documentElement.lang, btn: document.getElementById('langBtn').dataset.lang, cont: document.getElementById('contBtn').innerText, title: document.title, saved: localStorage.getItem('soleil.lang'), traps: Soleil.SUN_TRAPS[0], calls: (window.__pokiCalls || []).filter(c => /init/.test(c)).length })")
+    check('Deutsch choisi : tout l’accueil change tout de suite, le chant aussi, et c’est mémorisé', st['lang'] == 'de' and st['btn'] == 'de' and ('SPIELEN' in st['cont'].upper() or 'WEITER' in st['cont'].upper()) and st['saved'] == '"de"' and st['traps'] == 'SOFA!' and 'SONNE' in st['title'] and st['html'] == 'de', json.dumps(st, ensure_ascii=False))
     await page.click('#freeBtn'); await page.wait_for_timeout(200)
     check('pendant une partie : pas de bouton de langue', await page.evaluate("document.getElementById('langBtn').classList.contains('hide')"))
     await done(page, ctx)
@@ -909,9 +896,7 @@ async def t_languages(b):
 
 NO_SO = r"""(() => {
   const S = Soleil, c = S.L.chant, pre = c.pre;       // pre (« SO », « RED »…) ne sert plus qu'à vérifier que les pièges commencent comme le vrai mot
-  const shown = new Set(), said = new Set(), pops = new Set(), modes = {};
-  // la voix est muette dans le navigateur de test : on note ce qu'elle DIRAIT ; et les petits textes qui sautent (popups)
-  S.Voice.active = () => true; S.Voice.say = t => { said.add(String(t)); };
+  const shown = new Set(), pops = new Set(), modes = {};   // v3.2 : la voix a été retirée ; on note les petits textes qui sautent
   const pop0 = S.popup; S.popup = function (t) { pops.add(String(t)); return pop0.apply(this, arguments); };
   const note = (w, mode) => { if (w && w.state === 'chant' && w.text) { shown.add(w.text); modes[mode] = (modes[mode] || 0) + 1; } };
   // course infinie : un robot qui court pendant le chant (sauf au vrai mot), s'arrête au mot, repart au vrai retour
@@ -926,7 +911,6 @@ NO_SO = r"""(() => {
   endless('tuto', 0, 60 * 40);                         // toute 1re partie (tutoriel)
   endless('free', 0, 60 * 120);                        // course libre, depuis le départ
   endless('free', 170, 60 * 120);                      // … et plus loin : recomptage, avion, reflet, boss
-  endless('daily', 40, 60 * 120);                      // défi du jour
   S.startDuo();                                        // 2 joueurs : personne ne bouge, le soleil chante quand même
   for (let i = 0; i < 60 * 40; i++) { S.update(1 / 60); note(S.watcher, 'duo'); }
   // niveaux : le robot qui lâche au mot et attend le « ding » (1re rencontre, hésitations, bégaiement, express, 3 boss, nuage)
@@ -949,7 +933,7 @@ NO_SO = r"""(() => {
   const collapse = t => String(t).toUpperCase().replace(/[^\p{L}]/gu, '').replace(/(\p{L})\1+/gu, '$1');   // « Sooo… » → « SO »
   const P = collapse(pre);
   const odd = [...shown].filter(t => !allowed.has(t));
-  const bare = [...shown, ...pops, ...said].filter(t => collapse(t) === P);
+  const bare = [...shown, ...pops].filter(t => collapse(t) === P);
   // tous les textes de la langue (et des niveaux) : jamais « SO… », « SOOOO… », « SO » tout seul
   const re = new RegExp('(^|[^\\p{L}])' + [...pre].map(ch => ch + '+').join('') + '(?=\\s*(…|\\.\\.\\.|»|”|"|$))', 'iu');
   const hits = [], seen = new Set();
@@ -962,20 +946,20 @@ NO_SO = r"""(() => {
     for (const k of Object.keys(o)) if (!(path === 'chant' && k === 'pre')) walk(o[k], path ? path + '.' + k : k);
   };
   walk(S.TXT[S.LANG], ''); walk(S.WORLDS, 'WORLDS');
-  return { pre, odd, bare, hits: hits.slice(0, 6), shown: shown.size, said: said.size, saidNum: S.L.say.num.every(x => said.has(x)), saidSun: said.has(S.L.say.sun), modes };
+  return { pre, odd, bare, hits: hits.slice(0, 6), shown: shown.size, voice: typeof S.Voice !== 'undefined' || typeof S.L.say !== 'undefined', modes };
 })()"""
 
 async def t_no_so(b):
-    print('\n30) v2.5 — plus de « SO » : ni écrit, ni dit, dans les 6 langues et dans tous les modes')
+    print('\n30) v2.5 — plus de « SO » écrit, dans les 6 langues et dans tous les modes (v3.2 : plus de voix du tout)')
     for lg in ('fr', 'en', 'es', 'pt', 'de', 'it'):
         ctx, page = await new_page(b, url=URL + '?lang=' + lg, init_js="window.requestAnimationFrame = () => 0;")
         r = await page.evaluate(NO_SO)
         m = r['modes']
-        all_modes = all(m.get(k, 0) > 0 for k in ('tuto', 'free', 'daily', 'duo', 'niveaux'))
-        ok = not r['odd'] and not r['bare'] and not r['hits'] and all_modes and r['saidNum'] and r['saidSun']
-        info = (f"« {r['pre']}… » : {r['shown']} textes affichés, {r['said']} dits, modes {m}" if ok else
-                f"bizarres {r['odd'][:5]} · ancien début {r['bare'][:5]} · textes {r['hits']} · modes {m} · voix {r['saidNum']}/{r['saidSun']}")
-        check(f'{lg} : le chant n’affiche que « 1 », « 2 », « 3 », des mots entiers et le vrai mot ; la voix ne dit jamais « {r["pre"].capitalize()}… »', ok, info)
+        all_modes = all(m.get(k, 0) > 0 for k in ('tuto', 'free', 'duo', 'niveaux'))
+        ok = not r['odd'] and not r['bare'] and not r['hits'] and all_modes and not r['voice']
+        info = (f"« {r['pre']}… » : {r['shown']} textes affichés, modes {m}" if ok else
+                f"bizarres {r['odd'][:5]} · ancien début {r['bare'][:5]} · textes {r['hits']} · modes {m} · voix encore là : {r['voice']}")
+        check(f'{lg} : le chant n’affiche que « 1 », « 2 », « 3 », des mots entiers et le vrai mot ; plus de voix', ok, info)
         await done(page, ctx)
 
 NIGHT_STAND = r"""(secs => { const S = Soleil, Lv = S.Levels;   // le joueur ne bouge plus : seule la nuit peut le faire perdre
@@ -1113,11 +1097,75 @@ async def t_finitions(b):
     check('boss : la cinématique d’intro (il met ses lunettes, 3 s) se passe d’un appui', r == ['boss', 'play'], json.dumps(r))
     await done(page, ctx)
 
-TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level_daily, t_ads, t_fail_retry, t_hidden_blur,
+# v3.2 — l'accueil lance le prochain niveau, les drapeaux, plus de voix ni de défi du jour, la musique du jeu (un fichier)
+THEME_STATE = """(() => { const t = Soleil.Music.theme; return { el: !!t.el, joue: !!(t.el && !t.el.paused), err: t.err }; })()"""
+
+async def t_v32(b):
+    print('\n33) v3.2 — accueil → prochain niveau, drapeaux et langue de l’appareil, plus de voix, la musique du jeu')
+    for how in ('décor', 'Espace'):
+        ctx, page = await new_page(b)
+        await page.wait_for_timeout(200)
+        if how == 'décor': await page.mouse.click(195, 300)
+        else: await page.keyboard.press('Space')
+        await page.wait_for_timeout(250)
+        st = await page.evaluate("[Soleil.state, Soleil.Levels.def && Soleil.Levels.def.id, Soleil.Levels.phase, Soleil.Onboard.contLevel().id, Soleil.mode]")
+        check(f'accueil : un appui ({how}) ouvre le prochain niveau, plus la course infinie', st[0] == 'level' and st[1] == st[3] and st[2] == 'intro', str(st))
+        await done(page, ctx)
+    # la langue de l'appareil, toute seule (ici un téléphone en italien), avec son drapeau sur le bouton
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, locale='it-IT')
+    await ctx.route('**/poki-sdk.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=FAKE))
+    await ctx.add_init_script("window.__adMs = 0; localStorage.setItem('soleil.onboard', '3');")
+    page = await ctx.new_page(); page.errs = []
+    await page.goto(URL, wait_until='domcontentloaded')
+    await page.wait_for_function("window.Soleil && Soleil.Poki && Soleil.Poki.loaded", timeout=8000, polling=50)
+    r = await page.evaluate("[Soleil.LANG, document.getElementById('langBtn').dataset.lang, document.getElementById('contBtn').innerText.split('\\n')[0]]")
+    check('langue de l’appareil (italien) toute seule, son drapeau sur le bouton rond', r[0] == 'it' and r[1] == 'it' and r[2] == 'GIOCA', str(r))
+    ERRS.extend(page.errs); await ctx.close()
+    # plus de voix : rien n'est dit pendant une course, plus de bouton 🗣️
+    ctx, page = await new_page(b, init_js="window.__spoken = 0; if (window.speechSynthesis) speechSynthesis.speak = () => { window.__spoken++; };")
+    await page.click('#freeBtn'); await page.wait_for_timeout(200)
+    r = await page.evaluate("""(() => { const S = Soleil; for (let i = 0; i < 60 * 25 && S.state === 'play'; i++) { const w = S.watcher;
+        S.pressing = w.state === 'pause' || (w.state === 'chant' && w.textKind !== 'trigger') || (w.state === 'return' && !w.retTo); S.update(1 / 60); }
+      return { dit: window.__spoken, Voice: typeof S.Voice, bouton: !!document.getElementById('voice'), phrases: typeof S.L.say, cycles: S.cycleN }; })()""")
+    check('plus de voix du soleil : rien n’est dit pendant une course, plus de bouton 🗣️', r['dit'] == 0 and r['Voice'] == 'undefined' and not r['bouton'] and r['phrases'] == 'undefined' and r['cycles'] >= 2, json.dumps(r))
+    await done(page, ctx)
+    # la musique du jeu (ici un petit fichier de test) : en partie seulement, pas pendant un boss, ni en pause, ni son coupé
+    ctx, page = await new_page(b, init_js="window.__themeFile = 'tools/tests/musique_test.mp3';")
+    await page.evaluate("Soleil.Sound.unlock()"); await page.wait_for_timeout(300)
+    home = await page.evaluate(THEME_STATE)
+    await page.click('#contBtn'); await page.wait_for_timeout(600)
+    lvl = await page.evaluate(THEME_STATE)
+    await page.keyboard.press('Space'); await page.wait_for_timeout(400)
+    await page.keyboard.press('Escape'); await page.wait_for_timeout(300)
+    pz = await page.evaluate(THEME_STATE)
+    await page.click('#pResume'); await page.wait_for_timeout(1500)
+    rs = await page.evaluate(THEME_STATE)
+    await page.evaluate("Soleil.toggleMute()"); await page.wait_for_timeout(300)
+    mu = await page.evaluate(THEME_STATE)
+    await page.evaluate("Soleil.toggleMute()"); await page.wait_for_timeout(300)
+    back = await page.evaluate(THEME_STATE)
+    check('musique : téléchargée une fois le jeu prêt, muette sur l’accueil, joue dans un niveau', home['el'] and not home['joue'] and not home['err'] and lvl['joue'], f'accueil {home} · niveau {lvl}')
+    check('musique : s’arrête en pause et avec 🔊, reprend après', not pz['joue'] and rs['joue'] and not mu['joue'] and back['joue'], f'pause {pz} · reprise {rs} · son coupé {mu} · son remis {back}')
+    await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-8', false); LVBOT('none', 15); Soleil.Levels.press(); LVBOT('none', 30)")
+    await page.wait_for_timeout(300)
+    intro = await page.evaluate(THEME_STATE)
+    await page.evaluate("LVBOT('none', 60 * 3)")                  # il met ses lunettes : sa musique 8-bit démarre
+    await page.wait_for_timeout(300)
+    boss = await page.evaluate(THEME_STATE); bm = await page.evaluate("Soleil.Music.on")
+    boss['joue'] = boss['joue'] or intro['joue']
+    await page.evaluate("Soleil.WorldMap.open()"); await page.wait_for_timeout(300)
+    carte = await page.evaluate(THEME_STATE)
+    await page.evaluate("Soleil.goHome()"); await page.wait_for_timeout(200)
+    await page.click('#freeBtn'); await page.wait_for_timeout(500)
+    inf = await page.evaluate(THEME_STATE)
+    check('musique : se tait pendant un boss (sa musique 8-bit) et sur la carte ; joue en course infinie', bm and not boss['joue'] and not carte['joue'] and inf['joue'], f'boss {boss} · carte {carte} · infini {inf}')
+    await done(page, ctx)
+
+TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level, t_ads, t_fail_retry, t_hidden_blur,
          t_casier_duo, t_sdk_modes, t_scroll_debug, t_iframe_share, t_build,
          t_fix_toast, t_fix_pill, t_fix_late_ad, t_fix_typo,
          t_reward_revive_level, t_reward_refused, t_reward_hidden, t_reward_endless, t_reward_double, t_reward_trial,
-         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_event_log]
+         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_event_log]
 
 async def main():
     only = sys.argv[1:]

@@ -1,7 +1,7 @@
 /* js/main.js — Boucle de jeu (update) et démarrage */
 (function (S) {
 'use strict';
-const { SLOPE_TILT, STAR_R, store, computePalette, audioOK, Sound, Voice, resize, viewZ, anyMoving, patchAt,
+const { SLOPE_TILT, STAR_R, store, computePalette, audioOK, Sound, resize, viewZ, anyMoving, patchAt,
   updateWatcher, updateRunner, catchStar, updateCaught, updateProgress, updateTrapWatch, updateParticles, render,
   refreshMute, tickHome, updateDuo } = S;   // déjà chargés
 
@@ -111,6 +111,7 @@ function frame(now) {
   }
   S.syncGameplay();                                 // gameplayStart / gameplayStop si « en jeu » a changé
   S.syncButtons();
+  if (S.Music && S.Music.theme) S.Music.theme.sync();   // v3.2 : la musique du jeu (js/audio/music.js)
   if (bootText) {                                   // v3.1 : le « 1, 2, 3… » du chargement (index.html) est caché par
     const b = bootText; bootText = null;            // cette 1re image ; il s'en va 1 s plus tard (le navigateur a eu le temps
     setTimeout(() => b.remove(), 1000);             // de le compter comme « plus grand affichage » : mesure LCP)
@@ -119,7 +120,6 @@ function frame(now) {
 }
 resize();
 computePalette(0);
-Voice.init();
 refreshMute();
 S.boot();                                           // le titre tout de suite, pendant que le SDK Poki s'initialise
 requestAnimationFrame(frame);

@@ -2,7 +2,7 @@
 (function (S) {
 'use strict';
 const { BOSS_REST, CLOSE, HOP_DUR, PEEK_P, PHASE_LEN, RET_DUR, V_EPS, L, tr, MEDALS, clamp, easeIn, easeOut,
-  lerp, vibrate, store, PHASE_WATCHER, Sound, SAY, sayEvent, Voice, Lt, anyMoving, addStars,
+  lerp, vibrate, store, PHASE_WATCHER, Sound, Lt, anyMoving, addStars,
   checkMissions, chantEvent, overdrive, startChant } = S;   // déjà chargés
 
 /* ---------- 14. Le soleil : regard, faux dos, HOP ---------- */
@@ -12,11 +12,8 @@ function updateWatcher(dt) {
   switch (w.state) {
     case 'pause': {
       const want = S.mode === 'duo' ? 'sun' : PHASE_WATCHER[Math.floor(S.runner.z / PHASE_LEN) % 4];
-      if (!w.preSaid && want === w.type && !S.bossQueue.length && Voice.active() && w.t >= w.pauseDur - Voice.lead) {
-        w.preSaid = true; Voice.say(SAY.num[0], w.type === 'moon');   // « Un… » part en avance du délai de la voix
-      }
       if (w.t >= w.pauseDur) {
-        if (want !== w.type) { w.state = 'swap'; w.t = 0; w.swapTo = want; Sound.swap(); w.preSaid = false; }
+        if (want !== w.type) { w.state = 'swap'; w.t = 0; w.swapTo = want; Sound.swap(); }
         else startChant();
       }
       break;
@@ -31,11 +28,9 @@ function updateWatcher(dt) {
     case 'chant': {
       const ev = w.chant.events;
       while (w.evI < ev.length && ev[w.evI].t <= w.t) chantEvent(ev[w.evI++]);
-      while (w.vI < ev.length && ev[w.vI].t - Voice.lead <= w.t) sayEvent(ev[w.vI++]);   // la voix, un peu en avance
       if (w.textKind === 'trap' && !w.revealed && S.gtime - w.textT > 0.2) {   // c'était un piège : il se marre
         w.revealed = true; w.laugh = 1; Sound.laugh();
         S.popup(L.heh, Lt.cx + Lt.R * 1.15, Lt.sunY - Lt.R * 0.2, '#06D6A0', Math.min(Lt.U * 0.05, 24), 0.9);
-        Voice.quip(SAY.heh, w.type === 'moon');                // « Hé hé ! » (coupé par le mot suivant du chant)
         if (S.tutorial && !S.trapTuto && S.mode !== 'duo') { S.trapTuto = true; S.trapBanner = { t: 0, moon: w.type === 'moon' }; }
       }
       if (w.planeAt >= 0 && w.t >= w.planeAt) { w.planeAt = -1; lieFirst('planeStop'); S.startPlane('stop', S.chantW().sun); }   // v2.5
@@ -64,7 +59,6 @@ function updateWatcher(dt) {
       if (w.t >= RET_DUR) {
         if (w.retTo > 0) {                                  // faux dos : un œil dépasse encore…
           w.state = 'peek'; w.t = 0; w.text = L.hmm; w.textKind = 'hmm'; w.textT = S.gtime; Sound.hmm();
-          Voice.quip(SAY.hmm, w.type === 'moon');
         } else {
           w.turnP = 0; w.state = 'pause'; w.t = 0; w.text = '';
           w.pauseDur = (0.25 + w.R[20] * 0.45) * Math.max(0.3, 1 - 0.3 * overdrive()) + w.rest;   // + le temps de râler
@@ -74,7 +68,6 @@ function updateWatcher(dt) {
       break;
     case 'peek':
       if (anyMoving() && !w.spotted) { w.spotted = true; w.spotAt = w.t; w.peekDur = Math.min(w.peekDur, w.t + 0.1); }   // il t'a vu bouger
-      if (!w.hopSaid && w.t >= w.peekDur - Voice.lead) { w.hopSaid = true; if (Voice.active()) Voice.say(SAY.hop, w.type === 'moon'); }
       if (w.t >= w.peekDur) {
         w.state = 'hop'; w.t = 0; w.text = S.chantW().hop; w.textKind = 'trigger'; w.textT = S.gtime; w.bump = 1; Sound.hop();
       }
@@ -106,11 +99,10 @@ function lieStep(w) {
   lie.n = n;
   if (n < 2) {
     w.text = String(n + 1); w.textKind = 'recount'; w.textT = S.gtime; w.bump = 1;
-    Sound.chant({ kind: 'num', n }, moon); if (Voice.active()) Voice.say(SAY.num[n], moon);
+    Sound.chant({ kind: 'num', n }, moon);
   } else {
     w.text = ''; w.textKind = ''; w.laugh = 1; Sound.laugh();
     S.popup(L.heh, Lt.cx + Lt.R * 1.15, Lt.sunY - Lt.R * 0.2, '#06D6A0', Math.min(Lt.U * 0.05, 24), 0.9);
-    Voice.quip(SAY.heh, moon);
   }
 }
 // La toute première fois qu'on voit un faux signal : une bannière qui l'explique (une seule fois, mémorisée)
@@ -155,7 +147,6 @@ function bossBeaten() {
   const w = S.watcher, k = w.boss;
   w.boss = 0; w.rest = BOSS_REST;                         // petite pause : le boss râle
   S.RS.bosses++;
-  Voice.quip(SAY.bossBeaten, w.type === 'moon');
   addStars(5);
   S.popup(L.bossWin, Lt.cx, Lt.hy + (Lt.yFeet - Lt.hy) * 0.3, '#FFD166', S.fit(L.bossWin, Math.min(Lt.U * 0.1, 54), S.W * 0.9), 1.6);
   S.starPop(5);

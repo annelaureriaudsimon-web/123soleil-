@@ -8,6 +8,7 @@
    - les réunit dans UN seul fichier dist/poki/game.js ;
    - v3.1 : réunit dans dist/poki/game3d.js les fichiers que le jeu télécharge APRÈS le démarrage (la 3D : la liste
      « @later » de js/platform/later.js), et y fait pointer cette liste ;
+   - v3.2 : emporte la musique du jeu telle quelle (THEME_FILE dans js/audio/music.js), s'il y en a une ;
    - copie css/style.css et écrit dist/poki/index.html (SDK Poki dans le <head>, balise normale) ;
    - n'emporte rien d'autre (ni tools/, ni docs/, ni README.md, CHANGELOG.md, .gitignore, .nojekyll) ;
    - fait le ZIP à envoyer à Poki, puis vérifie tout et affiche un rapport OK / ERREUR
@@ -74,6 +75,15 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const files = { 'index.html': page, 'game.js': game, 'style.css': fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8') };
 if (later.length) files['game3d.js'] = game3d;
+// v3.2 : la musique du jeu (js/audio/music.js, « const THEME_FILE = '…'; ») : un fichier copié tel quel, s'il y en a un
+const MUSIC_JS = fs.readFileSync(path.join(ROOT, 'js', 'audio', 'music.js'), 'utf8');
+const THEME = (MUSIC_JS.match(/^const THEME_FILE = '([^']+)';/m) || [])[1] || null;
+const assets = {};
+if (THEME && fs.existsSync(path.join(ROOT, THEME))) assets[THEME] = fs.readFileSync(path.join(ROOT, THEME));
+for (const [name, buf] of Object.entries(assets)) {
+  fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
+  fs.writeFileSync(path.join(OUT, name), buf);
+}
 for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
 
 // ---------- 4. Le ZIP (format ZIP classique, compression « deflate » de Node) ----------
@@ -85,7 +95,7 @@ function makeZip(entries) {
   const locals = [], centrals = [];
   let offset = 0;
   for (const [name, text] of entries) {
-    const data = Buffer.from(text, 'utf8'), packed = zlib.deflateRawSync(data, { level: 9 }), nm = Buffer.from(name, 'utf8');
+    const data = Buffer.isBuffer(text) ? text : Buffer.from(text, 'utf8'), packed = zlib.deflateRawSync(data, { level: 9 }), nm = Buffer.from(name, 'utf8');
     const crc = crc32(data);
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt16LE(8, 8);
@@ -104,7 +114,7 @@ function makeZip(entries) {
   end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
   return Buffer.concat([...locals, cd, end]);
 }
-fs.writeFileSync(ZIP, makeZip(Object.entries(files)));
+fs.writeFileSync(ZIP, makeZip([...Object.entries(files), ...Object.entries(assets)]));
 
 // ---------- 5. Les vérifications ----------
 const checks = [];
@@ -194,9 +204,9 @@ for (const [name, text] of Object.entries(files)) for (const [re, label] of DEBU
 check(dbg.length === 0, 'Aucun console.log ni code de debug', dbg.join(' ; ') || `${debugLines} lignes @debug retirées, debug.js absent`);
 
 // e) taille totale
-const sizes = Object.keys(files).map(n => [n, fs.statSync(path.join(OUT, n)).size]);
+const sizes = [...Object.keys(files), ...Object.keys(assets)].map(n => [n, fs.statSync(path.join(OUT, n)).size]);
 const total = sizes.reduce((a, [, s]) => a + s, 0), zipSize = fs.statSync(ZIP).size;
-const startSize = sizes.filter(([n]) => n !== 'game3d.js').reduce((a, [, s]) => a + s, 0);
+const startSize = sizes.filter(([n]) => n !== 'game3d.js' && !assets[n]).reduce((a, [, s]) => a + s, 0);   // la 3D et la musique : après
 check(total < MAX_SIZE && zipSize < MAX_SIZE, 'Taille totale sous 8 Mo', `${kb(total)} (ZIP ${kb(zipSize)}) ; au démarrage : ${kb(startSize)}`);
 
 // e2) v3.1 : la 3D (three.js, le modèle, chars3d.js) n'est PAS dans game.js : elle arrive après, dans game3d.js
@@ -236,8 +246,14 @@ check(direct.length === 0, 'Le SDK (pubs et pubs récompensées comprises) passe
 const inDist = fs.readdirSync(OUT).sort().join(', ');
 const refs = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith('data:') && u !== SDK);
 const missing = refs.filter(u => !files[u]);
-check(inDist === 'game.js, game3d.js, index.html, style.css' && missing.length === 0, 'Seulement les fichiers utiles, rien qui manque',
+const wantDist = [...new Set([...Object.keys(files), ...Object.keys(assets).map(a => a.split('/')[0])])].sort().join(', ');
+check(inDist === wantDist && missing.length === 0, 'Seulement les fichiers utiles, rien qui manque',
   missing.length ? 'manquants : ' + missing.join(', ') : inDist);
+
+// j) v3.2 : la musique du jeu (THEME_FILE, js/audio/music.js) : le fichier existe, au bon format, pas trop lourd
+const themeSize = THEME && assets[THEME] ? assets[THEME].length : 0;
+check(!THEME || (themeSize > 0 && /\.(mp3|m4a|ogg)$/i.test(THEME) && themeSize < 6 * 1024 * 1024), 'La musique du jeu (fichier emporté tel quel)',
+  !THEME ? 'pas encore de musique (THEME_FILE = null)' : themeSize ? `${THEME} (${kb(themeSize)}), téléchargée après le démarrage` : `${THEME} introuvable`);
 
 // h) v3.0.1 : la version collée aux fichiers de index.html (« ?v= », tools/version.js) est celle du CHANGELOG :
 //    sinon, juste après la mise en ligne, un rechargement de la page reprendrait d'anciens scripts gardés en cache

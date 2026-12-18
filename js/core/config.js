@@ -50,7 +50,6 @@ const SLOPE_SPEED = 1.3;     // en courant : vitesse max ×1,3
 const SLOPE_DEC = 26;        // en lâchant : freinage 2 fois plus long qu'au sol (depuis la vitesse max)
 const SLOPE_TILT = 0.035;    // l'horizon descend de 3,5 % de l'écran
 // Voix du soleil (Web Speech)
-const VOICE_MAX_LAG = 0.25;  // délai de la voix (s) au-delà duquel on la coupe : trop grand ou trop instable
 const BOSS_LEAD = 1.1;       // un boss parle avant de chanter (s)
 const BOSS_REST = 1.2;       // pause en plus après un boss battu, le temps qu'il râle (s)
 // Mode 2 joueurs
@@ -73,6 +72,6 @@ const FONT = 'ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded
 Object.assign(S, { GAME_TITLE, VMAX0, VMAX_STEP, VMAX_CAP, ACC, DEC, ICE_DEC, MUD_ACC, MUD_SPEED, V_EPS, CLOSE, PHASE_LEN,
   TURN0, TURN_MIN, RET_DUR, HOP_DUR, PEEK_P, DIFF_SCALE, PRESSURE, OVER_START, OVER_LEN, UNLOCK,
   FIRST_TRAP_CYCLE, STAR_EVERY, STAR_P, BIG_P, STAR_PTS, BIG_PTS, STAR_MARGIN, BIG_MARGIN, STAR_R, CLOUD_P,
-  SLOPE_SPEED, SLOPE_DEC, SLOPE_TILT, VOICE_MAX_LAG, BOSS_LEAD, BOSS_REST, DUO_FINISH, DUO_WIN, DUO_D, DUO_TURN,
+  SLOPE_SPEED, SLOPE_DEC, SLOPE_TILT, BOSS_LEAD, BOSS_REST, DUO_FINISH, DUO_WIN, DUO_D, DUO_TURN,
   DUO_TRAPS, DUO_FAUX, DUO_RESPAWN, DUO_LANE, DUO_INTRO, CAM_H, CAM_BACK, PATH_W, FAR, INK, SKIN, TAU, FONT, LIE_P });
 })(window.Soleil);

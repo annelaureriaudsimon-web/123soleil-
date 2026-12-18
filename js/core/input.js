@@ -1,17 +1,17 @@
 /* js/core/input.js — Contrôles : un seul geste, maintenir / lâcher (tactile, souris, clavier) */
 (function (S) {
 'use strict';
-const { $, Sound, Voice, cv, duoPtr, pointers, startRun, closePanel, toggleMute } = S;   // déjà chargés
+const { $, Sound, cv, duoPtr, pointers, startRun, closePanel, toggleMute } = S;   // déjà chargés
 
 /* ---------- 24. Contrôles : un seul geste, maintenir / lâcher ---------- */
 function syncPress() { S.pressing = !S.panelOpen && !S.paused && (pointers.size > 0 || S.keyDown); }
 function onPress() {
   Sound.unlock();
   if (S.panelOpen || S.paused || S.booting) return;
-  if (S.state === 'title') startRun('free');          // maintenir sur le décor (ou Espace) : partie libre, comme avant
+  if (S.state === 'title') S.Levels.open(S.Onboard.contLevel().id, false);   // v3.2 : appuyer sur l'accueil (ou Espace) lance le
+                                                      // prochain niveau (comme « JOUER »), plus la course infinie
   else if (S.state === 'over' && S.gtime - S.overT > 0.3) {
-    if (S.mode === 'daily') S.goHome();                 // après le défi : retour à l'accueil (pas de « Rejouer »)
-    else S.afterBreak(() => startRun('free'));      // Rejouer : pause pub (si Poki le décide), puis on relance
+    S.afterBreak(() => startRun('free'));             // Rejouer : pause pub (si Poki le décide), puis on relance
   } else if (S.state === 'level') S.Levels.press();   // niveau : commencer, passer la cinématique, ou réessayer après « GRILLÉ ! »
   syncPress();
   S.syncGameplay();                                   // gameplayStart part à l'appui, pas à l'image d'après
@@ -77,7 +77,7 @@ window.addEventListener('keyup', e => {
 });
 function releaseAll() { pointers.clear(); duoPtr.clear(); S.duoKeys = [false, false]; S.keyDown = false; syncPress(); }
 window.addEventListener('blur', releaseAll);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); Voice.stop(); Sound.wind(0); } S.last = performance.now(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); Sound.wind(0); } S.last = performance.now(); });
 ['contextmenu', 'selectstart', 'dblclick', 'gesturestart'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.sheet'))) e.preventDefault(); }, { passive: false });
 

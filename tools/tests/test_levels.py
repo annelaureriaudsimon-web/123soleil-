@@ -673,7 +673,7 @@ async def t_w3_boss(b):
     ERRS.extend(page.errs); await ctx.close()
 
 async def t_endless_lies(b):
-    print('\n27) Course infinie : le recomptage (dès 50 m) et l’avion menteur (dès 90 m), même défi du jour pour tous')
+    print('\n27) Course infinie : le recomptage (dès 50 m) et l’avion menteur (dès 90 m)')
     ctx, page = await new_page(b)
     r = await page.evaluate("""(() => { const S = Soleil, out = { before: 0, recount: [], plane: [], cycles: 0 };
       for (let run = 0; run < 8; run++) {
@@ -692,15 +692,7 @@ async def t_endless_lies(b):
       return out; })()""")
     check('le recomptage arrive, jamais avant 50 m', len(r['recount']) >= 2 and min(r['recount']) >= 50 and r['before'] == 0, json.dumps(r)[:160])
     check('l’avion menteur arrive, jamais avant 90 m', len(r['plane']) >= 2 and min(r['plane']) >= 90, json.dumps(r['plane']))
-    DAILY = """(() => { const S = Soleil; S.startRun('daily'); S.runner.z = 92; const lies = new Set();
-        for (let i = 0; i < 60 * 200 && S.state === 'play'; i++) { const w = S.watcher;
-          S.pressing = (w.state === 'pause' || (w.state === 'chant' && w.textKind !== 'trigger') || (w.state === 'return' && !w.retTo));
-          S.bossQueue.length = 0; S.update(1 / 60); if (w.lie) lies.add(S.cycleN + ':' + w.lie.type); if (w.planeAt >= 0) lies.add(S.cycleN + ':stop'); }
-        return [...lies].sort().join(); })()"""
-    ctx2, page2 = await new_page(b)                 # un 2e joueur, sur un autre appareil : le même défi du jour
-    d = [await page.evaluate(DAILY), await page2.evaluate(DAILY)]
-    check('défi du jour : les mêmes faux signaux, au même cycle, pour tout le monde (2 joueurs)', d[0] == d[1] and d[0] != '', d[0][:120])
-    ERRS.extend(page2.errs); await ctx2.close()
+    # v3.2 : le défi du jour (même graine pour tout le monde) a été retiré, et sa vérification avec
     # un joueur qui repart dès qu'un faux signal lui dit « c'est reparti » : la carte de fin dit pourquoi. Elle peut
     # aussi préférer un encouragement « presque » (record, rang ou moment de la journée à quelques mètres) : c'est
     # voulu (js/ui/over.js) ; on refait alors une partie, jusqu'à voir le conseil du faux signal.

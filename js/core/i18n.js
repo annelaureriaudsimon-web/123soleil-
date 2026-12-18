@@ -65,17 +65,14 @@ const TXT = {
     trapTitle: 'PIÈGE !', trapSub: moon => (moon ? 'Elle n’a pas dit LUNE 😏' : 'Il n’a pas dit SOLEIL 😏'),
     cloudTitle: '☁️ NUAGE !', cloudSub: 'Écoute bien…',
     starDouble: '⭐ + OUF = ×2 !',
-    voiceOnBtn: 'Activer la voix', voiceOffBtn: 'Couper la voix', voiceNoneLbl: 'Voix indisponible',
-    voiceNone: 'Pas de voix française sur cet appareil 😕', voiceLag: 'La voix a trop de retard sur cet appareil : sons 8-bit à la place',
-    // accueil et défi du jour
-    dailyBtn: n => `Défi du jour #${n}`, dailyHint: 'Un seul essai par jour !',
+    
+    // accueil
     freeBtn: '🔁 Partie libre', freeHint: 'Parcours au hasard',
     duoBtn: '2 joueurs', duoHint: 'Sur le même écran',
     rules: 'Maintiens pour courir · fige-toi quand il se retourne',
-    dailyDone: (n, d) => `☀️ Défi #${n} : ${d}\u00A0m`, dailyLost: n => `☀️ Défi #${n} : essai utilisé`,
-    nextIn: t => `Prochain défi dans ${t}`,
+    
     meta2: (r, b) => `${r} · Record ${b}\u00A0m`, meta3: (d, s, n) => `🎯 Missions ${d}/3 · ⭐ ${s}${n ? ' · 🔥 ' + n : ''}`,
-    replayHome: 'Touche l’écran pour revenir à l’accueil', home: 'Accueil',
+    home: 'Accueil',
     // 2 joueurs
     pName: ['J1', 'J2'], zone: p => `${p} : maintiens ici`, zoneSub: 'maintiens ici', keyHint: k => `(touche ${k})`, ready: 'PRÊT !',
     round: n => `MANCHE ${n}`, go: 'GO !', burnt: p => `${p} GRILLÉ !`, back: p => `${p} : retour au départ`,
@@ -84,22 +81,18 @@ const TXT = {
     title2: 'SOLEIL !',
     // pause, consignes selon l'appareil, premiers pas, accueil (v2.2)
     pause: 'Pause', pauseTitle: 'PAUSE', resume: 'Reprendre', restart: 'Recommencer', restartLevel: 'Recommencer le niveau',
-    giveUp: 'Abandonner le défi', soundOn: 'Son : oui', soundOff: 'Son : non',
+    soundOn: 'Son : oui', soundOff: 'Son : non',
     spaceKey: 'ESPACE', holdWord: 'MAINTIENS', oops: 'OUPS !', oopsSun: 'VU !',
-    keyStart: 'Clic ou Espace pour commencer', keyRetry: 'Clic ou Espace pour réessayer', keyHome: 'Clic ou Espace pour revenir à l’accueil',
+    keyStart: 'Clic ou Espace pour commencer', keyRetry: 'Clic ou Espace pour réessayer', 
     contBtn: 'CONTINUER', playBtn: 'JOUER', contHint: (n, w) => `Niveau ${n} · ${w}`, levelsShort: 'Niveaux', endlessShort: 'Infini',
     mapIntro: 'TA CARTE !', mapIntroSub: 'Choisis ton prochain niveau', yourTurn: 'À toi !',
     // v2.4 : langues. Le chant change avec la langue (même rythme partout : seuls les mots changent).
     // pre = le début commun au vrai mot et aux pièges (JAMAIS affiché depuis la v2.5 : il sert au test 29), sun = le vrai signal, traps = 12 mots pièges
-    // qui commencent pareil, moonTraps = 5 pièges de la Lune. Toujours 12 et 5 : le défi du jour reste le même.
+    // qui commencent pareil, moonTraps = 5 pièges de la Lune. Toujours 12 et 5 : un même dé donne le même numéro de mot dans toutes les langues.
     langLbl: 'Langue', title1: '1, 2, 3…', decimal: ',',
     chant: { pre: 'SO', sun: 'SOLEIL !', moon: 'LUNE !', hop: 'HOP !',
       traps: ['SOLDES !', 'SOUPE !', 'SODA !', 'SOMBRERO !', 'SOFA !', 'SOURIS !', 'SORBET !', 'SOLO !', 'SOUCOUPE !', 'SOLDAT !', 'SORCIÈRE !', 'SOMMET !'],
       moonTraps: ['LUGE !', 'LUTIN !', 'LUXE !', 'LUNETTES !', 'LUMIÈRE !'] },
-    say: { num: ['Un…', 'Deux…', 'Trois…'], sun: 'Soleil !', moon: 'Lune !', hop: 'Hop !',
-      heh: ['Hé hé !', 'Je t’ai eu !', 'Hi hi !'], hmm: ['Hmmm…', 'Hmm hmm…'], grilled: ['Grillé !', 'Trop lent !', 'Je t’ai vu !', 'Bien cuit !'],
-      bossSun: ['Tu vas fondre…', 'Ça va chauffer…'], bossMoon: ['Chut… la nuit est à moi…', 'La nuit est à moi…'],
-      bossBeaten: ['Pfff… la prochaine fois !', 'Pfff… coup de chance !'] }
   },
   en: {
     best: m => `Best ${m} m`, bestLive: 'NEW BEST!',
@@ -144,21 +137,18 @@ const TXT = {
     unlocked: name => `Unlocked: ${name}!`,
     maxRank: 'Top rank reached!',
     mute: 'Mute', unmute: 'Unmute', locker: 'Locker', close: 'Close',
-    // V4: trap word, stars, cloud, voice
+    // V4: trap word, stars, cloud
     trapTitle: 'TRAP!', trapSub: moon => (moon ? 'It didn’t say MOON 😏' : 'It didn’t say RED LIGHT 😏'),
     cloudTitle: '☁️ CLOUD!', cloudSub: 'Listen carefully…',
     starDouble: '⭐ + PHEW = ×2!',
-    voiceOnBtn: 'Turn voice on', voiceOffBtn: 'Turn voice off', voiceNoneLbl: 'Voice unavailable',
-    voiceNone: 'No English voice on this device 😕', voiceLag: 'The voice lags too much on this device: 8-bit sounds instead',
-    // home and daily challenge
-    dailyBtn: n => `Daily challenge #${n}`, dailyHint: 'Only one try per day!',
+    
+    // home
     freeBtn: '🔁 Free run', freeHint: 'Random course',
     duoBtn: '2 players', duoHint: 'Same screen',
     rules: 'Hold to run · freeze when it turns around',
-    dailyDone: (n, d) => `☀️ Daily #${n}: ${d}\u00A0m`, dailyLost: n => `☀️ Daily #${n}: try used`,
-    nextIn: t => `Next challenge in ${t}`,
+    
     meta2: (r, b) => `${r} · Best ${b}\u00A0m`, meta3: (d, s, n) => `🎯 Missions ${d}/3 · ⭐ ${s}${n ? ' · 🔥 ' + n : ''}`,
-    replayHome: 'Tap to go back home', home: 'Home',
+    home: 'Home',
     // 2 players
     pName: ['P1', 'P2'], zone: p => `${p}: hold here`, zoneSub: 'hold here', keyHint: k => `(key ${k})`, ready: 'READY!',
     round: n => `ROUND ${n}`, go: 'GO!', burnt: p => `${p} TOASTED!`, back: p => `${p}: back to the start`,
@@ -167,19 +157,15 @@ const TXT = {
     title2: 'RED LIGHT!',
     // pause, device-specific hints, first steps, home (v2.2)
     pause: 'Pause', pauseTitle: 'PAUSED', resume: 'Resume', restart: 'Restart', restartLevel: 'Restart level',
-    giveUp: 'Give up the challenge', soundOn: 'Sound: on', soundOff: 'Sound: off',
+    soundOn: 'Sound: on', soundOff: 'Sound: off',
     spaceKey: 'SPACE', holdWord: 'HOLD', oops: 'OOPS!', oopsSun: 'SEEN!',
-    keyStart: 'Click or Space to start', keyRetry: 'Click or Space to try again', keyHome: 'Click or Space to go back home',
+    keyStart: 'Click or Space to start', keyRetry: 'Click or Space to try again', 
     contBtn: 'CONTINUE', playBtn: 'PLAY', contHint: (n, w) => `Level ${n} · ${w}`, levelsShort: 'Levels', endlessShort: 'Endless',
     mapIntro: 'YOUR MAP!', mapIntroSub: 'Pick your next level', yourTurn: 'Your turn!',
     langLbl: 'Language', title1: '1, 2, 3…', decimal: '.',
     chant: { pre: 'RED', sun: 'RED LIGHT!', moon: 'MOON!', hop: 'HOP!',
       traps: ['RED HAT!', 'RED BUS!', 'RED FOX!', 'RED SOCKS!', 'RED BALL!', 'RED KITE!', 'RED NOSE!', 'RED NIGHT!', 'RED LINE!', 'RED BIKE!', 'RED BOOTS!', 'RED LEAF!'],
       moonTraps: ['MOOSE!', 'MOOD!', 'MOO!', 'MONKEY!', 'MOP!'] },
-    say: { num: ['One…', 'Two…', 'Three…'], sun: 'Red light!', moon: 'Moon!', hop: 'Hop!',
-      heh: ['Heh heh!', 'Got you!', 'Hee hee!'], hmm: ['Hmmm…', 'Hmm hmm…'], grilled: ['Toasted!', 'Too slow!', 'I saw you!', 'Burnt toast!'],
-      bossSun: ['You’re gonna melt…', 'It’s getting hot…'], bossMoon: ['Shh… the night is mine…', 'The night is mine…'],
-      bossBeaten: ['Pfff… next time!', 'Pfff… lucky shot!'] }
   }
 };
 // L : les textes de la langue choisie. Un seul objet, rempli par js/core/i18n-apply.js (après le chargement

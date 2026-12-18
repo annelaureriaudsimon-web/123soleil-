@@ -41,7 +41,6 @@
            box-shadow:0 4px 0 var(--edge), inset 0 -3px 0 rgba(0,0,0,.14); }
   .round:active { transform:translateY(3px); box-shadow:0 1px 0 var(--edge), inset 0 -3px 0 rgba(0,0,0,.14); }
   #mute { top:calc(env(safe-area-inset-top,0px) + 10px); }
-  #voice { top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + var(--pr,0px) + 68px); }
   .round.off { filter:saturate(.35) brightness(.95); }
   .round.off::after { content:''; position:absolute; left:8px; right:8px; top:50%; height:4px; margin-top:-2px; background:#FF4D6D;
                       border:1.5px solid var(--edge); border-radius:3px; transform:rotate(-40deg); }
@@ -132,21 +131,31 @@
   #home .row .hbtn small { font-size:11.5px; }
   #home .row .hbtn b { white-space:nowrap; }
   #home .row .hbtn.noico .bi { display:none; }   /* trop serré : l'icône s'efface (js/ui/home.js, fitRow) */
-  .dcard { --edge:#7A3B00; color:#fff; background:linear-gradient(180deg,#FFB547,#FF8A00); border:3px solid var(--edge); border-radius:20px;
-           box-shadow:0 6px 0 var(--edge), inset 0 3px 0 rgba(255,255,255,.35); padding:8px 12px 10px; text-align:center; }
-  .dcard .t { font-weight:900; font-size:clamp(16px,4.6vmin,19px); }
-  .dcard .t { text-shadow:0 2px 0 var(--edge),1.5px 0 0 var(--edge),-1.5px 0 0 var(--edge),0 -1.5px 0 var(--edge); }
-  .dcard .r { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px 8px; margin-top:5px; }
-  .dcard .c { font-weight:800; font-size:12.5px; color:#fff; font-variant-numeric:tabular-nums; background:rgba(122,59,0,.35); border-radius:99px; padding:2px 9px; }
+  /* v3.2 : les niveaux en grand, sous « JOUER » (le défi du jour a été retiré) : les étoiles, et une pastille par monde */
+  .hbtn.levels { flex-wrap:wrap; row-gap:7px; padding:9px 12px 11px 9px; }
+  .hbtn.levels .bt { flex:1 1 auto; }
+  .hbtn.levels b { font-size:clamp(20px,5.6vmin,25px); letter-spacing:.02em; }
+  .hbtn.levels small { font-size:13.5px; }
+  .hbtn.levels .wchips { flex:1 0 100%; display:flex; gap:6px; }
+  .hbtn.levels .wc { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:4px; padding:4px 4px 5px;
+                     border-radius:12px; background:rgba(20,26,110,.34); font-size:13px; font-weight:900; color:#fff; white-space:nowrap;
+                     font-variant-numeric:tabular-nums; text-shadow:0 1.5px 0 var(--edge); }
+  .hbtn.levels .wc .e { font-size:17px; line-height:1; text-shadow:none; }
+  .hbtn.levels .wc.lock { background:rgba(20,26,110,.18); }
+  .hbtn.levels .wc.lock .e { opacity:.5; }
+  .hbtn.levels .wc .ico { width:15px; height:15px; }
   .rules { --edge:#141A6E; text-align:center; color:#fff; font-weight:800; font-size:13px;
            text-shadow:0 2px 0 var(--edge),2px 0 0 var(--edge),-2px 0 0 var(--edge),0 -2px 0 var(--edge); }
-  @media (max-height:720px) { #home.done .rules { display:none; } }
+  @media (max-height:720px) { #home .rules { display:none; } }
   @media (max-height:700px) and (orientation:portrait) {   /* petits téléphones : boutons plus bas, le logo garde de la place */
     #home { gap:9px; }
     .hbtn.main { padding:7px 12px 9px 8px; }
     .hbtn.main .bi { width:46px; height:46px; font-size:27px; }
     .hbtn.main b { font-size:clamp(21px,6vmin,26px); }
     .hbtn .bi { width:34px; height:34px; font-size:20px; }
+    .hbtn.levels { row-gap:5px; padding:7px 10px 9px 8px; }
+    .hbtn.levels b { font-size:clamp(18px,5vmin,22px); }
+    .hbtn.levels .wc { padding:2px 3px 3px; }
     #home .row .hbtn { flex-direction:row; text-align:left; gap:7px; padding:7px 8px 9px 7px; }
     #home .row .hbtn .bi { width:30px; height:30px; font-size:17px; }
     #home .row .hbtn .bt { text-align:left; }
@@ -163,9 +172,12 @@
     #home.side .row .hbtn .bi { width:30px; height:30px; font-size:17px; }
     #home.side .row .hbtn .bt { text-align:left; }
     #home.side .row .hbtn small { display:none; }
+    #home.side .hbtn.levels { row-gap:4px; padding:6px 10px 8px 8px; }
+    #home.side .hbtn.levels b { font-size:clamp(17px,5vmin,21px); }
+    #home.side .hbtn.levels .wc { padding:2px 3px 3px; font-size:12px; }
   }
   #homeBtn { top:calc(env(safe-area-inset-top,0px) + 68px); }
-  #pauseBtn { top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + var(--pr,0px) + 68px); }   /* à la place de 🗣️ pendant la partie */
+  #pauseBtn { top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + var(--pr,0px) + 68px); }   /* à côté du bouton son pendant la partie */
 
   /* Fin de match à 2 joueurs */
   #duoEnd { position:fixed; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%) scale(.85); opacity:0; visibility:hidden;
@@ -365,10 +377,12 @@ body.pill-zone #meta { left:calc(env(safe-area-inset-left,0px) + 66px); max-widt
 #home, .lvcard, #over, #duoEnd, #pause .pcard, #langCard .lcard, #panel .sheet, #meta, #toast, #trialTag, .round { zoom:var(--uiz,1); }
 #panel .sheet { max-height:calc(100% / var(--uiz,1)); }
 
-/* Choix de la langue (v2.4, js/ui/lang.js) : un bouton rond « FR » sur l'accueil, puis une carte avec les 6 langues,
-   chacune écrite dans sa propre langue (pas de drapeaux) */
-#langBtn { top:calc(env(safe-area-inset-top,0px) + 68px); right:calc(env(safe-area-inset-right,0px) + var(--pr,0px) + 68px);
-           font-size:17px; font-weight:900; letter-spacing:.02em; }
+/* Choix de la langue (v2.4, js/ui/lang.js) : un bouton rond sur l'accueil, puis une carte avec les 6 langues.
+   v3.2 : des drapeaux (dessinés en SVG), avec le nom de la langue dessous, écrit dans sa propre langue */
+#langBtn { top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + var(--pr,0px) + 68px);
+           font-size:17px; font-weight:900; letter-spacing:.02em; overflow:hidden; }
+#langBtn .flag { width:34px; height:34px; border-radius:50%; object-fit:cover; display:block; pointer-events:none;
+                 box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 0 0 4px rgba(20,26,110,.35); }
 #langCard { position:fixed; inset:0; z-index:7; display:flex; align-items:center; justify-content:center; background:rgba(15,15,40,.5);
             padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px); }
 #langCard.hide { display:none; }
@@ -376,5 +390,9 @@ body.pill-zone #meta { left:calc(env(safe-area-inset-left,0px) + 66px); max-widt
          background:linear-gradient(180deg,#4B57F7 0%,#3440D8 55%,#2A35C2 100%); border:4px solid var(--edge);
          box-shadow:0 7px 0 var(--edge), 0 16px 34px rgba(0,0,0,.28), inset 0 3px 0 rgba(255,255,255,.28); animation:pausePop .25s cubic-bezier(.2,1.6,.4,1); }
 #langCard .ttl { font-weight:900; font-size:28px; line-height:1.2; text-shadow:0 3px 0 var(--edge),2px 0 0 var(--edge),-2px 0 0 var(--edge),0 -2px 0 var(--edge); }
-#langCard .lbtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+#langCard .lbtns { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+#langCard .btn.lflag { flex-direction:column; gap:6px; font-size:15px; padding:9px 4px 10px; min-width:0; }
+#langCard .btn.lflag span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#langCard .flag { width:min(64px,100%); aspect-ratio:3/2; height:auto; border-radius:7px; object-fit:cover; display:block; pointer-events:none;
+                  box-shadow:0 0 0 2px rgba(20,26,110,.55), 0 3px 0 rgba(20,26,110,.35); }
 #langCard .btn { justify-content:center; width:100%; font-size:18px; padding:10px 10px 11px; border-radius:18px; pointer-events:auto; opacity:1; }

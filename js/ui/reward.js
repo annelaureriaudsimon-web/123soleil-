@@ -108,14 +108,14 @@ handlers.double = {
 // ---------- 3. Essayer une tenue : portée pour la PROCHAINE partie seulement (un niveau ou une course) ----------
 // S.trial = { id, state: 'ready' (en attente) | 'on' (pendant la partie) }. Jamais enregistré : un rechargement l'oublie.
 S.trial = null;
-function wornOutfit() {                            // la tenue dessinée : l'essai s'il y en a un (sauf défi du jour et 2 joueurs)
+function wornOutfit() {                            // la tenue dessinée : l'essai s'il y en a un (sauf en 2 joueurs)
   const t = S.trial;
   if (!t) return S.outfit;
   if (t.state === 'on') return t.id;
-  if (S.state === 'duo' || (S.mode === 'daily' && S.state !== 'title' && S.state !== 'map')) return S.outfit;
+  if (S.state === 'duo') return S.outfit;
   return t.id;
 }
-const trialEligible = () => S.mode !== 'daily' && S.mode !== 'duo';
+const trialEligible = () => S.mode !== 'duo';
 function trialBegin() {                            // une partie commence (niveau ou course libre)
   if (S.trial && S.trial.state === 'ready' && trialEligible()) S.trial.state = 'on';
   syncTrialTag();

@@ -3,7 +3,7 @@
 'use strict';
 const { ACC, CAM_BACK, DEC, DUO_FINISH, DUO_INTRO, DUO_LANE, DUO_RESPAWN, DUO_WIN, FAR, FONT, INK, PATH_W,
   RET_DUR, V_EPS, VMAX0, L, OUTFITS, $, clamp, css, esc, finePointer, lerp, mix, vibrate, mulberry32, pal, Sound,
-  SAY, Voice, Lt, over, safe, duoPtr, newRunner, newWatcher, randomSeed, setRunSeed, updateWatcher, confetti,
+  Lt, over, safe, duoPtr, newRunner, newWatcher, randomSeed, setRunSeed, updateWatcher, confetti,
   popup, smokeAt, fit, otext, otextC, rrp, yAt, drawRunnerFig, drawBanner, toast, refreshUI } = S;   // déjà chargés
 
 $('rematch').addEventListener('click', e => { e.stopPropagation(); Sound.unlock(); $('rematch').blur(); rematch(); });
@@ -125,7 +125,6 @@ function duoCaught(r, why) {                       // pas éliminé : l'autre co
   r.resp = DUO_RESPAWN; r.burnT = 0; r.sizzled = false; r.v = 0; r.pressed = false;
   S.watcher.angryUntil = S.gtime + 1.1;
   Sound.busted(); vibrate(50);
-  Voice.quip(SAY.grilled, S.watcher.type === 'moon');
   const p = racerScreen(r), t = L.burnt(L.pName[r.i]);
   const x = r.i ? clamp(p.x, S.W * 0.62, S.W * 0.84) : clamp(p.x, S.W * 0.16, S.W * 0.38);
   popup(t, x, clamp(p.y - p.sc * 2.2, Lt.hy + 30, S.H * 0.75), '#FF7A3D', fit(t, Math.min(Lt.U * 0.07, 36), S.W * 0.46), 1.3);

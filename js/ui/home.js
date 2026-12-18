@@ -1,7 +1,7 @@
 /* js/ui/home.js — Écran d’accueil */
 (function (S) {
 'use strict';
-const { L, $, esc, dailyState, DAY, missionsDone, streakAlive, todayNumber, untilMidnight, Sound, Lt, over,
+const { L, $, esc, DAY, missionsDone, streakAlive, todayNumber, Sound, Lt, over,
   newRunner, newWatcher, rankIndex, rankLabel, startRun, canAfford, releaseAll, icon, setIcon } = S;   // déjà chargés
 
 // Le contenu d'un gros bouton de l'accueil : une pastille ronde avec l'icône, le titre, et une petite ligne dessous
@@ -35,17 +35,16 @@ function refreshUI() {
   $('dot1').classList.toggle('hide', !dot); $('dot2').classList.toggle('hide', !dot);
 }
 function renderHome() {
-  const d = dailyState(), box = $('dailyBox');
-  $('home').classList.toggle('done', !!d);
-  if (!d) {                                        // pas encore joué : le gros bouton du défi
-    box.innerHTML = `<button id="dailyBtn" class="hbtn daily c-orange" type="button">${hb('sun', L.dailyBtn(DAY), L.dailyHint)}</button>`;
-  } else {                                         // déjà joué : résultat et compte à rebours
-    box.innerHTML = `<div class="dcard"><div class="t">${esc(d.done ? L.dailyDone(DAY, d.dist) : L.dailyLost(DAY))}</div>`
-                  + `<div class="r"><span class="c" id="countdown">${esc(L.nextIn(untilMidnight()))}</span></div></div>`;
-  }
   const cont = S.Onboard.contLevel(), cw = S.WORLDS.find(w => w.id === cont.world) || S.WORLDS[0];   // un appui : on reprend là où on en était
   $('contBtn').innerHTML = hb('play', S.Onboard.started() ? L.contBtn : L.playBtn, L.contHint(cont.num, S.tr(cw.name)));
-  $('lvBtn').innerHTML = hb('grid', L.levelsShort, `★ ${S.Levels.totalStars()}/${S.Levels.maxStars()}`);   // les autres modes, plus petits
+  // v3.2 : les niveaux, en grand sous « JOUER » : les étoiles, et chaque monde avec les siennes (ou un cadenas)
+  const tot = S.Levels.totalStars(), max = S.Levels.maxStars();
+  const chips = S.WORLDS.filter(w => !w.soon).map(w => S.Levels.worldOpen(w)
+    ? `<span class="wc"><span class="e">${w.emoji}</span>${S.Levels.worldStars(w)}/${w.levels.length * 3}</span>`
+    : `<span class="wc lock"><span class="e">${w.emoji}</span>${icon('lock')}</span>`).join('');
+  $('lvBtn').innerHTML = hb('grid', L.levelsShort, `★ ${tot}/${max}`) + `<span class="wchips" aria-hidden="true">${chips}</span>`;
+  $('lvBtn').setAttribute('aria-label', `${L.levelsShort} · ★ ${tot}/${max}`);
+  // les autres modes, plus petits
   $('freeBtn').innerHTML = hb('infinity', L.endlessShort, L.freeHint);
   $('duoBtn').innerHTML = hb('duo', L.duoBtn, L.duoHint);
   $('rules').textContent = L.rules;
@@ -58,7 +57,7 @@ function layoutHome() {                            // boutons en bas (portrait) 
   fitRow();
   Lt.homeTop = side ? 0 : el.getBoundingClientRect().top;   // le titre se cale au-dessus
 }
-// Les 3 petits boutons (Niveaux, Infini, 2 joueurs) : le texte doit TOUJOURS tenir dans le bouton, à toutes les
+// Les petits boutons (v3.2 : Infini, 2 joueurs) : le texte doit TOUJOURS tenir dans le bouton, à toutes les
 // tailles et dans toutes les langues. On réduit d'abord la taille du texte ; si ça ne suffit pas, l'icône s'efface.
 const FIT_MIN = 12;                                // px : taille de texte la plus petite acceptée
 function fitRow() {
@@ -80,7 +79,7 @@ function fitRow() {
 window.addEventListener('resize', () => { if (!$('home').classList.contains('hide')) fitRow(); });
 function goHome() {
   if (S.state === 'level' && S.Levels.m) { S.Levels.toMap(); return; }   // 🏠 pendant un niveau : retour à la carte
-  if (todayNumber() !== DAY) { location.reload(); return; }   // minuit est passé : nouveau défi
+  if (todayNumber() !== DAY) { location.reload(); return; }   // minuit est passé : nouvelles missions du jour
   S.Levels.cleanup(); S.mapKeys = false;                       // on quitte proprement le mode Niveaux
   S.trialEnd();                                                // une tenue d'essai ne dure qu'une partie
   S.state = 'title'; S.mode = 'free'; S.duo = null;
@@ -100,7 +99,6 @@ $('home').addEventListener('click', e => {
   e.stopPropagation(); Sound.unlock(); b.blur();
   if (b.id === 'contBtn') S.Levels.open(S.Onboard.contLevel().id, false);   // la carte d'intro du niveau, tout de suite
   else if (b.id === 'lvBtn') S.WorldMap.open();
-  else if (b.id === 'dailyBtn') startRun('daily');
   else if (b.id === 'freeBtn') startRun('free');
   else if (b.id === 'duoBtn') S.startDuo();
 });
@@ -110,12 +108,10 @@ setIcon('homeBtn', 'home'); setIcon('homeBtn2', 'home');
   $(id).addEventListener('pointerdown', e => e.stopPropagation());
 });
 S.homeTick = 0;
-function tickHome() {                              // compte à rebours (et nouveau défi à minuit), appelé par la boucle de jeu
-  if (S.state !== 'title' || S.gtime - S.homeTick < 0.25) return;
+function tickHome() {                              // minuit passé sur l'accueil : nouvelles missions du jour (appelé par la boucle)
+  if (S.state !== 'title' || S.gtime - S.homeTick < 1) return;
   S.homeTick = S.gtime;
-  if (todayNumber() !== DAY) { location.reload(); return; }
-  const el = $('countdown');
-  if (el) { const t = L.nextIn(untilMidnight()); if (el.textContent !== t) el.textContent = t; }
+  if (todayNumber() !== DAY) location.reload();
 }
 
 Object.assign(S, { refreshUI, renderHome, layoutHome, goHome, tickHome });
