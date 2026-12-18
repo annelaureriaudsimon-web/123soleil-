@@ -25,6 +25,8 @@ SHOTS = [
   ('carre_piege',      512, 512, 2, 'race', 'w1-3',  'trap'),
   ('paysage_titre',    960, 540, 2, 'title', None,   'title'),
   ('paysage_course',   960, 540, 2, 'race', 'w2-6',  'run'),
+  ('paysage_regard',   960, 540, 2, 'race', 'w1-5',  'look'),   # v3.1 : avec paysage_course, les 3 captures de vraie
+  ('paysage_piege',    960, 540, 2, 'race', 'w3-4',  'trap'),   # partie du formulaire de Poki (la cour, le parc, la plage)
   ('portrait_titre',   540, 960, 2, 'title', None,   'title'),
   ('portrait_regard',  540, 960, 2, 'race', 'w2-3',  'look'),
 ]

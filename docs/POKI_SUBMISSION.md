@@ -1,4 +1,4 @@
-# Envoyer le jeu à Poki : tout ce qu'il faut (v2.7)
+# Envoyer le jeu à Poki : tout ce qu'il faut (v3.1)
 
 Ce dossier contient ce que Poki demande au moment de proposer le jeu : le titre, les descriptions, les commandes,
 les catégories, les images, la vidéo et la liste des règles à respecter. Les textes en anglais sont prêts à copier
@@ -102,6 +102,7 @@ python3 tools/thumbnails/make.py --video     # + miniature animée .mp4
 | `carre_piege.png` | 1024×1024 | Le mot piège rayé : montre l'idée du jeu, mais il y a du texte. |
 | `carre_titre.png` / `carre_sans_titre.png` | 1024×1024 | L'accueil avec / sans le logo. |
 | `paysage_titre.png`, `paysage_course.png` | 1920×1080 | Si Poki demande un format large (bannière). |
+| `paysage_regard.png`, `paysage_piege.png` (v3.1) | 1920×1080 | Avec `paysage_course.png` : les **3 captures de vraie partie** du formulaire de Poki (la cour, le parc, la plage). |
 | `portrait_titre.png`, `portrait_regard.png` | 1080×1920 | Si Poki demande un format vertical. |
 | `miniature_animee_1080.mp4` | 1080×1080, 60 i/s, 5 s | La **miniature animée** (obligatoire avant la sortie mondiale) : le boss compte, un mot piège, il se retourne. |
 
@@ -187,18 +188,44 @@ D'après sdk.poki.com/requirements et les autres pages pour les développeurs (n
 | Miniature animée 1080×1080, ≥ 50 i/s, 4–6 s, .mp4 | ✅ | `make.py --video` |
 | Daltoniens : jamais une information donnée par la couleur seule | ✅ | Étoile « POW » derrière le vrai signal, mot piège rayé, étoiles vides plus petites (test 28) |
 | Qualité d'image qui s'adapte aux appareils lents | ✅ | Automatique, + réglage dans le menu pause (test 27) ; même partie à 30, 60 ou 120 images/s (test 26) |
+| v3.1 — Chargement initial léger (la 3D après `gameLoadingFinished`) | ✅ | 353 Ko compressés au démarrage au lieu de 774 (build : « La 3D est téléchargée après le démarrage » ; test 32) |
+| v3.1 — Commandes tactiles sur les tablettes | ✅ | Test 32 (1024×768 et 768×1024 tactiles : la main et « Touche… », pas le clavier) |
+| v3.1 — Tutoriel visuel | ✅ | Test 32 (1re visite : la main + « MAINTIENS », qui s'en va dès qu'on maintient) |
+| v3.1 — Intros passables | ✅ | Test 32 (la cinématique du boss se passe d'un appui) |
+| v3.1 — Page GitHub sans SDK Poki (pas d'alerte « Unauthorized Game Hosting ») | ✅ | Test 32 |
 
 ---
 
 ## 8. À faire par toi
 
-1. **Créer ton compte** sur Poki for Developers (gratuit) et ton jeu dedans.
-2. **Choisir le titre** (section 1) et le mettre dans `GAME_TITLE` (`js/core/config.js`) si ce n'est pas « Red Light Sun ».
-3. Lancer `node tools/build-poki.js` → il doit dire « TOUT EST OK » ; envoyer `dist/soleil-poki.zip` sur Poki.
-4. Faire la **liste du Poki Inspector** (`docs/POKI_INTEGRATION.md`, section 10) sur ton téléphone et ton PC.
-5. Lancer `python3 tools/thumbnails/make.py --video`, choisir la miniature (conseil : `carre_regard.png`) et l'envoyer
+**v3.1 — comment on entre chez Poki aujourd'hui** : Poki for Developers est en accès limité. On ne crée pas son
+compte soi-même : on **propose le jeu** avec le formulaire <https://developers.poki.com/guide/share> (« Apply now »),
+puis Poki recontacte les jeux qui lui plaisent (il juge la qualité, surtout la prise en main et la boucle de jeu,
+et le bon fonctionnement sur téléphone et ordinateur). Ce que demande le formulaire, et quoi y mettre :
+
+| Champ | Quoi mettre |
+|---|---|
+| Nom, e-mail, studio, société enregistrée, pays, taille de l'équipe | À toi de remplir (« Just me » pour l'équipe) |
+| Plateformes déjà utilisées | « Web / browser » (la page GitHub) ou « This is our first game » |
+| Titre, description | Section 1 (`GAME_TITLE`) et la description courte de la section 2 |
+| Moteur | « Custom engine / framework » (JavaScript et canvas, three.js pour les personnages). Poki apprécie qu'on dise les outils d'IA utilisés (décor 3D : Meshy ; aide au code : Claude) : <https://sdk.poki.com/working-with-ai> |
+| Build jouable | « Playable browser build » + le lien de la page GitHub (jouable sans connexion) |
+| 3 captures d'écran de vraie partie (PNG/JPEG/WebP, 5 Mo max) | `paysage_course.png`, `paysage_regard.png`, `paysage_piege.png` (section 5, trois mondes) |
+| Pourquoi Poki | Le jeu de la cour de récré que tout le monde connaît, en un seul bouton, pour toute la famille, en 6 langues, avec un mode 2 joueurs sur le même écran |
+| Déjà sorti ailleurs ? | Honnêtement : seulement la page de test GitHub (gratuite, sans pub). Si Poki demande l'exclusivité web, il faudra la retirer (voir 2. ci-dessous) |
+| Content & Brand Guidelines | À lire et cocher |
+
+Ensuite, si Poki dit oui :
+
+1. **Exclusivité** : Poki préfère les jeux qu'on ne trouve que chez lui sur le web. Le jeu est aujourd'hui public sur
+   GitHub Pages : si Poki le demande, retire la page (GitHub → Settings → Pages) ou rends le dépôt privé.
+2. **Créer ton jeu** dans Poki for Developers (l'accès arrive avec la réponse de Poki).
+3. **Choisir le titre** (section 1) et le mettre dans `GAME_TITLE` (`js/core/config.js`) si ce n'est pas « Red Light Sun ».
+4. Lancer `node tools/build-poki.js` → il doit dire « TOUT EST OK » ; envoyer `dist/soleil-poki.zip` sur Poki.
+5. Faire la **liste du Poki Inspector** (`docs/POKI_INTEGRATION.md`, section 10) sur ton téléphone et ton PC.
+6. Lancer `python3 tools/thumbnails/make.py --video` (à refaire : le décor du monde 1 a changé en v3.0), choisir la miniature (conseil : `carre_regard.png`) et l'envoyer
    avec la vidéo.
-6. Copier les descriptions, les commandes et les catégories (sections 2 à 4).
-7. Si possible, faire relire les traductions incertaines (section 6) par quelqu'un qui parle la langue.
-8. Pendant la « Web Fit Test » de Poki : regarder les chiffres (temps de jeu, joueurs qui reviennent) et me les
+7. Copier les descriptions, les commandes et les catégories (sections 2 à 4).
+8. Si possible, faire relire les traductions incertaines (section 6) par quelqu'un qui parle la langue.
+9. Pendant la « Web Fit Test » de Poki : regarder les chiffres (temps de jeu, joueurs qui reviennent) et me les
    envoyer, pour savoir quoi améliorer ensuite.
