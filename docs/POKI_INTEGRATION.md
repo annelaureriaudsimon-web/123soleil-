@@ -17,7 +17,7 @@ n'envoie un événement que quand la réponse change. Un événement ne peut don
 
 | Mode | En jeu quand… |
 |---|---|
-| Course infinie et défi du jour | `S.state === 'play'` (la course a démarré sur un appui) |
+| Course infinie | `S.state === 'play'` (la course a démarré sur un appui) |
 | Niveaux | `S.Levels.phase === 'play'` (après l'appui sur la carte d'intro, ou après la cinématique du boss) |
 | 2 joueurs | `S.duo.phase === 'play'` (après « GO ! » de chaque manche) |
 
@@ -40,7 +40,7 @@ même quand l'onglet est caché et que les images s'arrêtent).
 | `init()` réussit, échoue, ou 2,5 s passent | — | `gameLoadingFinished()` (une seule fois) |
 | 1re visite | Directement le niveau 1, en « prêt » (main animée) | aucun |
 | Joueur qui revient | Accueil : gros « Continuer – Niveau X » | aucun |
-| Casier, son, voix, langue, carte, onglets de monde | — | aucun |
+| Casier, son, langue, carte, onglets de monde | — | aucun |
 
 ### Mode Niveaux
 
@@ -81,15 +81,10 @@ même quand l'onglet est caché et que les images s'arrêtent).
 | Écran de fin : appui (= Rejouer) | **commercialBreak** → **gameplayStart** |
 | Écran de fin : casier, 🏠 | aucun |
 
-### Défi du jour
+### Défi du jour (retiré en v3.2)
 
-| Moment | Événement SDK |
-|---|---|
-| Accueil : « Défi du jour » | **gameplayStart** (pas de pub avant : une pub ne peut ni coûter ni donner un essai) |
-| Pause → Reprendre | **commercialBreak** → **gameplayStart** (l'essai continue, rien n'est recompté) |
-| Pause → Abandonner | aucun (l'essai était compté dès le départ, comme avant) |
-| GRILLÉ ! | **gameplayStop** |
-| Écran de fin : appui → accueil | aucun (il n'y a pas de « Rejouer » dans le défi) |
+Le défi du jour (un seul essai par jour, le même pour tout le monde) n'existe plus. v3.2 : sur l'accueil, un appui sur le
+décor (ou Espace) ouvre la carte d'intro du prochain niveau (comme « JOUER »), plus la course infinie.
 | Défi déjà joué | l'accueil montre le résultat, rien à lancer : aucun |
 
 ### 2 joueurs
@@ -112,7 +107,7 @@ même quand l'onglet est caché et que les images s'arrêtent).
 | Onglet caché / fenêtre quittée **pendant le jeu** | pause automatique → **gameplayStop** (une fois) |
 | Retour sur l'onglet | le menu pause attend : Reprendre → **commercialBreak** → **gameplayStart** |
 | Onglet caché hors du jeu | aucun (son coupé, c'est tout) |
-| Pendant une pub | rien ne bouge, son coupé (effets, musique du boss, voix), clavier et écran bloqués ; tout événement est ignoré (en rouge dans le debug) |
+| Pendant une pub | rien ne bouge, son coupé (effets, musique du boss, musique du jeu), clavier et écran bloqués ; tout événement est ignoré (en rouge dans le debug) |
 | Double tap très rapide sur Rejouer | un seul `commercialBreak` (le 2e appui est bloqué tant qu'elle n'a pas répondu) |
 
 ## 3. Schéma des états
@@ -133,7 +128,7 @@ même quand l'onglet est caché et que les images s'arrêtent).
      Reprendre│Recommencer        Rejouer│                Suivant│Rejouer
               ▼                          ▼                       ▼
       ┌──────────────── commercialBreak() : Poki décide s'il y a une pub ───────────────┐
-      │  pub : boucle figée · son coupé (effets + musique + voix) · entrées bloquées      │
+      │  pub : boucle figée · son coupé (effets + musiques)         · entrées bloquées      │
       │  après : son rétabli (sauf si le joueur l'avait coupé) · entrées rétablies        │
       └─────────────────────────────────────┬────────────────────────────────────────────┘
                                             ▼
@@ -189,7 +184,6 @@ Lecture : `mode` (`'sdk'` ou `'secours'`), `state` (`'chargement'`, `'arrêté'`
   jeu), jamais sous la pilule. En mode Niveaux et en 2 joueurs, il remplace 🏠 pendant la partie (le menu a
   « Carte » ou « Accueil ») : un appui par erreur ne fait plus quitter la partie.
 - **Menu** (style du jeu) : Reprendre · Recommencer (le niveau) · Carte (ou Accueil) · Son oui/non.
-  Défi du jour : pas de Recommencer (un seul essai) ; « Abandonner » à la place d'« Accueil ».
 - **Pause automatique** si l'onglet est caché ou si la fenêtre perd le focus pendant le jeu (pas pendant
   une pub : Poki prend le focus pour la montrer).
 - **Reprendre** : `commercialBreak()` puis `gameplayStart()`, puis **1 s de grâce** : le monde reste figé,
@@ -223,7 +217,7 @@ sont à droite).
 | En-tête et onglets des mondes (carte) | x = 6 / 14 | x = 62 / 70 |
 
 **Si la pilule est à droite** (`PILL.side = 'right'`) : rien ne bouge à gauche ; c'est la colonne des
-boutons ronds du haut à droite (son, voix/pause, casier, accueil) qui se décale de 56 px vers la gauche
+boutons ronds du haut à droite (son, langue/pause, casier, accueil) qui se décale de 56 px vers la gauche
 (variable CSS `--pr`), ainsi que tout ce que le canvas dessine en haut à droite (place réservée aux boutons
 dans le HUD des niveaux et en 2 joueurs, étoiles de la course, compteur et onglets de la carte, panneau de
 fin en paysage). Les deux côtés sont testés (`test_poki.py`, test 16).
@@ -305,7 +299,7 @@ fichier est entier après le retrait du debug (un commentaire mal fermé avalera
    `commercialBreak`, `gameplayStart`. Carte → rien.
 10. **Course infinie** : lance-la → `gameplayStart` ; grillé → `gameplayStop` ; appui sur l'écran de fin →
     `commercialBreak`, `gameplayStart`. Ouvre et ferme le casier depuis l'écran de fin : aucun événement.
-11. **Défi du jour** : lance-le → `gameplayStart` (pas de pub avant). Pause → Reprendre : l'essai continue.
+11. **Accueil** (v3.2) : touche le décor ou appuie sur Espace → la carte d'intro du prochain niveau (pas la course infinie), aucun événement avant ton appui.
     Fin → accueil, aucun événement ; le défi est marqué joué et ne se relance pas.
 12. **2 joueurs** : rien pendant l'annonce, `gameplayStart` à « GO ! », `gameplayStop` à chaque fin de
     manche ; Revanche → `commercialBreak`.
@@ -326,7 +320,7 @@ fichier est entier après le retrait du debug (un commentaire mal fermé avalera
 20. **Vidéo fermée avant la fin** (si l'Inspector le permet) : aucune récompense, petit message « Vidéo
     indisponible », « Réessayer » marche toujours.
 21. **🎬 Continuer (course infinie)** : même chose sur l'écran de fin (« Rejouer » vert + « 🎬 Continuer »).
-    La distance, le record et le fantôme continuent. Pas de bouton 🎬 dans le défi du jour ni en 2 joueurs.
+    La distance, le record et le fantôme continuent. Pas de bouton 🎬 en 2 joueurs.
 22. **🎬 ×2 ⭐** : gagne un niveau pour la première fois (des ⭐ pour le casier) : « Suivant » (vert) + « 🎬 ×2 ⭐ ».
     Vidéo vue : le nombre double une fois, le bouton devient « ✓ Fait ».
 23. **🎬 Essayer une tenue** : casier → touche une tenue que tu n'as pas → fiche avec « Acheter » (vert) et
