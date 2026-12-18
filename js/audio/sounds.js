@@ -1,4 +1,7 @@
-/* js/audio/sounds.js — Sons 8-bit générés dans le navigateur (aucun fichier) */
+/* js/audio/sounds.js — Sons 8-bit générés dans le navigateur (aucun fichier)
+   v3.3.1 : les bruitages trop forts ont été baissés, mesurés un par un par rapport à la musique du jeu : au plus +5/+6 dB
+   pour ceux qu'on entend tout le temps (le chant, un saut, une étoile…), +8 dB pour les plus rares, +10 dB pour le rayon
+   qui grille (avant : le « 1, 2, 3 » +11 dB, « SOLEIL ! » +14, « LUNE ! » +19, le rayon +23). */
 (function (S) {
 'use strict';
 const { store } = S;   // déjà chargés
@@ -55,41 +58,41 @@ const Sound = {
     s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.05);
   },
   chant(ev, moon) {
-    if (ev.kind === 'num') this.tone(moon ? [262, 294, 330][ev.n] : [523, 587, 659][ev.n], 0.2, moon ? 'sine' : 'triangle', 0.24);
-    else if (moon) { this.tone(440, 0.55, 'sine', 0.3, 220); this.tone(660, 0.5, 'triangle', 0.08, 330); }
-    else { this.tone(1047, 0.32, 'square', 0.12); this.tone(523, 0.32, 'triangle', 0.16); }   // trigger et pièges : même son !
+    if (ev.kind === 'num') this.tone(moon ? [262, 294, 330][ev.n] : [523, 587, 659][ev.n], 0.2, moon ? 'sine' : 'triangle', moon ? 0.1 : 0.12);
+    else if (moon) { this.tone(440, 0.55, 'sine', 0.068, 220); this.tone(660, 0.5, 'triangle', 0.018, 330); }
+    else { this.tone(1047, 0.32, 'square', 0.048); this.tone(523, 0.32, 'triangle', 0.064); }   // trigger et pièges : même son !
   },
-  laugh() { [0, 0.11, 0.22].forEach((d, i) => this.tone(520 - i * 40, 0.09, 'square', 0.1, 760 - i * 60, d)); },
-  hmm() { this.tone(210, 0.4, 'triangle', 0.2, 175); },
-  hop() { this.tone(500, 0.14, 'square', 0.16, 1300); this.noise(0.15, 0.12, 'bandpass', 600, 2400, 1.2); },
+  laugh() { [0, 0.11, 0.22].forEach((d, i) => this.tone(520 - i * 40, 0.09, 'square', 0.07, 760 - i * 60, d)); },
+  hmm() { this.tone(210, 0.4, 'triangle', 0.1, 175); },
+  hop() { this.tone(500, 0.14, 'square', 0.1, 1300); this.noise(0.15, 0.076, 'bandpass', 600, 2400, 1.2); },
   whoosh(d) { this.noise(Math.max(0.2, d), 0.12, 'bandpass', 300, 2200, 1.2); },
   unwhoosh() { this.noise(0.25, 0.06, 'bandpass', 1800, 400, 1.2); },
-  heart() { this.tone(110, 0.12, 'triangle', 0.22, 70); this.tone(100, 0.1, 'triangle', 0.16, 65, 0.15); },
+  heart() { this.tone(110, 0.12, 'triangle', 0.156, 70); this.tone(100, 0.1, 'triangle', 0.113, 65, 0.15); },
   step() { this.noise(0.04, 0.05, 'highpass', 1800); },
   mud() { this.noise(0.09, 0.09, 'lowpass', 500, 200, 1); },
   ice() { this.noise(0.45, 0.06, 'highpass', 3500, 7000, 0.6); },
   skid() { this.noise(0.18, 0.1, 'bandpass', 900, 500, 0.8); },
-  ouf(k) { const b = 880 * Math.pow(1.06, Math.min(k, 8)); this.tone(b, 0.12, 'sine', 0.18); this.tone(b * 1.5, 0.18, 'sine', 0.16, 0, 0.08); },
+  ouf(k) { const b = 880 * Math.pow(1.06, Math.min(k, 8)); this.tone(b, 0.12, 'sine', 0.08); this.tone(b * 1.5, 0.18, 'sine', 0.072, 0, 0.08); },
   star() { this.tone(1568, 0.08, 'sine', 0.08); },
   busted() { this.tone(1200, 0.25, 'square', 0.1, 300); },
-  sizzle() { this.noise(0.9, 0.3, 'highpass', 2500, 6000, 0.7); this.tone(180, 0.5, 'sawtooth', 0.2, 50); },
-  record() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.18, 0, i * 0.08)); },
-  mission() { [659, 831, 988, 1319].forEach((f, i) => this.tone(f, 0.16, 'square', 0.08, 0, i * 0.07)); },
+  sizzle() { this.noise(0.9, 0.058, 'highpass', 2500, 6000, 0.7); this.tone(180, 0.5, 'sawtooth', 0.039, 50); },
+  record() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.08, 0, i * 0.08)); },
+  mission() { [659, 831, 988, 1319].forEach((f, i) => this.tone(f, 0.16, 'square', 0.053, 0, i * 0.07)); },
   boss() { for (let i = 0; i < 9; i++) this.noise(0.06, 0.16, 'bandpass', 180, 0, 1.5, i * 0.055); this.tone(98, 0.7, 'sawtooth', 0.1, 196, 0.45); },
-  phase() { this.tone(660, 0.3, 'sine', 0.15); this.tone(990, 0.4, 'sine', 0.12, 0, 0.12); },
+  phase() { this.tone(660, 0.3, 'sine', 0.08); this.tone(990, 0.4, 'sine', 0.063, 0, 0.12); },
   swap() { this.noise(1.0, 0.06, 'lowpass', 600, 200, 0.7); },
-  buy() { [784, 1047, 1568].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.15, 0, i * 0.08)); },
+  buy() { [784, 1047, 1568].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.09, 0, i * 0.08)); },
   nope() { this.tone(220, 0.18, 'square', 0.1, 160); },
   start() { this.tone(392, 0.1, 'triangle', 0.12); this.tone(523, 0.14, 'triangle', 0.12, 0, 0.07); },
   catchStar(big) {                               // étoile attrapée : petit arpège qui brille
-    (big ? [784, 988, 1175, 1568, 1976] : [988, 1319, 1760]).forEach((f, i) => this.tone(f, 0.13, 'sine', big ? 0.16 : 0.13, 0, i * 0.05));
+    (big ? [784, 988, 1175, 1568, 1976] : [988, 1319, 1760]).forEach((f, i) => this.tone(f, 0.13, 'sine', 0.065, 0, i * 0.05));
   },
-  doubled() { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.16, 'square', 0.07, 0, i * 0.06)); },
+  doubled() { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.16, 'square', 0.048, 0, i * 0.06)); },
   poof() { this.noise(0.25, 0.08, 'bandpass', 1300, 300, 0.9); },
   cloud() { this.noise(1.0, 0.05, 'lowpass', 520, 180, 0.6); },
-  hat() { this.tone(500, 0.22, 'sine', 0.16, 1300); this.tone(1300, 0.25, 'sine', 0.12, 700, 0.2); },   // v2.5 : le chapeau du Soleil Vacancier (sifflet)
-  pompom() { this.tone(330, 0.16, 'sine', 0.18, 660); this.tone(660, 0.2, 'triangle', 0.12, 990, 0.12); this.noise(0.2, 0.06, 'lowpass', 900, 300, 0.8, 0.1); },   // v2.6 : le bonnet du Soleil des Neiges (« boing » de pompon, puis un souffle de neige)
-  shout() { this.tone(620, 0.1, 'square', 0.1, 820); this.tone(840, 0.16, 'square', 0.1, 1050, 0.11); this.noise(0.12, 0.05, 'bandpass', 1500, 2200, 2, 0.02); },   // v2.5 : « VAS-Y ! »
+  hat() { this.tone(500, 0.22, 'sine', 0.096, 1300); this.tone(1300, 0.25, 'sine', 0.072, 700, 0.2); },   // v2.5 : le chapeau du Soleil Vacancier (sifflet)
+  pompom() { this.tone(330, 0.16, 'sine', 0.13, 660); this.tone(660, 0.2, 'triangle', 0.088, 990, 0.12); this.noise(0.2, 0.044, 'lowpass', 900, 300, 0.8, 0.1); },   // v2.6 : le bonnet du Soleil des Neiges (« boing » de pompon, puis un souffle de neige)
+  shout() { this.tone(620, 0.1, 'square', 0.07, 820); this.tone(840, 0.16, 'square', 0.07, 1050, 0.11); this.noise(0.12, 0.035, 'bandpass', 1500, 2200, 2, 0.02); },   // v2.5 : « VAS-Y ! »
   stampede() { for (let i = 0; i < 9; i++) this.noise(0.06, 0.18, 'lowpass', 260, 0, 1.2, i * 0.045); },   // v2.5 : le troupeau qui démarre
   plane() {                                      // v2.5 : l'avion menteur, « brrr » d'hélice qui arrive puis s'en va
     for (let i = 0; i < 14; i++) this.noise(0.13, 0.055 * (1 - Math.abs(i - 7) / 8), 'bandpass', 330 - i * 6, 0, 5, i * 0.19);

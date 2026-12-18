@@ -1,5 +1,22 @@
 # Journal des versions
 
+## v3.3.1 — des bruitages moins forts, une musique qui baisse moins pendant le chant
+
+La demande : les bruitages du « 1, 2, 3 » (et d'autres) sont particulièrement forts.
+- **Mesuré** : chaque bruitage joué seul, et comparé à la musique du jeu (sa force « M », sur 0,4 s, en LUFS). Avant : le
+  « 1, 2, 3 » était 11 dB au-dessus de la musique, « SOLEIL ! » (et les pièges, même son) 14 dB, « LUNE ! » (la nuit)
+  19 dB, le rayon qui grille 23 dB. Et la musique baissait de 9 dB pendant le chant : chaque bip ressortait de 20 dB.
+- **Baissés** (`js/audio/sounds.js`), seulement ceux qui dépassaient : au plus **+5/+6 dB** pour ceux qu'on entend tout le
+  temps (le « 1, 2, 3 » : +5 ; « SOLEIL ! » : +6,5 ; « LUNE ! » : +7 ; le cœur pendant que le soleil regarde, le saut, le
+  « ouf », les étoiles, le rire, « VAS-Y ! »), au plus **+8 dB** pour les plus rares (record, mission, achat, boss, chapeau,
+  pompon…), **+10 dB** pour le rayon qui grille (avec sa secousse, son flash et sa vibration). Les sons déjà discrets (les
+  pas, le vent, l'avion, le troupeau…) ne changent pas.
+- **Pendant le chant**, la musique du jeu et celles des boss ne baissent plus que de **4 dB** (avant : 9) : le chant reste
+  bien net (environ 9 dB au-dessus) sans que la musique disparaisse à chaque fois.
+- Tests : **test 35** (chaque son joué seul et mesuré avec le filtre de la norme EBU R128 : le chant entre +2 et +8 dB au-
+  dessus de la musique, aucun autre au-dessus de +10,5 dB, les musiques baissent d'environ 4 dB pendant le chant ; avec les
+  anciens réglages, les deux premières vérifications échouent). Version des fichiers : `?v=3.3.1`.
+
 ## v3.3 — la musique du jeu : « Soleil en récré », jouée par le code
 
 La demande : mettre dans le jeu la musique 8-bit composée pour lui (écoutée et validée en MP3), à la place de la voix.
