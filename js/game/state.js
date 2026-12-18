@@ -19,7 +19,7 @@ S.shake = 0, S.flash = 0, S.timeScale = 1, S.lookAmt = 0;
 S.tutorial = false, S.cycleN = 0;
 S.RS = newRunStats(), S.combo = 0, S.runStars = 0, S.lastStar50 = 0, S.trapWatch = null;
 S.ghostRec = [], S.ghostAlive = false, S.ghostLast = null;
-S.mode = 'free';                           // 'daily' (défi du jour), 'free' (partie libre) ou 'duo' (2 joueurs)
+S.mode = 'free';                           // 'free' (course infinie), 'duo' (2 joueurs), 'map' ou un niveau
 S.runSeed = SEED, S.seedF = 0;               // graine de la partie : utilisée par le chant ET par les plaques de terrain
 S.duo = null, S.duoCam = 0;                  // mode 2 joueurs
 const duoPtr = new Map();                    // doigt (pointerId) → joueur 0 ou 1
@@ -39,7 +39,7 @@ function newWatcher() {
            text: '', textKind: '', textT: 0, textFadeT: 0, revealed: false, eyeX: 0, eyeY: 0.15, lid: 0, angry: false,
            chant: null, evI: 0, swapTo: 'sun', beat: 0, R: null, faux: false, second: false, retTo: 0, peekDur: 0, spotted: false,
            boss: 0, trapsThisChant: 0, angryUntil: 0, peekPlan: 0, spotAt: 0,
-           vI: 0, preSaid: false, hopSaid: false, starTried: false, cloud: false, cloudDir: 1, rest: 0 };
+           starTried: false, cloud: false, cloudDir: 1, rest: 0 };
 }
 window.addEventListener('resize', resize);
 const anyMoving = () => (S.mode === 'duo' && S.duo ? S.duo.racers.some(r => r.resp <= 0 && r.v > V_EPS) : S.runner.v > V_EPS);

@@ -4,7 +4,7 @@
 'use strict';
 const { BOSS_LEAD, CLOUD_P, DIFF_SCALE, DUO_D, DUO_FAUX, DUO_TRAPS, DUO_TURN, FIRST_TRAP_CYCLE, OVER_LEN,
   OVER_START, PHASE_LEN, PRESSURE, TURN_MIN, TURN0, UNLOCK, LIE_P, VMAX_CAP, VMAX_STEP, VMAX0, L, MOON_TRAPS, SUN_TRAPS,
-  lerp, smooth, vibrate, mulberry32, mixSeed, Sound, SAY, Voice, Lt } = S;   // déjà chargés
+  lerp, smooth, vibrate, mulberry32, mixSeed, Sound, Lt } = S;   // déjà chargés
 // v2.5 — les faux signaux de la course infinie (même réglage que les niveaux : game/match.js)
 const LIE_NEED = { recount: 2.0, planeGo: 1.7 };   // après le début du mensonge, il regarde encore au moins ce temps (s)
 const PLANE_STOP = [0.2, 0.45];                    // l'avion « SOLEIL ! » : entre 0,2 s après « 1 » et 0,45 s avant le vrai mot
@@ -72,7 +72,7 @@ function startChant() {
     w.chant.trig += BOSS_LEAD;
   }
   w.evI = 0; w.state = 'chant'; w.t = 0; w.angry = false; w.second = false; w.spotted = false; w.trapsThisChant = 0;
-  w.vI = w.preSaid ? 1 : 0; w.preSaid = false; w.hopSaid = false; w.starTried = false;   // « Un… » déjà dit en avance ?
+  w.starTried = false;
   w.cloud = !isDuo && !w.boss && z >= UNLOCK.cloud && w.R[23] < CLOUD_P;   // dé du cycle : même nuage pour tout le monde
   w.cloudDir = S.cycleN % 2 ? 1 : -1;
   w.turnDur = isDuo ? DUO_TURN : Math.max(0.14, lerp(TURN0, TURN_MIN, D) - 0.05 * O) * (moon ? 1.3 : 1);
@@ -99,7 +99,6 @@ function startChant() {
   if (w.boss) {
     S.bossBanner = { t: 0, moon }; S.phaseTitle = null;
     Sound.boss(); vibrate(30);
-    Voice.quip(moon ? SAY.bossMoon : SAY.bossSun, moon);   // « Tu vas fondre… »
   }
 }
 

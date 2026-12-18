@@ -35,12 +35,11 @@ function pauseGame(why) {
   return true;
 }
 function fillMenu() {
-  const lvl = S.state === 'level', daily = S.state === 'play' && S.mode === 'daily';
+  const lvl = S.state === 'level';
   $('pTitle').textContent = L.pauseTitle;
   $('pResume').innerHTML = icon('play') + esc(L.resume);
-  $('pRestart').classList.toggle('hide', daily);   // le défi du jour : un seul essai
   $('pRestart').innerHTML = icon('restart') + esc(lvl ? L.restartLevel : L.restart);
-  $('pExit').innerHTML = icon(lvl ? 'grid' : 'home') + esc(lvl ? L.mapBtn : daily ? L.giveUp : L.home);
+  $('pExit').innerHTML = icon(lvl ? 'grid' : 'home') + esc(lvl ? L.mapBtn : L.home);
   // v3.0 : le crédit du décor 3D (modèles Meshy, licence CC BY 4.0), quand on joue un niveau du monde 1
   const w1 = lvl && S.Levels.def && (S.Levels.def.world || 1) === 1 && S.decorHas && S.decorHas('tree'), pc = $('pCredit');
   if (pc) { pc.classList.toggle('hide', !w1); pc.textContent = w1 ? L.decorCredit || '' : ''; }
@@ -96,15 +95,13 @@ function drawGrace() {
 }
 
 // ---------- Les boutons ronds qui changent pendant la partie ----------
-// Pendant une partie : ⏸ à côté du bouton son (à la place de 🗣️), et 🏠 disparaît (le menu pause a Carte / Accueil).
-const shown = { pause: null, home: null, voice: null };
+// Pendant une partie : ⏸ à côté du bouton son, et 🏠 disparaît (le menu pause a Carte / Accueil).
+const shown = { pause: null, home: null };
 function syncButtons(force) {
   const p = !S.booting && pausable();
   const home = !S.booting && !p && !S.paused && (S.state === 'duo' || S.state === 'map' || (S.state === 'level' && S.Levels.phase !== 'ready'));
-  const voice = !S.booting && !p && !S.paused && S.state !== 'map' && S.state !== 'level';
   if (force || p !== shown.pause) { btn.classList.toggle('hide', !p); shown.pause = p; }
   if (force || home !== shown.home) { $('homeBtn').classList.toggle('hide', !home); shown.home = home; }
-  if (force || voice !== shown.voice) { $('voice').classList.toggle('hide', !voice); shown.voice = voice; }
 }
 
 // ---------- Boutons et pause automatique ----------

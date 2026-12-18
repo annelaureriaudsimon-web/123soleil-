@@ -23,7 +23,6 @@ function setLang(code) {                            // depuis l'accueil (js/ui/h
   applyLang(code);
   S.store.set('lang', code);
   ['refreshMute', 'refreshUI', 'qualLabel'].forEach(f => { if (typeof S[f] === 'function') S[f](); });
-  if (S.Voice && S.Voice.repick) S.Voice.repick();
 }
 applyLang(S.LANG);
 

@@ -46,7 +46,7 @@ Le titre français reste **« 1, 2, 3… SOLEIL ! »** (c'est ce qui s'affiche d
 > - 32 short levels in 4 worlds (the playground, the park, the beach and the mountain), each with 3 stars to earn
 > - Race against kids with their own personalities: the Careful, the Speedster, the Steady
 > - 4 bosses: the Cool Sun 😎, the Prankster Sun 🤡, the Holiday Sun 🏖️ and the Snow Sun ❄️
-> - Endless run, daily challenge (one try per day, the same for everyone), 2-player mode on the same screen
+> - Endless run and a 2-player mode on the same screen
 > - Outfits to unlock, daily missions, ranks and medals
 > - Plays in English, French, Spanish, Portuguese, German and Italian — with each country's own chant!
 
@@ -60,7 +60,7 @@ Le titre français reste **« 1, 2, 3… SOLEIL ! »** (c'est ce qui s'affiche d
 > - 32 niveaux courts dans 4 mondes (la cour de récré, le parc, la plage et la montagne), 3 étoiles à gagner dans chacun
 > - Des enfants qui courent contre toi, chacun avec son caractère : le Prudent, le Fonceur, le Régulier
 > - 4 boss : le Soleil Cool 😎, le Soleil Farceur 🤡, le Soleil Vacancier 🏖️ et le Soleil des Neiges ❄️
-> - Course infinie, défi du jour (un seul essai par jour, le même pour tout le monde), mode 2 joueurs sur le même écran
+> - Course infinie et mode 2 joueurs sur le même écran
 > - Des tenues à débloquer, des missions du jour, des rangs et des médailles
 > - En français, anglais, espagnol, portugais, allemand et italien, avec le chant de chaque pays !
 
@@ -80,7 +80,7 @@ Le titre français reste **« 1, 2, 3… SOLEIL ! »** (c'est ce qui s'affiche d
 Poki laisse proposer jusqu'à 4 catégories (il choisit ensuite lui-même) :
 **Skill**, **Casual**, **2 Player**, **Kids** (ou **Reaction** si la catégorie existe).
 
-Mots-clés : red light green light, statues, freeze, playground game, sun, reaction, timing, 2 player, kids, one button, daily challenge.
+Mots-clés : red light green light, statues, freeze, playground game, sun, reaction, timing, 2 player, kids, one button.
 
 ---
 
@@ -117,11 +117,13 @@ expressif) ferait encore mieux ; celles-ci sont propres et fidèles au jeu, donc
 ## 6. Les langues (v2.4)
 
 Le jeu parle **français, anglais, espagnol, portugais (Brésil), allemand et italien**. Il prend la langue de l'appareil
-(sinon l'anglais) ; le joueur peut la changer depuis l'accueil (bouton rond « FR », « EN »… à droite), sans recharger.
-Les noms des langues sont écrits dans leur propre langue, sans drapeau. Le choix est mémorisé.
+(sinon l'anglais) ; le joueur peut la changer depuis l'accueil (bouton rond avec le drapeau, en haut à droite), sans recharger.
+v3.2 : la carte des langues montre un drapeau par langue, avec son nom dessous, écrit dans sa propre langue (portugais :
+le Brésil, anglais : le Royaume-Uni ; dessinés en SVG, car les drapeaux en emoji ne s'affichent pas sous Windows). Le choix
+est mémorisé.
 Pour tester : `index.html?lang=de`.
 
-**Le chant change avec la langue** (seuls les mots changent : le rythme, les dés et le défi du jour sont les mêmes
+**Le chant change avec la langue** (seuls les mots changent : le rythme et les dés sont les mêmes
 partout, c'est testé) :
 
 | Langue | Début commun des mots pièges (jamais affiché seul depuis la v2.5) | Vrai signal | Exemples de mots pièges | Lune |
@@ -134,7 +136,7 @@ partout, c'est testé) :
 | Italien | STE… | STELLA! | STECCO, STELO, STEREO… | LUNA! |
 
 Chaque langue a **12 mots pièges** et 5 pour la Lune (le même nombre partout : un même dé donne le même « numéro »
-de mot dans toutes les langues). La voix du soleil parle la langue choisie, si l'appareil a une voix de cette langue.
+de mot dans toutes les langues). v3.2 : la voix du soleil a été retirée (la musique du jeu la remplace).
 
 ### Traductions dont je ne suis pas sûr (à faire relire par quelqu'un qui parle la langue)
 

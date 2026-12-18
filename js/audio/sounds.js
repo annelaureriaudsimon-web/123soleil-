@@ -11,8 +11,8 @@ const Sound = {
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { S.Voice.unlock(); return; }                    // pas de sons 8-bit : la voix peut quand même marcher
-      try { this.ctx = new AC(); } catch (e) { S.Voice.unlock(); return; }
+      if (!AC) return;                                          // pas de Web Audio : le jeu reste muet
+      try { this.ctx = new AC(); } catch (e) { return; }
       this.out = this.ctx.createGain();
       this.out.gain.value = this.quiet ? 0 : 0.55;
       this.out.connect(this.ctx.destination);
@@ -22,20 +22,17 @@ const Sound = {
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
-    S.Voice.unlock();                              // la voix se débloque au même geste (obligatoire sur iPhone)
   },
-  setMute(m) {                                   // 🔊 coupe tout, voix comprise
+  setMute(m) {                                   // 🔊 coupe tout, musique comprise
     this.muted = m; store.set('mute', m);
     this.level();
-    if (m) S.Voice.stop();
-    S.refreshVoice();
   },
-  level() {                                      // sons 8-bit un peu moins forts quand la voix est active
-    if (this.out) this.out.gain.setTargetAtTime(this.quiet ? 0 : S.Voice.active() ? 0.4 : 0.55, this.ctx.currentTime, this.hush.size ? 0.01 : 0.03);
+  level() {
+    if (this.out) this.out.gain.setTargetAtTime(this.quiet ? 0 : 0.55, this.ctx.currentTime, this.hush.size ? 0.01 : 0.03);
   },
-  silence(why, on) {                             // coupe (ou rend) TOUT le son pour une raison du jeu ; la voix s'arrête net
+  silence(why, on) {                             // coupe (ou rend) TOUT le son pour une raison du jeu
     if (on === this.hush.has(why)) return;
-    if (on) { this.hush.add(why); S.Voice.stop(); } else this.hush.delete(why);
+    if (on) this.hush.add(why); else this.hush.delete(why);
     this.level();
   },
   tone(f, d, type = 'triangle', v = 0.2, f2 = 0, delay = 0) {

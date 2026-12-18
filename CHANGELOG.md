@@ -1,5 +1,31 @@
 # Journal des versions
 
+## v3.2 — l'accueil lance les niveaux, des drapeaux pour les langues, une musique à la place de la voix
+
+La demande : le jeu dans la langue de l'utilisateur, avec des drapeaux (et le nom dessous) ; un appui qui lance le
+niveau et plus le mode infini ; les niveaux plus visibles ; plus de défi du jour ; enlever la voix du soleil et mettre
+une musique (faite par toi : à m'envoyer).
+- **Langues** : le jeu démarrait déjà dans la langue de l'appareil (sinon l'anglais) ; c'est toujours le cas. Le bouton
+  rond de l'accueil montre maintenant le **drapeau** de la langue, et la carte des langues 6 drapeaux avec le **nom
+  dessous**, écrit dans sa langue (anglais : le Royaume-Uni ; portugais : le Brésil, comme les textes). Les drapeaux
+  sont dessinés en SVG dans le code (les drapeaux en emoji ne s'affichent pas sous Windows). Le bouton monte à côté
+  du son (à la place du bouton 🗣️).
+- **Accueil** : toucher le décor (ou Espace) ouvre la carte d'intro du **prochain niveau** (comme « JOUER »), plus la
+  course infinie. Sous « JOUER / CONTINUER », un gros bouton **Niveaux** montre tes étoiles et les 4 mondes (étoiles
+  du monde, ou un cadenas). « Infini » et « 2 joueurs » restent, en petit. Sur l'accueil, le dossard du coureur porte le
+  numéro du prochain niveau.
+- **Défi du jour retiré** (le bouton, le mode, son écran de fin, ses textes dans les 6 langues). Les missions du jour
+  et la série restent.
+- **Voix du soleil retirée** (la synthèse vocale de la course infinie et des 2 joueurs, son bouton 🗣️, ses phrases
+  dans les 6 langues). Le chant reste écrit, avec ses sons 8-bit.
+- **La musique du jeu** (`js/audio/music.js`, `Music.theme`) : tout est prêt, il manque le fichier. Elle jouera pendant
+  les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil ni sur la carte, ni dans un niveau de boss (il a sa
+  musique 8-bit) ; plus bas quand le soleil chante ; coupée par 🔊, en pause, pendant une pub, onglet caché. Elle se
+  télécharge après le démarrage. Le build Poki l'emporte quand `THEME_FILE` est rempli (nouvelle vérification).
+- Tests : test 33 (accueil → prochain niveau, langue de l'appareil et drapeau, plus de voix, la musique avec un petit
+  fichier de test `tools/tests/musique_test.mp3`) ; tests 3, 4, 5, 21, 27, 29 et 30 mis à jour (plus de défi ni de
+  voix, les drapeaux). Version des fichiers : `?v=3.2`.
+
 ## v3.1 — les finitions avant Poki : le jeu s'affiche deux fois plus vite
 
 La demande : dire ce qui manque avant de lancer le jeu sur Poki, faire un tableau de statistiques et faire monter

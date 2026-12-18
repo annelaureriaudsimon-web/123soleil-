@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.1
+# 1, 2, 3… SOLEIL ! — v3.2
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -10,7 +10,7 @@ Le jeu se joue en **niveaux**, avec d'autres enfants qui courent contre toi :
 - **Monde 3, « La plage »** (12 ★ du monde 2 pour l'ouvrir, v2.5) : 8 niveaux, dont le boss « Le Soleil Vacancier » 🏖️. Les transats (un de moins que d'enfants), la glace qui fond, l'avion menteur et le reflet du soleil dans l'eau.
 - **Monde 4, « La montagne »** (12 ★ du monde 3 pour l'ouvrir, v2.6) : 8 niveaux, dont le boss « Le Soleil des Neiges » ❄️ (bonnet à pompon et masque de ski). Les descentes (on va plus vite, on freine mal) et le verglas (on glisse longtemps) : **près de la glace, lâche dès le « 3 »** ; les luges à l'arrivée (une de moins que d'enfants) et le reflet du soleil sur le lac gelé. Voir `docs/WORLD4_DESIGN.md`.
 
-La course infinie, le défi du jour, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil.
+La course infinie, le mode 2 joueurs, le casier, les tenues, les rangs et le fantôme sont toujours là, depuis l'écran d'accueil (v3.2 : le défi du jour a été retiré, et la voix du soleil aussi : une musique la remplace).
 
 **Les personnages en 3D** (v2.8) : toi, les rivaux, les 2 joueurs, le fantôme, le casier et la carte sont les vrais personnages 3D de la version Godot, avec leur contour noir et leurs 8 tenues. Ils sont **souples** : quand tu t'arrêtes net au « SOLEIL ! », les bras, la tête et l'épi partent sur leur lancée, puis reviennent en tremblotant. Ils sont dessinés avec three.js (voir Crédits). Le dessin d'avant reste là, en filet de sécurité : il revient tout seul sur les appareils sans vraie carte graphique ou trop lents (`?chars=2d` pour le forcer, `?chars=3d` pour forcer la 3D). Voir `CHANGELOG.md`.
 
@@ -59,11 +59,11 @@ index.html        la page : charge les scripts dans l'ordre
 css/style.css     styles des boutons, cartes et écrans
 js/core/          réglages, textes (FR/EN dans i18n.js, ES/PT/DE/IT dans lang/), outils, hasard avec graine, sauvegarde, contrôles
 js/platform/      Poki : la couche SDK (poki.js), le fil du jeu et les pauses pub (flow.js), le mode debug (debug.js) et la vitrine pour les miniatures (showcase.js), dev seulement
-js/audio/         sons 8-bit, voix (course infinie), musiques des boss
+js/audio/         sons 8-bit, musiques des boss, la musique du jeu (un fichier, v3.2)
 js/game/          logique sans affichage : chant, soleil, coureur, physique, rivaux, moteur d'un niveau (match.js)
 js/render/        dessin : ciel, soleil, sol, coureurs, rivaux, décor de la cour, du parc, de la plage et de la montagne, tentations, faux signaux, nuit/transats/luges/glace, HUD, main du tutoriel ; les effets d'artiste (sprites.js et sprites-data.js, v2.7) ; les personnages 3D (chars3d.js et chars3d-model.js, v2.8) ; le décor 3D du monde 1 (decor.js et decor-data.js, v3.0)
 js/vendor/        three.js réduit (three-lite.js, fabriqué par tools/web3d/) et les textes de ses licences
-js/modes/         course infinie, défi du jour, 2 joueurs, niveaux
+js/modes/         course infinie, 2 joueurs, niveaux ; daily.js : les missions du jour
 js/ui/            accueil, choix de la langue, premiers pas, carte du monde, intro, résultats, pause, casier, icônes (SVG)
 levels/           les mondes et leurs niveaux (données)
 tools/            simulation (simulate.js), build Poki (build-poki.js), miniatures Poki (thumbnails/), images d'effets (make_sprites.py), personnages 3D pour le web (web3d/), décor 3D du monde 1 (make_decor.py et decor3d/) et tests automatiques
@@ -133,3 +133,17 @@ Pense à garder `index.html` à la racine.
   Project Authors », licence **SIL Open Font License 1.1**, texte de la licence dans `godot/assets/fonts/OFL-Fredoka.txt`),
   prise dans le paquet npm `@fontsource/fredoka` 5.3.0. Ces licences sont livrées avec la version web Godot :
   `essai-godot/LICENCES-GODOT.txt` (Godot et ses composants) et `essai-godot/OFL-Fredoka.txt`.
+
+## La musique du jeu (v3.2)
+
+Elle remplace la voix du soleil : elle joue pendant les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil
+ni sur la carte, ni pendant un boss (il a sa musique 8-bit) ; plus bas quand le soleil chante ; coupée par 🔊, en pause et
+pendant une pub. Elle se télécharge **après** le démarrage (le chargement du jeu ne change pas).
+
+Pour la mettre : un fichier `.mp3` dans `audio/` (par exemple `audio/musique.mp3`), son nom dans `THEME_FILE`
+(`js/audio/music.js`), puis `node tools/build-poki.js` (il l'emporte dans le build et vérifie qu'il est là).
+Conseils : une musique **instrumentale** (sans paroles : le jeu est en 6 langues), qui boucle bien, 1 à 3 minutes,
+2 Mo au plus (128 kbit/s). **Les droits** : la musique doit pouvoir servir dans un jeu avec des pubs. Avec Suno, seules
+les musiques faites pendant un abonnement payant (Pro ou Premier) le permettent ; celles du plan gratuit sont pour un
+usage personnel seulement.
+

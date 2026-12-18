@@ -5,7 +5,7 @@
    les dégradés ni l'ombre longue. Basse : le dessin d'avant (render/quality.js). Rien ici ne change ce qui sert à jouer. */
 (function (S) {
 'use strict';
-const { FONT, INK, SKIN, TAU, VMAX0, CAM_BACK, outfitById, OUTFITS, clamp, lerp, mix, hash, DAY, Lt, ghostZ, rrp, yAt, pal } = S;   // déjà chargés
+const { FONT, INK, SKIN, TAU, VMAX0, CAM_BACK, outfitById, OUTFITS, clamp, lerp, mix, hash, Lt, ghostZ, rrp, yAt, pal } = S;   // déjà chargés
 
 // ---------- v2.7 : la lumière (calculée une fois par image, render/scene.js) ----------
 // Le soleil est droit devant : le soir (et un peu le matin), il est bas, les ombres s'allongent vers nous
@@ -295,7 +295,8 @@ function drawRunner() {
     { sp: clamp(r.v / VMAX0, 0, 1), ph: r.phase, st: r.statue, tz: r.toast, t: S.gtime, slide: r.slide, lit: S.state !== 'title',
       breathe: S.state === 'title' ? Math.sin(S.gtime * 3) * 0.015 : 0,
       key: 'me', z: r.z, dz: CAM_BACK, yaw: S.runnerYaw || 0, win: !!S.runnerWin },   // v2.8 : pour la 3D (render/chars3d.js)
-    outfitById(S.wornOutfit()), false, S.state === 'title' || S.mode === 'daily' ? String(DAY) : '');
+    outfitById(S.wornOutfit()), false, S.state === 'title' ? String(S.Onboard.contLevel().num) : '');   // v3.2 : sur l'accueil, le dossard
+                                                                                                           // porte le numéro du prochain niveau
   drawDizzy(S.ctx, x, Lt.yFeet - Lt.s * 1.47, Lt.s, dz, false);
 }
 

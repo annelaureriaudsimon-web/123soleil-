@@ -196,7 +196,7 @@ function drawTitle() {                     // le titre se cale au-dessus des bou
 
 function drawReplayHint() {
   if (S.state !== 'over' || S.gtime - S.overT < 0.3 || S.panelOpen) return;
-  const txt = S.mode === 'daily' ? S.forDevice(L.replayHome, L.keyHome) : S.forDevice(L.replayTouch, L.replayKey);   // après le défi : retour à l'accueil
+  const txt = S.forDevice(L.replayTouch, L.replayKey);
   // Panneau de fin à droite (paysage) qui descend jusqu'en bas (petit écran) : la consigne se centre dans la place libre à gauche
   const ov = S.over && S.over.classList.contains('show') ? S.over.getBoundingClientRect() : null;
   const side = ov && ov.left > S.W * 0.3 && ov.bottom > S.H - safe.b - 44;

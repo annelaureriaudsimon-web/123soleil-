@@ -6,6 +6,7 @@
 // Chaque icône tient dans un carré de 24 × 24. « s » = traits (contours ronds), le reste = formes pleines.
 const s = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const ICONS = {
+  lock: '<rect x="4.6" y="10.4" width="14.8" height="10.6" rx="2.6"/>' + s('M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7'),   // v3.2 : monde fermé (accueil)
   play: '<path d="M8 5.3v13.4a1.1 1.1 0 0 0 1.7.93l10.4-6.7a1.1 1.1 0 0 0 0-1.86L9.7 4.37A1.1 1.1 0 0 0 8 5.3z"/>',
   home: '<path d="M12 3.1 2.6 11.2a1 1 0 0 0 .66 1.76H5.4V20a1 1 0 0 0 1 1h4.1v-5.6h3V21h4.1a1 1 0 0 0 1-1v-7.04h2.14a1 1 0 0 0 .66-1.76z"/>',
   grid: [3, 9.5, 16].map(y => [3, 9.5, 16].map(x => `<rect x="${x}" y="${y}" width="5" height="5" rx="1.3"/>`).join('')).join(''),
@@ -13,7 +14,6 @@ const ICONS = {
   close: '<path d="M6.3 4.2 12 9.9l5.7-5.7a1.5 1.5 0 0 1 2.1 2.1L14.1 12l5.7 5.7a1.5 1.5 0 0 1-2.1 2.1L12 14.1l-5.7 5.7a1.5 1.5 0 0 1-2.1-2.1L9.9 12 4.2 6.3a1.5 1.5 0 0 1 2.1-2.1z"/>',
   soundOn: '<path d="M2.8 9.3h3.7L11.6 5v14l-5.1-4.3H2.8z"/>' + s('M14.8 8.7a4.8 4.8 0 0 1 0 6.6M17.6 6a8.6 8.6 0 0 1 0 12'),
   soundOff: '<path d="M2.8 9.3h3.7L11.6 5v14l-5.1-4.3H2.8z"/>' + s('M15.2 9.4l5 5.2M20.2 9.4l-5 5.2'),
-  mic: '<rect x="8.8" y="2.8" width="6.4" height="11.4" rx="3.2"/>' + s('M5.8 11a6.2 6.2 0 0 0 12.4 0M12 17.4v3.2M8.6 20.8h6.8', 2.2),
   shirt: '<path d="M8.6 3.4 3.9 5.7 2.3 10.3l3.2 1.4v8.9h13V11.7l3.2-1.4-1.6-4.6-4.7-2.3C14.8 5 13.5 5.9 12 5.9S9.2 5 8.6 3.4z"/>',
   star: '<path d="M12 2.6l2.85 5.8 6.35.92-4.6 4.48 1.09 6.33L12 17.15l-5.69 2.98 1.09-6.33-4.6-4.48 6.35-.92z"/>',
   infinity: s('M7.2 8.4a3.6 3.6 0 1 0 0 7.2c3.6 0 6-7.2 9.6-7.2a3.6 3.6 0 1 1 0 7.2c-3.6 0-6-7.2-9.6-7.2z', 2.7),
