@@ -151,7 +151,13 @@ Lecture : `mode` (`'sdk'` ou `'secours'`), `state` (`'chargement'`, `'arrêté'`
 
 - **Le SDK** : `https://game-cdn.poki.com/scripts/v2/poki-sdk.js` dans le `<head>`. En dev il est chargé
   en `async` (une page en double-clic hors ligne ne reste pas bloquée) ; dans le build Poki, c'est la
-  balise normale, comme le demande Poki.
+  balise normale, comme le demande Poki. v3.1 : sur la page GitHub (`*.github.io`), il n'est **pas** chargé
+  (il ne marche que sur Poki et y écrivait « Possible Unauthorized Game Hosting Detected » dans la console) :
+  le jeu y tourne en mode de secours, tout de suite.
+- **v3.1 — après `gameLoadingFinished`** : `js/platform/flow.js` lance `js/platform/later.js`, qui télécharge la
+  3D (three.js, le modèle, `render/chars3d.js` ; build Poki : `game3d.js`), seulement si l'appareil a WebGL 2 et
+  une vraie carte graphique. Le chargement initial pèse donc deux fois moins ; en attendant la 3D, les
+  personnages sont dessinés comme avant. Pendant le chargement, « 1, 2, 3… » (`#boot`) au lieu d'un écran vide.
 - **`init()`** n'échoue jamais : SDK présent → `PokiSDK.init()` ; réussite **ou** erreur → on continue.
   Délai max : 2,5 s, puis mode de secours.
 - **Mode de secours** (fichier ouvert en double-clic, bloqueur de pub, hors ligne, SDK qui ne répond pas) :
@@ -253,7 +259,8 @@ fin en paysage). Les deux côtés sont testés (`test_poki.py`, test 16).
 ## 8. Le build Poki — `node tools/build-poki.js`
 
 Sans dépendance. Il prend les scripts de `index.html` **dans l'ordre**, sauf `js/platform/debug.js`,
-retire les lignes marquées `// @debug` (et les blocs `// @debug-start` … `// @debug-end`), les met dans **un seul** `game.js`, copie `css/style.css`, écrit un
+retire les lignes marquées `// @debug` (et les blocs `// @debug-start` … `// @debug-end`), les met dans **un seul** `game.js`
+(v3.1 : et la 3D, la liste `// @later` de `js/platform/later.js`, dans `game3d.js`, téléchargé après le démarrage), copie `css/style.css`, écrit un
 `index.html` avec le SDK en `<head>`, puis fait `dist/soleil-poki.zip`. Il n'emporte ni `tools/`, ni
 `docs/`, ni `README.md`, `CHANGELOG.md`, `.gitignore`, `.nojekyll`.
 
@@ -281,7 +288,8 @@ fichier est entier après le retrait du debug (un commentaire mal fermé avalera
 2. Ouvre <https://inspector.poki.dev/> et donne-lui `dist/soleil-poki.zip`. Garde la liste des événements
    SDK ouverte à côté du jeu.
 3. **Chargement** : le titre apparaît tout de suite, puis `gameLoadingFinished` une seule fois. Aucun
-   `gameplayStart` tant que tu n'as pas touché le jeu.
+   `gameplayStart` tant que tu n'as pas touché le jeu. v3.1 : dans l'onglet réseau, `game3d.js` arrive après
+   `gameLoadingFinished` (sur un appareil avec une vraie carte graphique) ; les personnages passent alors en 3D.
 4. **1re visite** (efface les données du site si besoin) : tu arrives directement dans le niveau 1, la main
    (ou la touche Espace) montre le geste. Appuie : `gameplayStart`.
 5. **Niveau 1** : cours pendant que le soleil regarde : « OUPS ! », tu recules, aucun événement. Finis-le :

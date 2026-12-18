@@ -245,6 +245,8 @@ async def t_perf(b):
     # garde le dessin d'avant (c'est voulu, la 3D y serait très lente). On force la 3D pour vérifier qu'elle marche, puis on
     # mesure ce qu'elle demande au processeur (les poses et la physique souple), sans le dessin 3D lui-même (dry) : le
     # dessin d'avant et la 3D sont mesurés en alternance, au même moment du 1-7 (la vitesse de cette machine varie).
+    await page.evaluate("Soleil.Later.start(true)")                 # v3.1 : la 3D se télécharge après le démarrage (js/platform/later.js)
+    await page.wait_for_function("window.Soleil.Chars3D", timeout=20000)
     await page.evaluate("Soleil.Chars3D.force = true")              # le modèle n'est chargé qu'à ce moment-là
     await page.wait_for_function("Soleil.Chars3D.ok", timeout=15000)
     r = await page.evaluate("""(() => { const S = Soleil, C = S.Chars3D, soft = C.C3.soft;

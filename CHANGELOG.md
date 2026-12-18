@@ -1,5 +1,35 @@
 # Journal des versions
 
+## v3.1 — les finitions avant Poki : le jeu s'affiche deux fois plus vite
+
+La demande : dire ce qui manque avant de lancer le jeu sur Poki, faire un tableau de statistiques et faire monter
+chacune un peu. Les chiffres viennent de `python3 tools/stats/measure.py` (nouveau), sur le build Poki, avant / après.
+- **Chargement** : les personnages 3D (three.js, le modèle et `render/chars3d.js` : la moitié du poids du jeu) se
+  téléchargent **après** le démarrage (`js/platform/later.js`, lancé après `gameLoadingFinished`). En attendant, les
+  personnages sont dessinés comme avant, puis passent en 3D. Les appareils sans WebGL 2 ou sans vraie carte
+  graphique ne la téléchargent plus du tout (ils ne s'en servaient pas). Build Poki : `game.js` (le jeu) et
+  `game3d.js` (la 3D, chargée après). Poids au démarrage : **774 → 354 Ko** compressés ; temps avant de pouvoir jouer
+  sur un téléphone moyen en 4G lente : **4,5 → 2,3 s**.
+- **Pendant le chargement** : « 1, 2, 3… » qui sautille, au lieu d'un écran vide. C'est aussi ce que les outils de
+  mesure (Lighthouse, PageSpeed) comptent comme premier affichage : ils ne « voient » pas le dessin du canvas, et
+  PageSpeed ne donnait pas de note de performance du tout. Lighthouse (téléphone) : performance **39 → 73**.
+- **Accessibilité** : la page n'interdit plus le zoom (`user-scalable=no`) ; le jeu, lui, ne zoome toujours pas
+  (`touch-action: none`). Sur Poki, rien ne change (le jeu est dans une iframe). Lighthouse : **92 → 100**.
+- **Page GitHub** : le SDK Poki n'y est plus chargé. Il ne marche que sur Poki et y écrivait « Possible Unauthorized
+  Game Hosting Detected » dans la console : le jeu y tourne en mode de secours, tout de suite. Bonnes pratiques
+  (Lighthouse) : **96 → 100** (plus d'erreur dans la console, la 3D n'étant plus chargée sans carte graphique).
+- **Dessin des personnages** : l'ombrage du haut et du short sans « clip » (exactement la même image). Pas de gain
+  mesurable sur l'ordinateur de test : le temps d'une image ne bouge pas (≈ 6,3 ms, à ± 0,5 ms près).
+- **Images pour Poki** : `tools/thumbnails/make.py` fait 2 captures de plus, `paysage_regard.png` (la cour, avec le
+  nouveau décor) et `paysage_piege.png` (la plage) : avec `paysage_course.png`, les 3 captures de vraie partie que
+  demande le formulaire de Poki. Les miniatures sont à refaire avec le nouveau décor (`--video` pour l'animée).
+- **Ce qui manque avant Poki** : `docs/POKI_SUBMISSION.md`, section 8 (le formulaire « Apply now », champ par champ ;
+  l'exclusivité ; les outils d'IA à mentionner).
+- Tests : 11 vérifications de plus (test 32 : chargement, zoom, page GitHub, la 3D après le démarrage avec et sans
+  carte graphique ni WebGL 2, tablettes en commandes tactiles, tutoriel visuel, intro du boss passable ; test 13 :
+  `game3d.js` dans le build). Règles de Poki vérifiées par un test : 24 → 27 sur 28 (les miniatures se choisissent à
+  l'œil). Version des fichiers : `?v=3.1` (`node tools/version.js 3.1`).
+
 ## v3.0.2 — l'école plus grande sur la carte du monde 1
 
 La demande : l'école de la carte était petite (elle tenait dans la bande entre le bandeau et la cour) : la grossir.
