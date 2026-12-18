@@ -8,7 +8,7 @@ const { Sound } = S;
 
 // ---------- Réglages ----------
 const BPM = 138;                      // tempo de la musique du boss
-const VOL = 0.13, VOL_DUCK = 0.045;   // volume normal, et pendant que le soleil chante
+const VOL = 0.13, VOL_DUCK = 0.08;    // volume normal, et pendant que le soleil chante (-4 dB ; v3.3.1, avant -9)
 const AHEAD = 0.25;                   // on programme les notes 0,25 s à l'avance
 // La mélodie : 4 accords (la mineur, fa, sol, mi), une croche = un pas. 0 = silence. Fréquences en Hz.
 const N = { A2: 110, E2: 82.41, F2: 87.31, G2: 98, A3: 220, E3: 164.8, F3: 174.6, G3: 196, A4: 440, B4: 493.9, C5: 523.3,
@@ -145,13 +145,14 @@ Object.assign(Sound, {
 // ni sur la carte, et se tait pendant un boss (il a sa musique 8-bit). Plus bas quand le soleil chante. Elle s'arrête
 // avec 🔊, en pause, pendant une pub et quand l'onglet est caché (Sound.quiet), puis reprend où elle en était ; une
 // nouvelle partie la reprend au début. Jouée par le code, comme celles des boss : aucun fichier à télécharger.
-const THEME_VOL = 0.045, THEME_DUCK = 0.016;   // aussi forte qu'une musique de boss (mesuré : ≈ -46 LUFS, 10 dB sous les bruitages) ; pendant le chant
+const THEME_VOL = 0.045, THEME_DUCK = 0.028;   // aussi forte qu'une musique de boss (mesuré : ≈ -46 LUFS) ; pendant le chant : -4 dB (v3.3.1, avant -9)
 function chanting() {                       // le soleil chante-t-il en ce moment ?
   if (S.state === 'level') { const m = S.Levels && S.Levels.m; return !!(m && m.sun && m.sun.state === 'chant'); }
   return !!(S.watcher && S.watcher.state === 'chant');
 }
 const Theme = {
   out: null, song: null, playing: false, duck: false, err: false,
+  levels: { vol: THEME_VOL, duck: THEME_DUCK, boss: VOL, bossDuck: VOL_DUCK },   // (les tests : l'équilibre avec les bruitages)
   pos: 0, next: 0, steps: 0,                // le pas de la partition, l'heure du prochain, et combien ont été joués (les tests)
   wanted() {                                // pendant une partie ; pas dans un niveau de boss (il a sa musique 8-bit)
     const st = S.state;

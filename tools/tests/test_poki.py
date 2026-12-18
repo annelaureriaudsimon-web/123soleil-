@@ -1212,11 +1212,59 @@ async def t_v33(b):
     check('joue aussi à 2 joueurs ; aucun fichier audio téléchargé', duo['joue'] and files == [], f'2 joueurs {duo} · fichiers {files}')
     await done(page, ctx)
 
+# v3.3.1 — l'équilibre : les bruitages ne couvrent plus la musique. Chaque son est joué seul, hors temps réel, et sa
+# force « M » (0,4 s, avec le filtre « K » de la norme EBU R128) est comparée à celle, habituelle, de la musique du jeu.
+BALANCE_JS = """async () => {
+  const sr = 22050, L = Soleil.Music.theme.levels, G = Soleil.Song;
+  async function M(render, secs) {
+    const off = new OfflineAudioContext(1, Math.ceil(sr * secs), sr);
+    const hs = off.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 1682; hs.gain.value = 4;
+    const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
+    hs.connect(hp); hp.connect(off.destination); render(off, hs);
+    const d = (await off.startRendering()).getChannelData(0), w = Math.floor(0.4 * sr), h = Math.floor(0.1 * sr), out = [];
+    for (let i = 0; i + w <= d.length; i += h) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; out.push(-0.691 + 10 * Math.log10(s / w + 1e-12)); }
+    return out;
+  }
+  const music = (await M((off, out) => { const g = off.createGain(); g.gain.value = 0.55 * L.vol; g.connect(out);
+    const p = G.make(off, g); for (let i = 0; i < G.STEPS; i++) p.step(i, 0.05 + i * G.SIX); }, G.STEPS * G.SIX + 0.3)).sort((a, b) => a - b);
+  const med = music[music.length >> 1];
+  const fx = async call => Math.max(...await M((off, out) => {
+    const now = 0.05, ctx = new Proxy(off, { get(t, p) { if (p === 'currentTime') return now; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } });
+    const So = Soleil.Sound; So.ctx = ctx; So.out = off.createGain(); So.out.gain.value = 0.55; So.out.connect(out);
+    So.noiseBuf = off.createBuffer(1, sr, sr); const n = So.noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    So.muted = false; So.hush.clear(); So.windG = null; call(So); }, 3.2)) - med;
+  const C = { '1': S => S.chant({ kind: 'num', n: 0 }, false), '2': S => S.chant({ kind: 'num', n: 1 }, false), '3': S => S.chant({ kind: 'num', n: 2 }, false),
+              'SOLEIL': S => S.chant({ kind: 'sun' }, false), '1 (nuit)': S => S.chant({ kind: 'num', n: 0 }, true), 'LUNE': S => S.chant({ kind: 'sun' }, true) };
+  const O = { rayon: S => S.sizzle(), attrapé: S => S.busted(), cœur: S => S.heart(), saut: S => S.hop(), 'ouf x8': S => S.ouf(8), étoile: S => S.catchStar(true),
+              record: S => S.record(), phase: S => S.phase(), achat: S => S.buy(), chapeau: S => S.hat(), pompon: S => S.pompom(), mission: S => S.mission(),
+              doublé: S => S.doubled(), rire: S => S.laugh(), hmm: S => S.hmm(), 'VAS-Y': S => S.shout(), boss: S => S.boss(), glace: S => S.ice(), non: S => S.nope(), départ: S => S.start() };
+  const chant = {}, other = {};
+  for (const [k, f] of Object.entries(C)) chant[k] = +(await fx(f)).toFixed(1);
+  for (const [k, f] of Object.entries(O)) other[k] = +(await fx(f)).toFixed(1);
+  return { musique: +med.toFixed(1), chant, other, duck: +(20 * Math.log10(L.duck / L.vol)).toFixed(1), bossDuck: +(20 * Math.log10(L.bossDuck / L.boss)).toFixed(1) };
+}"""
+
+async def t_balance(b):
+    print('\n35) v3.3.1 — l’équilibre : les bruitages ne couvrent plus la musique')
+    page = await b.new_page()
+    srcs = ''.join('<script>%s</script>' % open(os.path.join(ROOT, 'js', 'audio', f), encoding='utf8').read() for f in ('sounds.js', 'theme.js', 'music.js'))
+    await page.set_content('<!doctype html><meta charset="utf-8"><script>window.Soleil = { store: { get: (k, d) => d, set() {} } };</script>' + srcs)
+    r = await page.evaluate(BALANCE_JS)
+    await page.close()
+    ch, ot = r['chant'], r['other']
+    check('le chant (1, 2, 3, SOLEIL, LUNE) : bien audible, au plus 8 dB au-dessus de la musique (avant : 11 à 19)',
+          2 <= min(ch.values()) and max(ch.values()) <= 8, f"musique {r['musique']} LUFS · " + ', '.join(f'{k} {v:+.1f}' for k, v in ch.items()))
+    top = sorted(ot.items(), key=lambda x: -x[1])[:4]
+    check('aucun autre bruitage à plus de 10,5 dB au-dessus de la musique (avant : jusqu’à 23, le rayon)', max(ot.values()) <= 10.5,
+          ', '.join(f'{k} {v:+.1f}' for k, v in top) + ' …')
+    check('pendant le chant, les musiques (la nôtre et celles des boss) ne baissent que d’environ 4 dB (avant : 9)',
+          -5 <= r['duck'] <= -3 and -5 <= r['bossDuck'] <= -3, f"musique du jeu {r['duck']} dB · boss {r['bossDuck']} dB")
+
 TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level, t_ads, t_fail_retry, t_hidden_blur,
          t_casier_duo, t_sdk_modes, t_scroll_debug, t_iframe_share, t_build,
          t_fix_toast, t_fix_pill, t_fix_late_ad, t_fix_typo,
          t_reward_revive_level, t_reward_refused, t_reward_hidden, t_reward_endless, t_reward_double, t_reward_trial,
-         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_v33, t_event_log]
+         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_v33, t_balance, t_event_log]
 
 async def main():
     only = sys.argv[1:]
