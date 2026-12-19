@@ -1,26 +1,30 @@
 # tools/make_decor.py — Fabrique js/render/decor-data.js : le décor 3D du monde 1 « La cour de récré ».
 #
-# Les modèles : faits avec Meshy (meshy.ai, offre gratuite), image → 3D « Meshy 6 Lite » puis texture.
-# Licence des modèles de l'offre gratuite : CC BY 4.0 (creativecommons.org/licenses/by/4.0) : usage commercial permis,
-# en citant Meshy. Le crédit est dans le jeu (menu pause d'un niveau du monde 1), dans README.md et ci-dessous.
-# Changements faits aux modèles : rendus en images « dessin animé » (éclairage en 2 tons, contour noir), réduits.
-# Le ballon n'est pas un modèle Meshy : c'est une sphère faite ici (tools/decor3d/render.html).
+# Les modèles (v3.6 : un seul style) :
+# - les arbres (rond, haut), le buisson, le banc, le panier de basket, l'école et les fleurs : godot/assets/models/cour.glb,
+#   fait pour le jeu (godot/blender/cour.py, couleurs en aplats comme les personnages 3D) : aucun crédit à donner ;
+# - le plot et le ballon : faits ici (tools/decor3d/render.html) ;
+# - la jardinière fleurie et la structure de jeux avec son toboggan : faites avec Meshy (meshy.ai, offre gratuite,
+#   image → 3D « Meshy 6 Lite » puis texture), licence CC BY 4.0 (creativecommons.org/licenses/by/4.0) : usage
+#   commercial permis, en citant Meshy. Le crédit est dans le jeu (menu pause d'un niveau du monde 1) et dans README.md.
+#   Leur texture peinte est ramenée à quelques aplats (flatten), pour avoir le même style que le reste.
+# Changements faits aux modèles : rendus en images « dessin animé » (éclairage en 2 tons, contour noir, occlusion
+# ambiante cuite, ombre douce au sol), réduits.
 #
 # Lance (Python 3 + Pillow + numpy + scipy + Playwright, Google Chrome, et « npm install » dans tools/web3d) :
 #   python3 -I tools/make_decor.py <dossier des GLB> js/render/decor-data.js [dossier des aperçus] [--seulement=a,b]
 # (-I : mode isolé. Les fichiers téléchargés sont lus comme des données, jamais exécutés.)
-# Le dossier des GLB contient : tree.glb, bench.glb, hoop.glb, cone.glb, school.glb, et depuis la v3.5 planter.glb
-# (la jardinière fleurie) et playground.glb (la structure de jeux avec son toboggan). Un objet dont le GLB manque (ou
-# qui n'est pas dans --seulement) garde l'image déjà dans js/render/decor-data.js (v3.5 : avant, il disparaissait et
-# le jeu reprenait son dessin d'avant pour cet objet).
+# Le dossier des GLB contient : cour.glb (copie de godot/assets/models/cour.glb), planter.glb (la jardinière) et
+# playground.glb (la structure de jeux) ; les GLB de Meshy ne sont pas dans le dépôt (ils restent dans le compte Meshy).
+# Un objet dont le GLB manque (ou qui n'est pas dans --seulement) garde l'image déjà dans js/render/decor-data.js.
 #
 # Ce que fait le script, pour chaque objet :
 # - Chrome (sans écran) ouvre tools/decor3d/render.html, qui pose le modèle (base au sol, à sa taille en mètres) et le
 #   rend sous 2 angles (vu depuis la gauche et depuis la droite du chemin), 3 fois plus grand que l'image finale :
-#   la couleur (la texture de Meshy, en 2 tons : au soleil / à l'ombre, comme les personnages 3D), les normales et la
-#   profondeur ;
-# - ici : le contour noir (dehors) et les traits intérieurs (là où la profondeur saute ou la surface se plie), l'ombre
-#   douce posée au sol, puis la réduction (alpha prémultiplié : pas de liseré) et le recadrage ;
+#   la couleur (en 2 tons : au soleil / à l'ombre, comme les personnages 3D), les normales et la profondeur ;
+# - ici : le contour noir (dehors) et les traits intérieurs (là où la profondeur saute ou la surface se plie),
+#   l'occlusion ambiante (les creux plus sombres, calculée sur la profondeur), l'ombre douce posée au sol, puis la
+#   réduction (alpha prémultiplié : pas de liseré) et le recadrage ;
 # - tout est écrit en WebP, en data URI, dans un fichier JavaScript (rien n'est téléchargé pendant le jeu, et le jeu
 #   marche toujours en double-cliquant sur index.html). Si le navigateur ne lit pas le WebP, le jeu garde son dessin
 #   d'avant (js/render/decor.js).
@@ -37,23 +41,48 @@ SS = 3                                 # rendu 3 fois plus grand, puis réduit (
 VIEWS = [{'az': 22, 'el': 11}, {'az': -22, 'el': 11}]   # [0] : objet à gauche du chemin, [1] : à droite
 
 # clé, fichier (ou modèle fait ici), hauteur (m), pixels par mètre, tourné de (°), ombre au sol (largeur en m, 0 : pas
-# d'ombre), contour (m), plis (°)
+# d'ombre), contour (m), plis (°). v3.6 : node = un seul objet du GLB ; flatten = la texture peinte ramenée à ce nombre
+# de couleurs en aplats ; ao = force de l'occlusion ambiante cuite dans l'image (0 à 1).
+# v3.6 : un seul style. Les arbres, le buisson, le banc, le panier et l'école viennent de godot/assets/models/cour.glb
+# (fait pour le jeu par godot/blender/cour.py, couleurs en aplats comme les personnages) ; le plot est fait ici ; la
+# jardinière et la structure de jeux (Meshy) gardent leur forme, leur texture est ramenée à quelques aplats.
+# Plusieurs images du même arbre, tourné autrement (tree, tree_b, tree_c…) : la cour les mélange.
+COUR = 'cour.glb'
+TREE = dict(glb=COUR, node='tree_round', height=3.8, ppm=90, shadow=2.3, ink=0.05, crease=62, ao=0.5)
+TALL = dict(glb=COUR, node='tree_tall', height=5.0, ppm=80, shadow=1.5, ink=0.05, crease=62, ao=0.5)
+BUSH = dict(glb=COUR, node='bush', height=0.95, ppm=150, shadow=1.9, ink=0.03, crease=60, ao=0.45)
+SCHOOL = dict(glb=COUR, node='school', height=8.0, ppm=60, shadow=12, ink=0.08, crease=50, ao=0.45)
 OBJECTS = [
-    dict(key='tree',   glb='tree.glb',   height=3.7,  ppm=95,  yaw0=0, shadow=2.0,  ink=0.05,  crease=62),
-    dict(key='bench',  glb='bench.glb',  height=0.95, ppm=170, yaw0=0, shadow=1.7,  ink=0.03,  crease=55),
-    dict(key='hoop',   glb='hoop.glb',   height=3.7,  ppm=95,  yaw0=0, shadow=0.9,  ink=0.045, crease=55),
-    dict(key='cone',   glb='cone.glb',   height=0.55, ppm=210, yaw0=0, shadow=0.5,  ink=0.018, crease=60),
+    dict(key='tree', yaw0=0, **TREE), dict(key='tree_b', yaw0=130, **TREE), dict(key='tree_c', yaw0=245, **TREE),
+    dict(key='treeT', yaw0=0, **TALL), dict(key='treeT_b', yaw0=150, **TALL),
+    dict(key='bush', yaw0=0, **BUSH), dict(key='bush_b', yaw0=170, **BUSH),
+    dict(key='bench',  glb=COUR, node='bench', height=0.97, ppm=170, yaw0=0, shadow=2.0, ink=0.03, crease=55, ao=0.45),
+    dict(key='hoop',   glb=COUR, node='hoop', height=3.5, ppm=95, yaw0=0, shadow=1.1, ink=0.045, crease=55, ao=0.35),
+    dict(key='cone',   proc='cone', height=0.55, ppm=210, yaw0=0, shadow=0.55, ink=0.018, crease=60, ao=0.3),
     dict(key='ball',   proc='ball', color='#EF476F', seam='#C8385A', height=0.44, ppm=210, shadow=0.42, ink=0.016, crease=70),
     dict(key='ball2',  proc='ball', color='#FFD166', seam='#E0A93C', height=0.44, ppm=210, shadow=0.42, ink=0.016, crease=70),
-    dict(key='school', glb='school.glb', height=9.0,  ppm=56,  yaw0=0, shadow=0,    ink=0.09,  crease=50,
-         views=[{'az': 14, 'el': 4}]),                       # l'école de face : la carte du monde 1
-    # v3.5 — la vraie cour d'école
-    dict(key='planter', glb='planter.glb', height=0.9, ppm=170, yaw0=0, shadow=1.9, ink=0.025, crease=55),
-    dict(key='play',   glb='playground.glb', height=3.3, ppm=95, yaw0=90, shadow=2.6, ink=0.045, crease=55),
+    dict(key='school', yaw0=0, views=[{'az': 14, 'el': 4}], **SCHOOL),            # l'école de face : la carte du monde 1
     # l'école posée au sol à gauche du chemin, sa façade vers le chemin (tournée de 90°) : vue de trois quarts
-    dict(key='schoolSide', glb='school.glb', height=9.0, ppm=56, yaw0=90, shadow=10, ink=0.09, crease=50,
-         views=[{'az': 38, 'el': 8}]),
+    dict(key='schoolSide', yaw0=90, views=[{'az': 38, 'el': 8}], **SCHOOL),
+    dict(key='planter', glb='planter.glb', flatten=7, height=0.9, ppm=170, yaw0=0, shadow=1.9, ink=0.025, crease=55, ao=0.4),
+    dict(key='play',   glb='playground.glb', flatten=8, height=3.3, ppm=95, yaw0=90, shadow=2.6, ink=0.045, crease=55, ao=0.45),
+    dict(key='flowers', glb=COUR, node='flowers', height=0.4, ppm=220, yaw0=0, shadow=0.7, ink=0.014, crease=70, ao=0.3),
 ]
+
+def ambient_occlusion(d, a, rpx):
+    """v3.6 : l'occlusion ambiante, cuite dans l'image (rien à calculer pendant le jeu). Chaque point regarde autour de
+    lui à l'écran (8 directions, 3 distances) : un voisin nettement plus près de la caméra, mais pas trop loin devant,
+    le cache un peu (les creux, le dessous de la couronne d'un arbre, le dessous d'un banc, l'arrière d'un toit)."""
+    occ, n = np.zeros(d.shape), 0
+    for r_m in (0.07, 0.16, 0.32):
+        r = max(2, int(round(r_m * rpx)))
+        for k in range(8):
+            ang = k * math.pi / 4
+            dy, dx = int(round(math.sin(ang) * r)), int(round(math.cos(ang) * r))
+            diff = d - np.roll(np.roll(d, dy, 0), dx, 1)              # > 0 : le voisin est devant ce point
+            occ += np.clip(diff / (r_m * 1.2), 0, 1) * (diff < r_m * 5)
+            n += 1
+    return np.where(a, ndimage.gaussian_filter(occ / n, max(1.0, rpx * 0.012)), 0)
 
 def decode(durl):
     return np.array(Image.open(io.BytesIO(base64.b64decode(durl.split(',', 1)[1]))).convert('RGBA'))
@@ -89,6 +118,8 @@ def toon(view, o):
     inner = ndimage.binary_dilation(edge, disk(r_out * 0.32)) & a
     ring = ndimage.binary_dilation(a, disk(r_out)) & ~a
     rgb = col[..., :3].astype(np.float64)
+    if o.get('ao'):                                            # v3.6 : l'occlusion ambiante cuite
+        rgb *= (1 - np.clip(ambient_occlusion(d, a, rpx) * o['ao'] * 2.2, 0, 0.55))[..., None]
     rgb[inner | ring] = INK
     alpha = (a | ring).astype(np.float64)
     # l'ombre douce au sol (sous les pieds), derrière l'objet
@@ -152,7 +183,7 @@ async def render_all(models, preview, only=None):
                 print(f"  {o['key']:7s} : pas de {o['glb']}, image gardée"); continue
             spec = dict(light=LIGHT, shade=SHADE, band=[0.0, 0.1], views=o.get('views', VIEWS), height=o['height'],
                         ppm=o['ppm'] * SS, yaw0=o.get('yaw0', 0))
-            if 'glb' in o: spec['url'] = '/models/' + o['glb']
+            if 'glb' in o: spec.update(url='/models/' + o['glb'], node=o.get('node'), flatten=o.get('flatten'))
             else: spec.update(proc=o['proc'], color=o.get('color'), seam=o.get('seam'))
             res = await page.evaluate('s => renderModel(s)', spec)
             views = []
@@ -170,10 +201,12 @@ async def render_all(models, preview, only=None):
     return done
 
 HEAD = """/* js/render/decor-data.js — FICHIER FABRIQUÉ par tools/make_decor.py : ne pas le modifier à la main.
-   Le décor 3D du monde 1 « La cour de récré » (arbre, banc, panier de basket, plot, école de face et vue de côté,
-   jardinière fleurie, structure de jeux avec toboggan) : modèles faits avec
-   Meshy (meshy.ai), licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), rendus en images « dessin animé »
-   (2 tons, contour noir) et réduits par tools/make_decor.py. Le ballon est une sphère faite pour le jeu.
+   Le décor 3D du monde 1 « La cour de récré » (v3.6 : un seul style) : 3 arbres ronds, 2 arbres hauts, 2 buissons, le
+   banc, le panier de basket, l'école (de face et vue de côté) et les fleurs viennent de godot/assets/models/cour.glb
+   (fait pour le jeu) ; le plot et le ballon sont faits pour le jeu ; la jardinière fleurie et la structure de jeux
+   avec toboggan sont des modèles faits avec Meshy (meshy.ai), licence CC BY 4.0
+   (creativecommons.org/licenses/by/4.0). Tous rendus en images « dessin animé » (2 tons, contour noir, occlusion
+   ambiante) et réduits par tools/make_decor.py.
    Une image par côté du chemin (views[0] : objet à gauche, views[1] : à droite) ; ppm = pixels par mètre ;
    ax, ay = le point posé au sol (px). Le dessin est dans js/render/decor.js. */
 (function (S) {

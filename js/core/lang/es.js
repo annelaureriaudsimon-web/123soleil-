@@ -134,7 +134,7 @@ S.TXT.es = {
   trialTag: n => `Prueba: ${n}`, trialBadge: 'Prueba',
   noVideo: 'Vídeo no disponible', rewardDone: 'Hecho', revived: '¡2.ª OPORTUNIDAD!', noChallengeRevive: 'imposible tras una 2.ª oportunidad',
   qualityLbl: m => `Calidad: ${{ auto: 'Auto', high: 'Alta', low: 'Baja' }[m] || m}`,
-  decorCredit: 'Decorado 3D: Meshy · licencia CC BY 4.0',   // v3.0 : le décor 3D du monde 1 (menu pause)
+  decorCredit: 'Jardineras y tobogán 3D: Meshy · licencia CC BY 4.0',   // v3.0 (v3.6 : seulement ces 2 modèles) : menu pause du monde 1
   // v2.5 — la pression : la nuit, les transats, la glace
   nightFall: '¡CAE LA NOCHE!',
   nightWhy: '¡El sol se puso antes de que llegaras!',

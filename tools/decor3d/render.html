@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- tools/decor3d/render.html — Rend un modèle 3D (GLB de Meshy, ou un modèle fait ici) en images « dessin animé »
-     pour le décor du jeu. Utilisé par tools/make_decor.py (Chrome sans écran) : ce n'est pas une page du jeu.
+<!-- tools/decor3d/render.html — Rend un modèle 3D (GLB de Meshy, un objet de godot/assets/models/cour.glb, ou un
+     modèle fait ici) en images « dessin animé » pour le décor du jeu. Utilisé par tools/make_decor.py (Chrome sans
+     écran) : ce n'est pas une page du jeu. v3.6 : spec.node (un seul objet d'un GLB qui en contient plusieurs),
+     spec.flatten (la texture peinte ramenée à quelques couleurs en aplats), le plot fait ici.
      Pour chaque vue, la page rend 3 images de travail : la couleur (éclairage en 2 tons, comme les personnages 3D),
      les normales et la profondeur. Le contour noir et la réduction sont faits ensuite par tools/make_decor.py. -->
 <meta charset="utf-8">
@@ -67,9 +69,17 @@ const DEPTH_FS = `
     gl_FragColor = vec4(floor(d) / 255.0, fract(d), 0.0, 1.0);
   }`;
 
-// Les modèles faits ici (pas de GLB) : le ballon de la cour
+// Les modèles faits ici (pas de GLB) : le ballon de la cour, le plot (v3.6)
 function procedural(name, o) {
   const grp = new T.Group();
+  if (name === 'cone') {                            // le plot d'entraînement : un cône orange, une bande blanche, un socle carré
+    const base = new T.BoxGeometry(0.42, 0.04, 0.42); base.translate(0, 0.02, 0);
+    const mb = new T.Mesh(base); mb.userData.color = '#E8641E'; grp.add(mb);
+    const c = new T.CylinderGeometry(0.03, 0.17, 0.5, 48, 1); c.translate(0, 0.29, 0);
+    const mc = new T.Mesh(c); mc.userData.color = '#FF8C42'; grp.add(mc);
+    const b = new T.CylinderGeometry(0.085, 0.112, 0.1, 48, 1, true); b.scale(1.04, 1, 1.04); b.translate(0, 0.33, 0);
+    const mw = new T.Mesh(b); mw.userData.color = '#FFF8EE'; grp.add(mw);
+  }
   if (name === 'ball') {
     const g = new T.SphereGeometry(0.5, 96, 64);
     g.translate(0, 0.5, 0);
@@ -89,7 +99,50 @@ async function loadModel(spec) {
   const draco = new DRACOLoader(); draco.setDecoderPath('../web3d/node_modules/three/examples/jsm/libs/draco/gltf/');
   loader.setDRACOLoader(draco);
   const gltf = await loader.loadAsync(spec.url);
-  return gltf.scene;
+  if (!spec.node) return gltf.scene;
+  const ob = gltf.scene.getObjectByName(spec.node);  // un seul objet (les autres sont rangés à côté) : remis à l'origine
+  if (!ob) throw new Error('objet absent du GLB : ' + spec.node);
+  ob.parent.remove(ob); ob.position.set(0, ob.position.y, 0);
+  const grp = new T.Group(); grp.add(ob);
+  return grp;
+}
+
+// v3.6 : la texture peinte ramenée à k couleurs en aplats (k-moyennes sur une copie réduite, puis un filtre qui garde
+// la couleur la plus fréquente autour de chaque point : plus de petits détails peints, des zones nettes)
+const FLAT = new Map();
+function flatten(map, k) {
+  if (FLAT.has(map)) return FLAT.get(map);
+  const img = map.image, N = 512;
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, N, N);
+  const id = x.getImageData(0, 0, N, N), px = id.data, P = N * N;
+  let cen = [];
+  for (let i = 0; i < k; i++) { const j = Math.floor((i + 0.5) / k * P) * 4; cen.push([px[j], px[j + 1], px[j + 2]]); }
+  const lab = new Uint8Array(P);
+  for (let it = 0; it < 14; it++) {
+    const sum = cen.map(() => [0, 0, 0, 0]);
+    for (let p = 0; p < P; p++) {
+      const r = px[p * 4], g = px[p * 4 + 1], b = px[p * 4 + 2];
+      let best = 0, bd = 1e12;
+      for (let c = 0; c < k; c++) { const d = (r - cen[c][0]) ** 2 + (g - cen[c][1]) ** 2 + (b - cen[c][2]) ** 2; if (d < bd) { bd = d; best = c; } }
+      lab[p] = best; const s = sum[best]; s[0] += r; s[1] += g; s[2] += b; s[3]++;
+    }
+    cen = cen.map((c, i) => (sum[i][3] ? [sum[i][0] / sum[i][3], sum[i][1] / sum[i][3], sum[i][2] / sum[i][3]] : c));
+  }
+  const out = new Uint8Array(P), R = 3, cnt = new Int32Array(k);   // le filtre « couleur la plus fréquente » (7 × 7)
+  for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
+    cnt.fill(0);
+    for (let dy = -R; dy <= R; dy++) { const yy = Math.min(N - 1, Math.max(0, y + dy)); for (let dx = -R; dx <= R; dx++) cnt[lab[yy * N + Math.min(N - 1, Math.max(0, xx + dx))]]++; }
+    let best = 0; for (let c = 1; c < k; c++) if (cnt[c] > cnt[best]) best = c;
+    out[y * N + xx] = best;
+  }
+  for (let p = 0; p < P; p++) { const c = cen[out[p]]; px[p * 4] = c[0]; px[p * 4 + 1] = c[1]; px[p * 4 + 2] = c[2]; px[p * 4 + 3] = 255; }
+  x.putImageData(id, 0, 0);
+  const t = new T.CanvasTexture(cv); t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.colorSpace = T.NoColorSpace;
+  t.minFilter = T.LinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = false;
+  FLAT.set(map, t);
+  return t;
 }
 
 // Le matériau « dessin animé » de chaque morceau (la texture de Meshy est gardée, lue telle quelle en sRGB)
@@ -97,6 +150,7 @@ function toonOf(mesh, spec) {
   const src = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
   let map = src && src.map ? src.map : null;
   if (map) { map.colorSpace = T.NoColorSpace; map.anisotropy = 8; map.needsUpdate = true; }
+  if (map && spec.flatten) map = flatten(map, spec.flatten);
   const hex = h => { const n = parseInt(String(h).slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
   const bc = src && src.color && !mesh.userData.color
     ? (c => [c.r, c.g, c.b])(src.color.getRGB({}, T.SRGBColorSpace))      // couleur du GLB (linéaire) → sRGB

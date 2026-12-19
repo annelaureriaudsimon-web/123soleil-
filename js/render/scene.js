@@ -6,6 +6,8 @@ const { CAM_BACK, L, Lt, drawBeam, drawParticles, drawVignette, drawCloud, drawH
   drawBanner, drawChant, drawGrille, drawHUD, drawReplayHint, drawTitle } = S;   // déjà chargés
 
 function render() {
+  S.textBoxes.length = 0;                                            // v3.6 : la place prise par les bannières (render/effects.js)
+  S.frameNo = (S.frameNo || 0) + 1;                                  // v3.6 : le numéro de l'image (render/decor.js)
   if (S.state === 'map') { S.WorldMap.draw(); return; }           // carte du monde (mode Niveaux)
   S.ctx.setTransform(S.DPR, 0, 0, S.DPR, 0, 0);
   S.ctx.globalAlpha = 1;

@@ -40,7 +40,8 @@ function fillMenu() {
   $('pResume').innerHTML = icon('play') + esc(L.resume);
   $('pRestart').innerHTML = icon('restart') + esc(lvl ? L.restartLevel : L.restart);
   $('pExit').innerHTML = icon(lvl ? 'grid' : 'home') + esc(lvl ? L.mapBtn : L.home);
-  // v3.0 : le crédit du décor 3D (modèles Meshy, licence CC BY 4.0), quand on joue un niveau du monde 1
+  // v3.0 : le crédit du décor 3D (modèles Meshy, licence CC BY 4.0 ; v3.6 : la jardinière et la structure de jeux),
+  // quand on joue un niveau du monde 1
   const w1 = lvl && S.Levels.def && (S.Levels.def.world || 1) === 1 && S.decorHas && S.decorHas('tree'), pc = $('pCredit');
   if (pc) { pc.classList.toggle('hide', !w1); pc.textContent = w1 ? L.decorCredit || '' : ''; }
   soundLabel();

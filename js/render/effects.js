@@ -143,6 +143,27 @@ function drawBeam() {                                // le regard qui grille
   if (grow >= 1) beamHit(tx, ty, Lt.s * 1.3, fade, moon);
 }
 
+// v3.6 : deux textes ne se chevauchent jamais (« PIÈGE ! », « PAS PIÉGÉ ! », « HÉ HÉ ! »…). Les bannières de l'image
+// (render/hud.js : drawBanner) et les textes déjà dessinés prennent leur place (S.textBoxes) ; un texte qui tomberait
+// dessus va juste au-dessus ou juste en dessous (le plus près), puis revient doucement à sa place quand elle se libère.
+const textBoxes = [], lastText = [];               // lastText : les places de la dernière image (pour les tests)
+function textY(p, sc) {
+  if (p.tw === undefined) { S.ctx.font = `900 ${p.size}px ${S.FONT}`; p.tw = S.ctx.measureText(p.text).width + p.size * 0.3; p.offY = 0; }
+  const hw = p.tw * sc / 2, hh = p.size * 0.62 * sc;
+  const hit = y => textBoxes.some(b => p.x - hw < b.x1 && p.x + hw > b.x0 && y - hh < b.y1 && y + hh > b.y0);
+  let y = p.y + p.offY * 0.85;                       // il revient vers sa place…
+  if (hit(y)) {                                      // … sauf si elle est prise : la place libre la plus proche
+    let best = null;
+    for (const b of textBoxes) for (const c of [b.y0 - hh - 3, b.y1 + hh + 3]) {
+      if (c - hh < 0 || c + hh > S.H || hit(c)) continue;
+      if (best === null || Math.abs(c - y) < Math.abs(best - y)) best = c;
+    }
+    if (best !== null) y = best;
+  }
+  p.offY = y - p.y;
+  textBoxes.push({ x0: p.x - hw, x1: p.x + hw, y0: y - hh, y1: y + hh, text: p.text });
+  return y;
+}
 function drawParticles(textPass) {
   const g = S.ctx;
   const sprite = S.Q.level < 2 ? S.sprite : NO_ART;   // qualité basse : les anciens ronds, bien moins chers à dessiner
@@ -212,12 +233,13 @@ function drawParticles(textPass) {
         break;
       }
       case 'text': {
-        const age = p.max - p.life, sc = 1 + 0.6 * Math.exp(-age * 12);
-        g.save(); g.translate(p.x, p.y); g.scale(sc, sc);
+        const age = p.max - p.life, sc = 1 + 0.6 * Math.exp(-age * 12), y = textY(p, sc);
+        g.save(); g.translate(p.x, y); g.scale(sc, sc);
         S.otextC(p.text, p.size, p.col, Math.min(1, a * 2.5)); g.restore(); break;
       }
     }
   }
+  if (textPass) { lastText.length = 0; for (const b of textBoxes) lastText.push(b); textBoxes.length = 0; }
 }
 
 function drawVignette() {
@@ -231,6 +253,6 @@ function drawVignette() {
   if (S.flash > 0.01) { S.ctx.fillStyle = `rgba(255,235,190,${(S.flash * 0.7).toFixed(3)})`; S.ctx.fillRect(-40, -40, S.W + 80, S.H + 80); }
 }
 
-Object.assign(S, { addP, dust, splash, iceSpark, speedLine, sweat, smoke, smokeAt, sparks, embers, flashAt, glintAt, winBurst, confetti, starPop,
+Object.assign(S, { textBoxes, lastText, addP, dust, splash, iceSpark, speedLine, sweat, smoke, smokeAt, sparks, embers, flashAt, glintAt, winBurst, confetti, starPop,
   popup, updateParticles, beamHit, drawBeam, drawParticles, drawVignette });
 })(window.Soleil);
