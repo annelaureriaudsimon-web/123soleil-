@@ -1,5 +1,55 @@
 # Journal des versions
 
+## v3.5 — une vraie cour d'école (monde 1) 🏫
+
+La demande : les décors du monde 1 sont mal placés (tous serrés autour de la piste, une grosse école derrière) ; créer
+d'autres décors avec Meshy et tout réorganiser pour que ce soit vraiment beau.
+Choix faits ensemble : **une vraie cour d'école** (une allée d'arbres, des bancs, un terrain peint au sol, un préau, un
+grillage, un sol plus coloré), **l'école posée au sol, sur le côté**, et deux nouveaux modèles Meshy : **la jardinière
+fleurie** et **la structure de jeux avec son toboggan**. Le préau et le grillage sont dessinés en code.
+- **Le plan de la cour** (`js/render/playground.js`, réécrit) : avant, des objets semés au hasard tous les 3,2 m le long
+  du chemin ; maintenant, une cour dessinée à la main, la même à chaque essai :
+  - **l'allée** : un platane tous les 13,5 m de chaque côté du chemin, et entre eux des bancs et des jardinières ;
+  - **à gauche** : l'école, une cible peinte au sol, des ronds de couleur, le coin des jeux (tapis de sol, toboggan) et
+    le bac à sable, le préau, une table de ping-pong en béton ;
+  - **à droite** : le terrain de basket peint au sol (bleu, raquettes orange, lignes blanches, cercles et lignes à
+    3 points) et ses 2 paniers, des ballons, le coin jardin (une pelouse et 6 jardinières), le petit terrain de foot et
+    ses 2 buts avec leurs filets, un slalom de plots, une autre table de ping-pong ;
+  - **au fond** : le grillage vert (poteaux, fils), puis l'herbe et une rangée de grands arbres ;
+  - **sur le chemin** : des marelles de couleur (avant : à la craie), dont une juste après le départ.
+  Le plan se répète tous les 170 m (un niveau du monde 1 fait 130 à 180 m) ; l'école n'est qu'au début.
+- **L'école** ne flotte plus sur l'horizon : elle est **posée au sol à gauche, au début de la cour**, sa façade vers le
+  chemin, vue de trois quarts (une nouvelle image rendue depuis son modèle 3D). Devant elle, des jardinières et des
+  bancs, pas d'arbre : on la voit bien, y compris sur un téléphone en hauteur. La carte du monde garde l'école de face.
+- **Dessinés en code**, dans le même style (contour noir) : **le préau** (un toit de tuiles en pente qu'on voit d'en
+  haut, des poteaux en bois, le mur du fond et les dessins des enfants, l'ombre, 3 bancs), le grillage, les terrains et
+  tout ce qui est peint au sol, les buts, les tables de ping-pong.
+- **La lumière** : le bitume, la piste et tout ce qui est dessiné en code suivent la lumière comme les images 3D (le soir
+  un peu doré, la nuit bleutée) ; avant, le bitume et la piste restaient clairs sous le ciel de nuit. **La brume de la
+  cour est bien plus légère** (le sol devenait blanc dès 30 m) : (distance / 150 m) ^ 1,35 au lieu de ^ 0,7, seulement
+  dans le monde 1 (`S.groundFog`, demandé par `render/ground.js`). Un bitume un peu plus soutenu.
+- **Rien sur le chemin** : rien à moins de 4,6 m de son milieu (les rivaux courent à moins de 2 m). Ce qui est près du
+  chemin est dessiné après ce qui en est loin : un arbre de l'allée n'est jamais caché par le préau ou l'école.
+- **Sur Meshy** (offre gratuite, crédits gratuits) : une image de référence par objet, puis **image → 3D « Meshy 6
+  Lite »** et texture : la jardinière (233 964 triangles), la structure de jeux (126 206 triangles, faite avec l'agent
+  Meshy). Licence **CC BY 4.0** comme les autres (le crédit du menu pause reste « Décor 3D : Meshy · licence CC BY 4.0 »).
+- **`tools/make_decor.py`** : les 3 nouvelles images (`planter`, `play`, `schoolSide`) ; un objet dont le GLB manque
+  garde maintenant son image déjà dans `js/render/decor-data.js` (avant, il disparaissait) ; `--seulement=a,b` refait
+  seulement ces objets. `js/render/decor-data.js` : 297 Ko (avant : 148 Ko), 18 images.
+- **La vitesse** (mesurée sur l'ordinateur de test, sans carte graphique, en alternance avec la v3.4) : la cour coûte
+  environ **+0,5 ms par image sur un téléphone en hauteur**, et +0,4 à +1,9 ms en paysage (il y a bien plus à voir). Pour
+  y arriver : les dégradés de la brume au sol gardés d'une image à l'autre, une seule couleur là où la brume change à
+  peine, des rectangles au lieu de traits pour les poteaux et les lignes en travers, rien n'est dessiné hors de l'écran,
+  les petits objets s'effacent plus tôt au loin, et une image 3D n'a plus de 2e passage pour moins de 5 % de brume.
+- Tests (`tools/tests/test_levels.py`) : **test 33** revu (10 objets ; tailles de la jardinière, des jeux et de l'école ;
+  plus d'école sur l'horizon ; l'école posée au sol à gauche et visible au départ, puis plus dessinée une fois passée ;
+  le chemin dégagé sur tout le 1-8 ; le même décor à chaque essai ; la brume plus légère seulement dans le monde 1 ;
+  l'ancien dessin sans erreur si les images ne sont pas prêtes) et **test 34** (nouveau, en paysage : le terrain de
+  basket, le grillage et le préau dessinés ; le terrain bien bleu ; le soir puis la nuit, le terrain et le bitume
+  s'assombrissent). **Test 10** : la comparaison « 3D forcée / dessin d'avant » finit chaque image avant d'arrêter le
+  chrono (sinon Chrome comptait le dessin d'une image dans l'autre : 2,5 ms contre 12 ms selon les essais).
+  Version des fichiers : `?v=3.5`.
+
 ## v3.4 — une musique par monde, et un bouton Musique dans la pause
 
 La demande : un bouton pour la musique, à part du son, dans la pause ; une version de « Soleil en récré » par monde.

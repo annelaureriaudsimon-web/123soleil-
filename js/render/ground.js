@@ -7,13 +7,13 @@ function drawGround(camZ) {
   const hy = Lt.hy, F = Lt.F, cx = Lt.cx;
   const nearDz = CAM_H * F / (S.H + 40 - hy);
   S.ctx.fillStyle = css(pal.haze); S.ctx.fillRect(-40, hy, S.W + 80, S.H - hy + 40);
-  const ST = 2;
+  const ST = 2, fp = (S.groundFog && S.groundFog()) || 0.7;     // v3.5 : la cour du monde 1 est bien moins brumeuse
   const kN = Math.floor((camZ + nearDz) / ST), kF = Math.floor((camZ + FAR) / ST);
   for (let k = kF; k >= kN; k--) {                   // bandes d'herbe et de chemin, du loin vers le près
     const dzA = Math.max(k * ST - camZ, nearDz), dzB = (k + 1) * ST - camZ;
     if (dzB <= dzA) continue;
     const yA = yAt(dzA), yB = yAt(dzB);
-    const fog = Math.pow(clamp(dzB / FAR, 0, 1), 0.7), odd = (k & 1) === 1;
+    const fog = Math.pow(clamp(dzB / FAR, 0, 1), fp), odd = (k & 1) === 1;
     S.ctx.fillStyle = mix(odd ? pal.grass1 : pal.grass2, pal.haze, fog);
     S.ctx.fillRect(-40, yB, S.W + 80, yA - yB + 0.6);
     const a = PATH_W * F / dzA, b = PATH_W * F / dzB;

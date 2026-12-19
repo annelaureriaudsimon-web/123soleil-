@@ -1,6 +1,7 @@
 /* js/render/decor.js — v3.0 : le décor 3D du monde 1 « La cour de récré » (arbre, banc, panier de basket, plot,
-   ballon, et l'école au loin). Les modèles 3D ont été faits avec Meshy (meshy.ai, licence CC BY 4.0, crédit dans le
-   menu pause du monde 1 et dans README.md), puis rendus en images « dessin animé » par tools/make_decor.py :
+   ballon, école ; v3.5 : jardinière fleurie, structure de jeux avec toboggan, l'école vue de côté). Les modèles 3D ont
+   été faits avec Meshy (meshy.ai, licence CC BY 4.0, crédit dans le menu pause du monde 1 et dans README.md), puis
+   rendus en images « dessin animé » par tools/make_decor.py :
    js/render/decor-data.js (data URI WebP : rien à télécharger, le jeu marche en file://).
    - Une image par côté du chemin : l'objet à gauche est vu un peu depuis sa droite, et inversement.
    - L'image est posée au sol par son « pied » (ax, ay) et mise à l'échelle en mètres (ppm = pixels par mètre).
@@ -139,7 +140,7 @@ function decorSprite(k, x, y, sc, fog, side, k2 = 1, day = false) {
   while (lv < MIPS && v.h / (2 << lv) >= px) lv++;                 // la plus petite copie encore plus grande que le dessin
   if (lv > 0) { g.drawImage(mip(e, lv, Math.round(clamp(fog, 0, 1) * FOG_STEPS), L), dx, dy, dw, dh); return true; }
   g.drawImage(e.bmp || e.lit, dx, dy, dw, dh);
-  if (fog > 0.02) {
+  if (fog > 0.05) {                                                // v3.5 : sous 5 % de brume, on ne la voit pas (un dessin de moins)
     const a = g.globalAlpha;
     g.globalAlpha = a * Math.min(1, fog);
     g.drawImage(e.haze, dx, dy, dw, dh);
@@ -148,10 +149,13 @@ function decorSprite(k, x, y, sc, fog, side, k2 = 1, day = false) {
   return true;
 }
 
+// v3.5 : la lumière du moment [r, g, b] (0 à 1), pour ce qui est dessiné en code à côté des images (le préau, le
+// grillage, le sol peint de la cour : js/render/playground.js)
+const decorTint = () => light().tint;
 // Taille d'un objet en mètres [largeur, hauteur, profondeur] (null s'il n'y est pas)
 const decorSize = k => (DATA[k] ? DATA[k].m : null);
 // Toutes les images sont décodées (pour les tests)
 const decorReady = () => Object.values(ENT).every(list => list.every(e => e.ok));
 
-Object.assign(S, { decorSprite, decorHas: has, decorSize, decorReady });
+Object.assign(S, { decorSprite, decorHas: has, decorSize, decorReady, decorTint });
 })(window.Soleil);
