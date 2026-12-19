@@ -1,5 +1,88 @@
 # Journal des versions
 
+## v3.6 — la direction artistique de la cour (monde 1) 🎨
+
+La demande : la cour ressemble à des objets posés sur une plaque grise, pas à un vrai lieu ; refaire son rendu dans le
+style « 3D douce et colorée » du jeu, sans toucher à la logique, aux niveaux, aux personnages ni au soleil. Les 8 points
+de la demande sont faits dans cette phase (pas besoin d'une 2e).
+- **1. Le sol** (`js/render/playground.js`) : un **bitume chaud**, gris beige rosé (`#BCAAA3`), qui prend la lumière du
+  moment (orangé le soir, bleuté la nuit). Avant, 12 % de l'herbe restait mélangée au bitume : il tirait sur le vert.
+  Des **taches de couleur** (2 tons), des **taches sombres**, des **fissures**, des **plaques d'égout**, des **feuilles
+  mortes** sous les arbres (3 couleurs), des **jeux peints** au premier plan juste à côté du chemin (une échelle de
+  cases, une rangée de ronds), les marelles et les terrains. Une **bordure** en béton nette entre le bitume et l'herbe.
+  En qualité basse : ni fissures, ni feuilles, ni taches.
+- **2. Les ombres** : **chaque objet a son ombre au sol** (arbres, buissons, bancs, jardinières, paniers, école, préau,
+  buts, tables, plots, ballons). Le soleil est devant : elles **s'étirent vers la caméra**, plus longues quand il est bas
+  (le soir) et plus pâles la nuit. Toutes les ombres d'une image en un seul dessin (elles ne s'additionnent pas où elles
+  se croisent), avec un bord doux. Le **liseré doré** du soir sur le contour des objets, du côté du soleil
+  (`js/render/decor.js`, pas en qualité basse). **L'occlusion ambiante est cuite** dans les images (les creux plus
+  sombres, calculée sur la profondeur par `tools/make_decor.py`) : rien de plus à calculer pendant le jeu.
+- **3. Un seul style** : les arbres, le buisson, le banc, le panier, l'école et les fleurs viennent maintenant des
+  modèles du jeu (`godot/assets/models/cour.glb`, couleurs en aplats comme les personnages), rendus en 2 tons avec le
+  contour noir. **L'école perd sa texture peinte** : elle a le même niveau de détail que le préau aux panneaux de
+  couleur. La jardinière et la structure de jeux (Meshy) gardent leur forme ; leur texture est ramenée à quelques
+  aplats. Le plot est fait par le script.
+- **4. Les arbres et le placement** : **3 sortes** (rond, haut, buisson) et plusieurs vues de chacune (17 images en
+  tout), taille variée (environ ±25 %), **en petits groupes irréguliers**, **jamais en miroir** d'un côté à l'autre (le
+  plan le vérifie et décale ce qui tomberait en face). **Chaque arbre a sa base** : une grille en fonte ou un carré de
+  terre (parfois fleuri) sur le bitume, de la terre dans l'herbe. Un **banc à l'ombre** de chaque groupe d'arbres ; le
+  basket, les jeux, le jardin, le préau en coins. Près du chemin, seulement des objets bas (petits arbres de moins de
+  3 m, buissons, bancs, jardinières), à 3,5 m au moins du milieu : **le centre reste lisible**. Derrière la bordure,
+  l'herbe et ses groupes de grands arbres remplissent les côtés.
+- **5. Le soleil reste dégagé** : rien ne touche son disque ni ses rayons, **avec une marge** (1,98 rayon du centre,
+  les rayons vont jusqu'à 1,95). Un objet qui s'en approche s'efface avant (sur 0,35 rayon), son ombre aussi. En
+  paysage, où le soleil prend plus de place, la cour s'écarte du chemin (×1,5 au plus). **Le préau** est plus bas que la
+  caméra (2,3 à 2,9 m) : il ne monte jamais au-dessus de l'horizon. **L'école** est au tout début : en paysage, on la
+  voit bien au départ ; sur un téléphone en hauteur, elle serait toujours dans la zone du soleil, donc elle n'y est pas.
+- **6. L'horizon** : le grillage et sa rangée d'arbres identiques sont remplacés par **l'herbe** derrière la bordure,
+  puis **3 plans de fond de plus en plus pâles** (des toits et des arbres, la ville avec ses immeubles et un clocher,
+  les collines ; la nuit, des fenêtres allumées) et **une brume couleur du ciel** sur l'horizon. La brume du sol prend
+  aussi la couleur du bas du ciel : au loin, **le sol se fond dans le ciel**. L'horizon est effacé en douceur autour du
+  soleil.
+- **7. La lumière** : le sol, les détails peints, les plans de fond et les images prennent la teinte orangée du coucher
+  (un peu plus orangée qu'avant) et la teinte bleue de la nuit.
+- **8. Les textes ne se chevauchent jamais** (`js/render/effects.js`, `js/render/hud.js`) : la bannière (« PIÈGE ! »…)
+  garde sa place ; un texte qui monte (« PAS PIÉGÉ ! », « HÉ HÉ ! »…) et tomberait dessus va juste au-dessus ou juste
+  en dessous, puis revient doucement à sa place quand elle se libère. Pareil entre deux textes qui montent.
+- **Les crédits** : le menu pause du monde 1 dit maintenant « Jardinières et toboggan 3D : Meshy · licence CC BY 4.0 »
+  (en 6 langues) ; le reste du décor est fait pour le jeu. README et `tools/make_decor.py` à jour. Pas de Meshy dans
+  cette phase (aucun crédit dépensé).
+- **La vitesse** : en qualité basse (au 1-7, mesurée en alternance avec la v3.5), une image se dessine en 5,1 à
+  5,2 ms sur un téléphone en hauteur et 8,0 à 8,1 ms en paysage, comme la v3.5 (5,0 à 5,1 et 8,0 à 8,1) : bien plus de
+  60 images/s. En qualité haute : +0,4 à +0,8 ms par image en hauteur, +0,8 à +1,2 ms en 844×390, +0,4 à +0,8 ms en
+  1280×720. Pour y arriver : chaque sorte d'objet est une seule image réutilisée, et tous les détails d'une couleur au
+  sol, ou toutes les ombres d'une tranche de distance, sont un seul dessin ; les ombres en aplats (un dégradé en 2
+  passes coûtait 2 ms) ; l'herbe en 8 tranches ; l'horizon gardé d'une image à l'autre tant que rien ne change ; le
+  liseré mis dans les copies éclairées des images (aucun dessin de plus) ; ces copies faites au plus 3 par image, et
+  leurs petites copies à la demande : la 1re image d'un niveau du monde 1 prend environ 0,1 s, comme en v3.5 (0,2 s
+  sans ça).
+  La qualité automatique allège toujours sur les appareils lents (qualité basse : ni fissures, ni feuilles, ni taches,
+  ni liseré).
+- **Avant de rendre la main** (mesuré) :
+  - **l'aperçu** avant / après, aux mêmes moments que l'ancien (il reste 120, 90 et 62 m sur le 1-3), en paysage et en
+    hauteur : 3 images, refaites par `python3 tools/tests/apercu_cour.py <dossier de la v3.5>` (nouveau) ;
+  - **la couleur moyenne du sol** (hors chemin, objets compris) : v3.5 gris-vert, (146, 163, 151) à (145, 169, 157) ;
+    v3.6 chaude, (171, 153, 134) à 120 m, (178, 165, 157) à 90 m, (180, 167, 159) à 62 m sur un téléphone en hauteur,
+    (175, 154, 134) à (173, 162, 152) en paysage ;
+  - **une ombre sous chaque objet** : 0 objet sans ombre, aux 6 images (93 à 117 objets par image) ;
+  - **rien sur le soleil** : 0 pixel changé dans sa zone (disque, rayons, marge) entre l'image avec et sans le décor, aux
+    6 images ;
+  - **la taille du build Poki** : ZIP 893,8 Ko → **945,0 Ko (+51,2 Ko, soit +0,05 Mo** sur les 2 Mo permis) ; au
+    démarrage 1111,3 → 1197,4 Ko ; tout compris 2537,8 Ko, sous les 8 Mo. Les images 3D : `js/render/decor-data.js`,
+    355 Ko, 17 objets en WebP, toutes de 512 px au plus sauf l'école (836 px) ;
+  - **les tests** : `test_levels.py` **189/190** (le seul rouge est l'ancien « moins de 8 ms par image » au départ du
+    1-7 : 8,5 à 10,9 ms, contre 7,8 à 8,0 ms pour la v3.5 mesurée en alternance le même jour ; rouge aussi pour la v3.4
+    et la v3.5 sur cette machine), `test_poki.py` **203/203**, `compare_frames.py` contre la v3.5 : **94/94 états de
+    partie identiques** (la logique n'a pas bougé), 0 différence non voulue (les images de la course infinie ne changent
+    que par l'arbre 3D : sans les images 3D, elles sont identiques au pixel près), build Poki **TOUT EST OK**.
+- Tests (`tools/tests/test_levels.py`) : **test 33** revu (17 objets et leurs tailles, 3 sortes d'arbres, aucun objet en
+  miroir, le chemin dégagé, le crédit « Jardinières et toboggan 3D ») ; **test 34** revu (en paysage : l'école visible au
+  départ et loin du soleil, le terrain, le préau, le soir le bitume orangé) ; **test 35** (nouveau) : aux 3 moments de
+  l'aperçu, en hauteur et en paysage, la couleur moyenne du sol, une ombre sous chaque objet, rien sur le soleil,
+  l'horizon et ses plans de fond, les 3 textes qui ne se chevauchent jamais, la vitesse en qualité basse.
+  `compare_frames.py` : contre une version d'avant la v3.6, une image de la course infinie qui change est voulue si,
+  sans les images 3D, elle redevient identique. Version des fichiers : `?v=3.6`.
+
 ## v3.5 — une vraie cour d'école (monde 1) 🏫
 
 La demande : les décors du monde 1 sont mal placés (tous serrés autour de la piste, une grosse école derrière) ; créer
