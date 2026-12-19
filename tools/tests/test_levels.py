@@ -253,8 +253,12 @@ async def t_perf(b):
       S.WorldMap.open(); S.Levels.open('w1-7', false); LVBOT('good', 2); S.render();
       const n = C.ok ? C.C3.instances.size : 0; C.dry = true; LVBOT('good', 60 * 8);
       let t2 = 0, t3 = 0; C.C3.cpu = 0; C.C3.cpuN = 0;
-      const two = () => { C.force = false; const t = performance.now(); S.render(); t2 += performance.now() - t; };
-      const three = () => { C.force = true; const t = performance.now(); S.render(); t3 += performance.now() - t; };
+      // v3.5 : chaque image est finie avant d'arrêter le chrono (getImageData) : sinon Chrome peut dessiner pour de vrai
+      // les ordres de l'image d'avant pendant celle-ci, et le temps d'une image est compté pour l'autre (on mesurait
+      // 2,5 ms pour l'une et 12 ms pour l'autre, ou l'inverse, selon le moment où Chrome vidait sa liste d'ordres)
+      const done = () => S.ctx.getImageData(0, 0, 1, 1);
+      const two = () => { C.force = false; const t = performance.now(); S.render(); done(); t2 += performance.now() - t; };
+      const three = () => { C.force = true; const t = performance.now(); S.render(); done(); t3 += performance.now() - t; };
       for (let i = 0; i < 120; i++) { LVBOT('good', 1); if (i % 2) { two(); three(); } else { three(); two(); } }
       const per = C.C3.cpu / Math.max(1, C.C3.cpuN), k = C.C3.cpuN / 120;
       C.dry = false; C.force = false; return { n, soft, gpu: C.C3.gpu, ms2: t2 / 120, ms3: t3 / 120, per, k }; })()""")
@@ -861,32 +865,63 @@ async def t_w4_langs(b):
         ERRS.extend(page.errs); await ctx.close()
 
 async def t_w1_decor(b):
-    print('\n33) v3.0 : le décor 3D du monde 1 (modèles Meshy rendus en images), l’école au loin, le crédit')
+    print('\n33) v3.0 → v3.5 : le décor 3D du monde 1 (modèles Meshy rendus en images), la vraie cour d’école, le crédit')
     ctx, page = await new_page(b, 'fr-FR', 390, 844)
-    await page.wait_for_function("['tree', 'bench', 'hoop', 'cone', 'ball', 'ball2', 'school'].every(k => Soleil.decorHas(k))", timeout=5000)
+    keys = ['tree', 'bench', 'hoop', 'cone', 'ball', 'ball2', 'school', 'planter', 'play', 'schoolSide']
+    await page.wait_for_function(f"{keys}.every(k => Soleil.decorHas(k))", timeout=5000)
     # chaque objet : les images décodées, posées au sol (le pied de l'image est sur le sol), à la bonne taille en mètres
     r = await page.evaluate("""(() => { const S = Soleil, D = S.DECOR_DATA, out = {};
       for (const k of Object.keys(D)) { const d = D[k];
         out[k] = { n: d.views.length, m: d.m, ok: d.views.every(v => v.ax > 0 && v.ax < v.w && v.ay > v.h * 0.6 && v.ay <= v.h + 1) }; }
       return out; })()""")
-    check('7 objets, 2 images par côté du chemin (l’école : 1)', all(r[k]['n'] == (1 if k == 'school' else 2) for k in r) and len(r) == 7, ', '.join(f"{k}:{v['n']}" for k, v in r.items()))
+    check('10 objets, 2 images par côté du chemin (l’école, de face et de côté : 1)', all(r[k]['n'] == (1 if k in ('school', 'schoolSide') else 2) for k in r) and len(r) == 10, ', '.join(f"{k}:{v['n']}" for k, v in r.items()))
     check('chaque image a son pied en bas (posée au sol)', all(v['ok'] for v in r.values()))
-    check('tailles en mètres : arbre ~3,7, banc ~0,95, panier ~3,7, plot ~0,55 de haut',
-          abs(r['tree']['m'][1] - 3.7) < 0.05 and abs(r['bench']['m'][1] - 0.95) < 0.02 and abs(r['hoop']['m'][1] - 3.7) < 0.05 and abs(r['cone']['m'][1] - 0.55) < 0.02,
-          str({k: r[k]['m'] for k in ('tree', 'bench', 'hoop', 'cone')}))
+    check('tailles en mètres : arbre ~3,7, banc ~0,95, panier ~3,7, plot ~0,55, jardinière ~0,9, jeux ~3,3, école ~9 de haut',
+          abs(r['tree']['m'][1] - 3.7) < 0.05 and abs(r['bench']['m'][1] - 0.95) < 0.02 and abs(r['hoop']['m'][1] - 3.7) < 0.05 and abs(r['cone']['m'][1] - 0.55) < 0.02
+          and abs(r['planter']['m'][1] - 0.9) < 0.02 and abs(r['play']['m'][1] - 3.3) < 0.05 and abs(r['schoolSide']['m'][1] - 9) < 0.1,
+          str({k: r[k]['m'] for k in ('tree', 'bench', 'hoop', 'cone', 'planter', 'play', 'schoolSide')}))
     count = """((lvl) => { const S = Soleil, ds = S.decorSprite, n = {};
       S.decorSprite = function (k) { const r = ds.apply(this, arguments); if (r) n[k] = (n[k] || 0) + 1; return r; };
       S.WorldMap.open(); S.Levels.open(lvl, false); LVBOT('good', 60 * 4); S.render(); S.decorSprite = ds; return n; })"""
     await page.wait_for_function("Soleil.decorReady()", timeout=5000)
     n1 = await page.evaluate(count, 'w1-3')
-    total = sum(v for k, v in n1.items() if k != 'school')
-    check('monde 1 : le décor est dessiné en images 3D (arbres, bancs…)', total >= 15 and n1.get('tree', 0) >= 5, str(n1))
-    check('monde 1 : l’école au loin', n1.get('school', 0) == 1)
+    total = sum(v for k, v in n1.items() if k not in ('school', 'schoolSide'))
+    check('monde 1 : le décor est dessiné en images 3D (arbres, bancs, jardinières…)', total >= 15 and n1.get('tree', 0) >= 5 and n1.get('planter', 0) >= 2, str(n1))
+    check('v3.5 : plus d’école qui flotte sur l’horizon', n1.get('school', 0) == 0, str(n1.get('school', 0)))
     n2 = await page.evaluate(count, 'w2-1')
-    check('monde 2 : ni ces objets ni l’école', not n2, str(n2))
+    check('monde 2 : aucun de ces objets', not n2, str(n2))
+    # v3.5 : l'école posée au sol, à gauche du chemin, au début de la cour (vue de côté) ; plus là une fois passée
+    sc = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite, Lt = S.Lt; let got = null;
+      S.decorSprite = function (k, x, y, sc) { const r = ds.apply(this, arguments); if (r && k === 'schoolSide') got = { lat: (x - Lt.cx) / sc, y, hy: Lt.hy, sc, w: S.decorSize(k)[0] }; return r; };
+      S.WorldMap.open(); S.Levels.open('w1-3', false); LVBOT('none', 15); S.render(); const a = got; got = null;
+      LVBOT('good', 60 * 90, () => S.runner.z >= 60); S.render(); S.decorSprite = ds; return { a, b: got }; })()""")
+    a = sc['a'] or {}
+    check('v3.5 : l’école est posée au sol (sous l’horizon), à gauche du chemin, et se voit au départ (téléphone en hauteur)',
+          bool(sc['a']) and a['y'] > a['hy'] + 10 and -12 < a['lat'] < -6 and a['lat'] * a['sc'] + a['w'] * a['sc'] / 2 > -390 / 2,
+          f"de côté {a.get('lat', 0):.1f} m, pied à {a.get('y', 0) - a.get('hy', 0):.0f} px sous l’horizon" if sc['a'] else 'pas dessinée')
+    check('v3.5 : une fois passée, l’école n’est plus dessinée', sc['b'] is None)
+    # v3.5 : le chemin reste dégagé (rien à moins de 3,5 m du milieu : les rivaux courent à moins de 2 m), d'un bout à l'autre
+    clear = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite, Lt = S.Lt; let min = 99, n = 0;
+      S.decorSprite = function (k, x, y, sc) { const r = ds.apply(this, arguments); if (r) { n++; min = Math.min(min, Math.abs((x - Lt.cx) / sc)); } return r; };
+      S.WorldMap.open(); S.Levels.open('w1-8', false); LVBOT('none', 15);
+      for (let z = 0; z < 180; z += 15) { LVBOT('good', 60 * 90, () => S.runner.z >= z || S.Levels.phase !== 'play'); S.render(); }
+      S.decorSprite = ds; return { min, n }; })()""")
+    check('v3.5 : le chemin reste dégagé (aucun objet à moins de 3,5 m du milieu, tout le 1-8)', clear['min'] >= 3.5 and clear['n'] > 100, f"le plus près : {clear['min']:.2f} m ({clear['n']} objets dessinés)")
+    # v3.5 : le même décor à chaque essai
+    same = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite, runs = [];
+      for (let i = 0; i < 2; i++) { const list = [];
+        S.decorSprite = function (k, x, y) { const r = ds.apply(this, arguments); list.push(k + Math.round(x) + ',' + Math.round(y)); return r; };
+        S.WorldMap.open(); S.Levels.open('w1-5', false); LVBOT('none', 15); LVBOT('good', 60 * 90, () => S.runner.z >= 40); S.runner.z = 40; S.render(); runs.push(list.join(' ')); }
+      S.decorSprite = ds; return runs[0] === runs[1] && runs[0].length > 0; })()""")
+    check('v3.5 : le même décor à chaque essai', same)
+    # v3.5 : la brume de la cour est plus légère (le sol), seulement dans le monde 1
+    fogs = await page.evaluate("""(() => { const S = Soleil, out = [];
+      S.WorldMap.open(); S.Levels.open('w1-2', false); out.push(S.groundFog()); S.WorldMap.open(); S.Levels.open('w2-1', false); out.push(S.groundFog());
+      S.goHome(); out.push(S.groundFog()); return out; })()""")
+    check('v3.5 : brume du sol plus légère dans la cour (monde 1 seulement)', fogs[0] > 1 and fogs[1] == 0 and fogs[2] == 0, str(fogs))
     # si les images ne sont pas prêtes (ou WebP illisible) : l'ancien dessin, sans erreur
     err = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite; S.decorSprite = () => false;
-      try { S.WorldMap.open(); S.Levels.open('w1-3', false); LVBOT('good', 60 * 3); S.render(); return ''; } catch (e) { return String(e); } finally { S.decorSprite = ds; } })()""")
+      try { S.WorldMap.open(); S.Levels.open('w1-3', false); for (const z of [0, 30, 70, 110]) { LVBOT('good', 60 * 90, () => S.runner.z >= z); S.render(); } return ''; } catch (e) { return String(e); } finally { S.decorSprite = ds; } })()""")
     check('images pas prêtes : l’ancien dessin, sans erreur', err == '', err)
     # midi, soir, nuit : le feuillage de l'arbre le plus proche change de couleur avec la lumière
     t = await page.evaluate("""(() => { const S = Soleil, ds = S.decorSprite; S.WorldMap.open(); S.Levels.open('w1-3', false); LVBOT('good', 60 * 3);
@@ -903,7 +938,7 @@ async def t_w1_decor(b):
         if (r && k === 'school' && day) n.schoolPx = Math.round(sc * S.decorSize('school')[1]); return r; };
       try { if (what === 'carte') { S.WorldMap.open(); S.WorldMap.select && S.WorldMap.select(1); } else S.goHome(); S.render(); } finally { S.decorSprite = ds; } return n; })"""
     m1 = await page.evaluate(seen, 'carte')
-    check('carte du monde 1 : les arbres et l’école 3D, à la lumière de midi', m1.get('tree:midi', 0) >= 3 and m1.get('school:midi', 0) == 1, str(m1))
+    check('carte du monde 1 : les arbres et l’école 3D (de face), à la lumière de midi', m1.get('tree:midi', 0) >= 3 and m1.get('school:midi', 0) == 1, str(m1))
     check('carte du monde 1 : l’école est grande (au moins 100 px de haut sur ce téléphone)', m1.get('schoolPx', 0) >= 100, f"{m1.get('schoolPx')} px")
     nodes = await page.evaluate("Soleil.WorldMap.nodes.every(n => n.x - n.r >= 0 && n.x + n.r <= innerWidth && n.y - n.r > 100 && n.y + n.r * 1.5 <= innerHeight)")
     check('carte du monde 1 : les niveaux restent dans l’écran', nodes)
@@ -918,11 +953,43 @@ async def t_w1_decor(b):
     check('menu pause du monde 2 : pas de crédit', c2 == 'none', c2)
     ERRS.extend(page.errs); await ctx.close()
 
+async def t_w1_yard(b):
+    print('\n34) v3.5 : la cour vue en paysage (terrain de basket, préau, grillage) et ses couleurs le soir et la nuit')
+    ctx, page = await new_page(b, 'fr-FR', 1280, 720)
+    await page.wait_for_function("Soleil.decorReady && Soleil.decorReady()", timeout=5000)
+    # ce que la cour dessine à 3 endroits du niveau (S.Yard.drawn : compté à chaque image)
+    d = await page.evaluate("""(() => { const S = Soleil, out = [];
+      S.WorldMap.open(); S.Levels.open('w1-8', false); LVBOT('none', 15);
+      for (const z of [5, 90]) { LVBOT('good', 60 * 90, () => S.runner.z >= z); S.render(); out.push(Object.assign({}, S.Yard.drawn)); }
+      return out; })()""")
+    check('paysage, au départ : le terrain de basket et le grillage', d[0]['court'] >= 1 and d[0]['fence'] >= 1, str(d[0]))
+    check('paysage, vers 90 m : le préau', d[1]['preau'] >= 1, str(d[1]))
+    # les couleurs peintes au sol et le bitume, sans les images 3D (pour voir le sol) : le terrain est bleu ; le soir et
+    # la nuit, le sol suit la lumière, comme les objets (avant, le bitume restait clair sous le ciel de nuit)
+    px = await page.evaluate("""(() => { const S = Soleil, Y = S.Yard, ds = S.decorSprite, Lt = S.Lt, out = {};
+      S.decorSprite = () => true;
+      S.WorldMap.open(); S.Levels.open('w1-8', false); LVBOT('none', 15); S.runner.z = 5; const camZ = S.runner.z - S.CAM_BACK;
+      const at = (x, z) => { const dz = z - camZ; return [Math.round((Lt.cx + x * Lt.F / dz) * S.DPR), Math.round(S.yAt(dz) * S.DPR)]; };
+      const court = at((Y.COURT.x0 + Y.COURT.x1) / 2 - 3.5, (Y.COURT.z0 + Y.COURT.z1) / 2 - 4), asph = at(-16, 22);
+      const z0 = S.lvSkyZ;
+      for (const [name, z] of [['midi', 80], ['soir', 150], ['nuit', 205]]) {
+        S.lvSkyZ = z; S.computePalette(z); S.tintLevel(); S.render();
+        out[name] = { court: Array.from(S.ctx.getImageData(court[0], court[1], 1, 1).data.slice(0, 3)), asph: Array.from(S.ctx.getImageData(asph[0], asph[1], 1, 1).data.slice(0, 3)) };
+      }
+      S.lvSkyZ = z0; S.computePalette(z0); S.tintLevel(); S.decorSprite = ds; return out; })()""")
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    c = px['midi']['court']
+    check('le terrain de basket est peint en bleu', c[2] > c[0] + 40, str(c))
+    check('le soir puis la nuit, le terrain et le bitume s’assombrissent avec la lumière',
+          lum(px['nuit']['court']) < lum(px['midi']['court']) - 30 and lum(px['nuit']['asph']) < lum(px['midi']['asph']) - 40 and px['soir']['asph'] != px['midi']['asph'],
+          ' / '.join(f"{k} : terrain {v['court']} bitume {v['asph']}" for k, v in px.items()))
+    ERRS.extend(page.errs); await ctx.close()
+
 TESTS = [t_flow, t_fail, t_determinism, t_fair, t_rivals, t_map, t_save, t_boss, t_english, t_perf,
          t_w2_rule, t_w2_signal, t_w2_fair, t_w2_mud, t_w2_map, t_w2_reward, t_w2_boss, t_w2_english,
          t_v25_lies, t_v25_lies_screen, t_v25_rivals, t_v25_rivals_screen,
          t_w3_fair, t_w3_map, t_w3_pressure, t_w3_boss, t_endless_lies,
-         t_w4_fair, t_w4_ground, t_w4_map, t_w4_boss, t_w4_langs, t_w1_decor]
+         t_w4_fair, t_w4_ground, t_w4_map, t_w4_boss, t_w4_langs, t_w1_decor, t_w1_yard]
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

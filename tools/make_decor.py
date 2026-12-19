@@ -7,10 +7,12 @@
 # Le ballon n'est pas un modèle Meshy : c'est une sphère faite ici (tools/decor3d/render.html).
 #
 # Lance (Python 3 + Pillow + numpy + scipy + Playwright, Google Chrome, et « npm install » dans tools/web3d) :
-#   python3 -I tools/make_decor.py <dossier des GLB> js/render/decor-data.js [dossier des aperçus]
+#   python3 -I tools/make_decor.py <dossier des GLB> js/render/decor-data.js [dossier des aperçus] [--seulement=a,b]
 # (-I : mode isolé. Les fichiers téléchargés sont lus comme des données, jamais exécutés.)
-# Le dossier des GLB contient : tree.glb, bench.glb, hoop.glb, cone.glb, school.glb (ceux qui manquent sont sautés :
-# le jeu garde alors son dessin d'avant pour cet objet).
+# Le dossier des GLB contient : tree.glb, bench.glb, hoop.glb, cone.glb, school.glb, et depuis la v3.5 planter.glb
+# (la jardinière fleurie) et playground.glb (la structure de jeux avec son toboggan). Un objet dont le GLB manque (ou
+# qui n'est pas dans --seulement) garde l'image déjà dans js/render/decor-data.js (v3.5 : avant, il disparaissait et
+# le jeu reprenait son dessin d'avant pour cet objet).
 #
 # Ce que fait le script, pour chaque objet :
 # - Chrome (sans écran) ouvre tools/decor3d/render.html, qui pose le modèle (base au sol, à sa taille en mètres) et le
@@ -22,7 +24,7 @@
 # - tout est écrit en WebP, en data URI, dans un fichier JavaScript (rien n'est téléchargé pendant le jeu, et le jeu
 #   marche toujours en double-cliquant sur index.html). Si le navigateur ne lit pas le WebP, le jeu garde son dessin
 #   d'avant (js/render/decor.js).
-import asyncio, base64, functools, http.server, io, json, math, os, socketserver, sys, threading
+import asyncio, base64, functools, http.server, io, json, math, os, re, socketserver, sys, threading
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
@@ -44,7 +46,13 @@ OBJECTS = [
     dict(key='ball',   proc='ball', color='#EF476F', seam='#C8385A', height=0.44, ppm=210, shadow=0.42, ink=0.016, crease=70),
     dict(key='ball2',  proc='ball', color='#FFD166', seam='#E0A93C', height=0.44, ppm=210, shadow=0.42, ink=0.016, crease=70),
     dict(key='school', glb='school.glb', height=9.0,  ppm=56,  yaw0=0, shadow=0,    ink=0.09,  crease=50,
-         views=[{'az': 14, 'el': 4}]),
+         views=[{'az': 14, 'el': 4}]),                       # l'école de face : la carte du monde 1
+    # v3.5 — la vraie cour d'école
+    dict(key='planter', glb='planter.glb', height=0.9, ppm=170, yaw0=0, shadow=1.9, ink=0.025, crease=55),
+    dict(key='play',   glb='playground.glb', height=3.3, ppm=95, yaw0=90, shadow=2.6, ink=0.045, crease=55),
+    # l'école posée au sol à gauche du chemin, sa façade vers le chemin (tournée de 90°) : vue de trois quarts
+    dict(key='schoolSide', glb='school.glb', height=9.0, ppm=56, yaw0=90, shadow=10, ink=0.09, crease=50,
+         views=[{'az': 38, 'el': 8}]),
 ]
 
 def decode(durl):
@@ -121,7 +129,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             return os.path.join(self.models, os.path.basename(p))
         return super().translate_path(path)
 
-async def render_all(models, preview):
+async def render_all(models, preview, only=None):
     from playwright.async_api import async_playwright
     Quiet.models = models
     socketserver.TCPServer.allow_reuse_address = True
@@ -139,8 +147,9 @@ async def render_all(models, preview):
         await page.goto(f'http://127.0.0.1:{port}/decor3d/render.html')
         await page.wait_for_function('window.rendererReady === true', timeout=30000)
         for o in OBJECTS:
+            if only and o['key'] not in only: continue
             if 'glb' in o and not os.path.exists(os.path.join(models, o['glb'])):
-                print(f"  {o['key']:7s} : pas de {o['glb']}, sauté"); continue
+                print(f"  {o['key']:7s} : pas de {o['glb']}, image gardée"); continue
             spec = dict(light=LIGHT, shade=SHADE, band=[0.0, 0.1], views=o.get('views', VIEWS), height=o['height'],
                         ppm=o['ppm'] * SS, yaw0=o.get('yaw0', 0))
             if 'glb' in o: spec['url'] = '/models/' + o['glb']
@@ -161,7 +170,8 @@ async def render_all(models, preview):
     return done
 
 HEAD = """/* js/render/decor-data.js — FICHIER FABRIQUÉ par tools/make_decor.py : ne pas le modifier à la main.
-   Le décor 3D du monde 1 « La cour de récré » (arbre, banc, panier de basket, plot, école) : modèles faits avec
+   Le décor 3D du monde 1 « La cour de récré » (arbre, banc, panier de basket, plot, école de face et vue de côté,
+   jardinière fleurie, structure de jeux avec toboggan) : modèles faits avec
    Meshy (meshy.ai), licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), rendus en images « dessin animé »
    (2 tons, contour noir) et réduits par tools/make_decor.py. Le ballon est une sphère faite pour le jeu.
    Une image par côté du chemin (views[0] : objet à gauche, views[1] : à droite) ; ppm = pixels par mètre ;
@@ -170,17 +180,33 @@ HEAD = """/* js/render/decor-data.js — FICHIER FABRIQUÉ par tools/make_decor.
 'use strict';
 S.DECOR_DATA = """
 
+def existing(path):
+    """Les objets déjà dans js/render/decor-data.js (une ligne par objet : « clé: {…} »), pour garder ceux qu'on ne
+    refait pas."""
+    old = {}
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            m = re.match(r'^  (\w+): (\{.*\}),?$', line.rstrip('\n'))
+            if m: old[m.group(1)] = json.loads(m.group(2))
+    return old
+
 def main():
-    if len(sys.argv) < 3:
-        print(__doc__ or 'python3 -I tools/make_decor.py <dossier des GLB> js/render/decor-data.js [aperçus]'); sys.exit(1)
-    models, out = os.path.abspath(sys.argv[1]), sys.argv[2]
-    preview = sys.argv[3] if len(sys.argv) > 3 else None
+    only = next((set(a.split('=', 1)[1].split(',')) for a in sys.argv[1:] if a.startswith('--seulement=')), None)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if len(args) < 2:
+        print('python3 -I tools/make_decor.py <dossier des GLB> js/render/decor-data.js [aperçus] [--seulement=a,b]'); sys.exit(1)
+    models, out = os.path.abspath(args[0]), args[1]
+    preview = args[2] if len(args) > 2 else None
     if preview: os.makedirs(preview, exist_ok=True)
-    done = asyncio.run(render_all(models, preview))
-    lines = [f'  {k}: ' + json.dumps(v, ensure_ascii=False, separators=(',', ':')) for k, v in done.items()]
+    old = existing(out)
+    done = asyncio.run(render_all(models, preview, only))
+    for k in old:
+        if k not in done: print(f'  {k:7s} : image gardée (déjà dans {os.path.basename(out)})')
+    keys = [o['key'] for o in OBJECTS if o['key'] in done or o['key'] in old]
+    lines = [f'  {k}: ' + json.dumps(done.get(k) or old[k], ensure_ascii=False, separators=(',', ':')) for k in keys]
     with open(out, 'w', encoding='utf-8') as f:
         f.write(HEAD + '{\n' + ',\n'.join(lines) + '\n};\n})(window.Soleil);\n')
-    print(f'{out} : {os.path.getsize(out) / 1024:.0f} Ko, objets : {", ".join(done)}')
+    print(f'{out} : {os.path.getsize(out) / 1024:.0f} Ko, objets : {", ".join(keys)}')
 
 if __name__ == '__main__':
     main()
