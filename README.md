@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.4
+# 1, 2, 3… SOLEIL ! — v3.5
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -16,7 +16,9 @@ La course infinie, le mode 2 joueurs, le casier, les tenues, les rangs et le fan
 
 **Les tenues, de « niais » à « sigma »** (v2.9) : plus une tenue coûte d'étoiles, plus il a l'air sigma (mâchoire carrée, nez romain, sourcils froncés). Celles à 10, 20 et 35 ⭐ sont « bof » (chaussettes-sandales, premier de la classe, survêt' trop petit), les suivantes de vraies tenues stylées (streetwear, blouson cuir, doudoune, Le Boss). Les rivaux les portent aussi.
 
-**Le décor 3D du monde 1** (v3.0) : dans « La cour de récré », les arbres, les bancs, les paniers de basket, les plots et **l'école au loin** sont des modèles 3D faits avec l'IA **Meshy** (offre gratuite, voir Crédits), puis rendus dans le style dessin animé des personnages (2 tons, contour noir) avec une ombre douce au sol. L'école se tient sur l'horizon, derrière le soleil : elle ne cache jamais son visage. Le décor suit la lumière (soir doré, nuit bleue) et la brume du lointain, et ne coûte pas plus cher à dessiner que l'ancien. Depuis la v3.0.1, l'arbre 3D est aussi sur l'écran d'accueil (et en course infinie), et la carte du monde 1 a ses arbres et son école 3D. Voir `CHANGELOG.md`.
+**Le décor 3D du monde 1** (v3.0) : dans « La cour de récré », les arbres, les bancs, les paniers de basket, les plots, l'école et (v3.5) les jardinières fleuries et la structure de jeux avec son toboggan sont des modèles 3D faits avec l'IA **Meshy** (offre gratuite, voir Crédits), puis rendus dans le style dessin animé des personnages (2 tons, contour noir) avec une ombre douce au sol. Le décor suit la lumière (soir doré, nuit bleue) et la brume du lointain. Depuis la v3.0.1, l'arbre 3D est aussi sur l'écran d'accueil (et en course infinie), et la carte du monde 1 a ses arbres et son école 3D.
+
+**Une vraie cour d'école** (v3.5) : le monde 1 suit maintenant un plan, au lieu d'objets semés au hasard le long du chemin. Une allée de platanes avec des bancs et des jardinières ; à gauche, l'école posée au sol (vue de trois quarts, au début de la cour), le coin des jeux et son toboggan, le bac à sable, le préau et les dessins des enfants ; à droite, le terrain de basket peint au sol, le coin jardin, le petit terrain de foot et ses buts ; des tables de ping-pong, des marelles de couleur, une cible peinte ; au fond, le grillage vert et des arbres. La brume y est bien plus légère, et le sol suit la lumière du soir et de la nuit. Voir `CHANGELOG.md`.
 
 **Les graphismes** (v2.7) : ombres et reflets sur le coureur, les rivaux et le soleil, la lumière dorée du soleil couchant (ombres longues, liseré, horizon), et de vrais effets d'artiste (poussière, fumée, étincelles, scintillements) quand on court, quand on gagne et quand on est grillé. Les effets viennent du « Particle Pack » de Kenney, libre de droits (voir Crédits). La qualité automatique les allège sur les appareils lents. Voir `CHANGELOG.md`.
 
@@ -116,13 +118,15 @@ Pense à garder `index.html` à la racine.
 - **Effets de particules** (v2.7) : le « Particle Pack » 1.1 de **Kenney** (Kenney Vleugels, kenney.nl), licence
   **CC0** (domaine public). 7 images, réduites et teintées par le jeu : `js/render/sprites-data.js`, fabriqué par
   `tools/make_sprites.py`. Le jeu n'affiche aucun lien (règle de Poki) : le crédit est ici.
-- **Le décor 3D du monde 1** (v3.0) : l'arbre, le banc, le panier de basket, le plot et l'école sont des modèles faits
+- **Le décor 3D du monde 1** (v3.0) : l'arbre, le banc, le panier de basket, le plot, l'école et (v3.5) la jardinière
+  fleurie et la structure de jeux sont des modèles faits
   avec **Meshy** (meshy.ai, offre gratuite : image → 3D « Meshy 6 Lite », puis texture), sous licence **CC BY 4.0**
   (creativecommons.org/licenses/by/4.0) : usage commercial permis, en citant Meshy. Changements faits : les modèles
   sont rendus en images « dessin animé » (éclairage en 2 tons, contour noir, ombre au sol) puis réduits, par
   `tools/make_decor.py` → `js/render/decor-data.js`. Le crédit est aussi dans le jeu, en bas du menu pause d'un niveau
-  du monde 1 (sans lien, règle de Poki). Les modèles d'origine (GLB, 31 Mo) ne sont pas dans le dépôt : ils restent dans
-  le compte Meshy. Le ballon est une sphère faite pour le jeu.
+  du monde 1 (sans lien, règle de Poki). Les modèles d'origine (GLB, 31 Mo, et 20 Mo pour les 2 de la v3.5) ne sont pas
+  dans le dépôt : ils restent dans le compte Meshy. Le ballon est une sphère faite pour le jeu ; le préau, le grillage,
+  les terrains, les buts et les tables de ping-pong sont dessinés par le jeu (`js/render/playground.js`).
 - **Les personnages 3D de la version web** (v2.8) : dessinés avec **three.js** 0.170 (« three.js authors », licence
   **MIT**, threejs.org) et son décodeur de modèles compressés **meshoptimizer** (Arseny Kapoulkine, licence **MIT**).
   Le texte des deux licences est en tête de `js/vendor/three-lite.js` (il voyage donc dans le `game.js` du build Poki)
