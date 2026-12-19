@@ -34,10 +34,12 @@ function drawSky() {
     S.ctx.moveTo(x + s * 1.3, y - s * 0.45); S.ctx.ellipse(x + s * 0.45, y - s * 0.45, s * 0.85, s * 0.65, 0, 0, TAU);
     S.ctx.fill();
   }
+  if (S.drawYardHorizon) S.drawYardHorizon();       // v3.6 : l'horizon de la cour (monde 1), derrière le soleil (render/playground.js)
 }
 
 function drawHills() {
   const lw = S.state === 'level' && S.Levels.def ? S.Levels.def.world : 0;
+  if (lw === 1) return;                            // v3.6 : dans la cour, l'horizon est dessiné avec le ciel (drawYardHorizon)
   if (lw === 3) return;                            // v2.5 : à la plage, l'horizon est la mer (render/beach.js)
   if (lw === 4) { S.drawPeaks(); return; }         // v2.6 : à la montagne, des sommets enneigés (render/mountain.js)
   for (let layer = 0; layer < 2; layer++) {

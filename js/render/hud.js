@@ -92,6 +92,16 @@ function drawBanner(title, sub, sub2, t, life, col) {
   const s2 = sub ? fit(sub, Math.min(Lt.U * 0.05, 24), S.W * 0.92) : 0;
   const s3 = sub2 ? fit(sub2, Math.min(Lt.U * 0.04, 19), S.W * 0.92) : 0;
   const sc = 1 + 0.3 * Math.exp(-t * 8);
+  if (a > 0.05) {                                    // v3.6 : la place qu'elle prend, pour que les textes qui montent l'évitent (render/effects.js)
+    let w = 0, bot = s1 * 0.62;
+    const lines = [[title, s1, 0], [sub, s2, s1 * 0.85], [sub2, s3, s1 * 0.85 + s2 * 1.3]];
+    for (const [tx, sz, oy] of lines) {
+      if (!sz) continue;
+      S.ctx.font = `900 ${sz}px ${FONT}`;
+      w = Math.max(w, S.ctx.measureText(tx).width + sz * 0.3); bot = Math.max(bot, oy + sz * 0.62);
+    }
+    S.textBoxes.push({ x0: Lt.cx - w * sc / 2, x1: Lt.cx + w * sc / 2, y0: y - s1 * 0.62 * sc, y1: y + bot * sc, text: title });
+  }
   S.ctx.save(); S.ctx.translate(Lt.cx, y); S.ctx.scale(sc, sc);
   otextC(title, s1, col, a);
   if (s2) { S.ctx.translate(0, s1 * 0.85); otextC(sub, s2, '#FFFFFF', a); }

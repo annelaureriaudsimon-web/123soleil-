@@ -133,7 +133,7 @@ function drawDecor(camZ) {                           // arbres, fleurs, touffes,
       const sc = Lt.F / dz, x = Lt.cx + lat * sc;
       if (x < -2.5 * sc || x > S.W + 2.5 * sc) continue;
       const t = hash(k * 5.37 + side * 3.3), fog = Math.pow(clamp(dz / 115, 0, 1), 0.85), seed = k * 7 + side;
-      // v3.0 : l'arbre 3D (modèle Meshy, js/render/decor.js), un peu plus loin du chemin : son feuillage est plus large
+      // v3.0 : l'arbre 3D (v3.6 : le modèle du jeu, js/render/decor.js), un peu plus loin du chemin : son feuillage est plus large
       if (t < 0.17 && S.decorSprite && S.decorSprite('tree', Lt.cx + side * Math.max(Math.abs(lat), PATH_W + 1.9) * sc, yAt(dz), sc, fog, side, 0.75 + 0.35 * hash(seed))) continue;
       drawProp(t, x, yAt(dz), sc, fog, seed);
     }
