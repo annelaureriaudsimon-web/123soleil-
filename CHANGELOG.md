@@ -1,5 +1,34 @@
 # Journal des versions
 
+## v3.4 — une musique par monde, et un bouton Musique dans la pause
+
+La demande : un bouton pour la musique, à part du son, dans la pause ; une version de « Soleil en récré » par monde.
+- **Une version par monde** (`js/audio/theme.js`, `STYLES`) : la même mélodie, les mêmes accords et les mêmes moments
+  (le « 1, 2, 3… », les deux temps où elle se fige, le roulement), avec d'autres instruments, un autre tempo, une autre
+  tonalité :
+  - la cour : « Soleil en récré », celle d'origine, note pour note (vérifié : même son qu'en v3.3) ;
+  - le parc : « Soleil au parc » (116 battements par minute, ré majeur) : flûte, guitare en arpèges, basse qui marche,
+    percussions en bois, oiseaux toutes les 4 mesures, et un léger balancement ;
+  - la plage : « Soleil à la plage » (104, sol majeur) : steel drum (les notes longues « roulent »), accords reggae à
+    contretemps, basse ronde, batterie « one drop », une vague toutes les 8 mesures ;
+  - la montagne : « Soleil des neiges » (112, fa majeur) : boîte à musique, nappes douces, grelots de traîneau, un
+    carillon toutes les 4 mesures.
+  Elles sonnent toutes aussi fort (mesuré, à 0,1 dB près) : l'équilibre avec les bruitages tient dans chaque monde.
+  Chacune coûte environ 1 % d'un cœur de processeur, comme celle de la cour.
+- **Dans le jeu** : `Music.theme` joue la version du monde du niveau (la course infinie et les 2 joueurs : la cour, leur
+  décor) ; d'un monde à l'autre, elle change de version et repart du début.
+- **Le bouton Musique**, dans la pause, à côté de « Son » : « Musique : oui / non ». Il coupe la musique du jeu et celles
+  des boss, pas les bruitages ; le choix est gardé (nouvelle clé `soleil.music`). 🔊 coupe toujours tout. Les musiques
+  passent maintenant par une prise à elles (`Sound.mus`). Icônes : deux croches liées, barrées quand elle est coupée.
+  Les textes dans les 6 langues. En paysage, Recommencer, Carte, Son et Musique tiennent sur une ligne.
+- `tools/music/render.py 1 plage` (ou `parc`, `neige`) : la version d'un monde en MP3 ; les notes y sont programmées par
+  tranches, comme dans le jeu (bien plus rapide).
+- Tests : **test 36** (les 4 versions et leurs mondes ; un niveau de chaque monde joue sa version et repart du début ;
+  la course infinie joue celle de la cour ; « Musique : non » coupe la musique mais pas les bruitages, gardé après un
+  rechargement, y compris pour la musique d'un boss ; « Musique : oui » la remet). Le test 34 joue maintenant les 4
+  versions en entier (jamais saturées, jamais muettes sauf les deux temps figés) ; le test 35 vérifie qu'elles sonnent
+  aussi fort (à 1 dB près). Version des fichiers : `?v=3.4`.
+
 ## v3.3.1 — des bruitages moins forts, une musique qui baisse moins pendant le chant
 
 La demande : les bruitages du « 1, 2, 3 » (et d'autres) sont particulièrement forts.

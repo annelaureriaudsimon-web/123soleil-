@@ -63,7 +63,7 @@ S.TXT.de = {
   rematch: 'Revanche', duoHomeBtn: 'Start', finish: 'ZIEL', ahead: (p, m) => `${p} ▲ +${m} m`,
   title2: 'SONNE!',
   pause: 'Pause', pauseTitle: 'PAUSE', resume: 'Weiter', restart: 'Neu starten', restartLevel: 'Level neu starten',
-  soundOn: 'Ton: an', soundOff: 'Ton: aus',
+  soundOn: 'Ton: an', soundOff: 'Ton: aus', musicOn: 'Musik: an', musicOff: 'Musik: aus',
   spaceKey: 'LEERTASTE', holdWord: 'HALTEN', oops: 'HOPPLA!', oopsSun: 'GESEHEN!',
   keyStart: 'Klick oder Leertaste zum Starten', keyRetry: 'Klick oder Leertaste für einen neuen Versuch', 
   contBtn: 'WEITER', playBtn: 'SPIELEN', contHint: (n, w) => `Level ${n} · ${w}`, levelsShort: 'Level', endlessShort: 'Endlos',

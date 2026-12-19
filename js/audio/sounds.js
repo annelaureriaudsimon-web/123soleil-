@@ -9,6 +9,7 @@ const { store } = S;   // déjà chargés
 /* ---------- 8. Sons 8-bit générés dans le navigateur (aucun fichier) ---------- */
 const Sound = {
   ctx: null, out: null, noiseBuf: null, muted: !!store.get('mute', false),
+  mus: null, musicOff: store.get('music', true) === false,   // v3.4 : la prise « musique » et le bouton Musique de la pause
   hush: new Set(),                               // silences du jeu (pub, pause, onglet caché) : le choix 🔊 du joueur n'y est pour rien
   get quiet() { return this.muted || this.hush.size > 0; },
   unlock() {
@@ -19,6 +20,9 @@ const Sound = {
       this.out = this.ctx.createGain();
       this.out.gain.value = this.quiet ? 0 : 0.55;
       this.out.connect(this.ctx.destination);
+      this.mus = this.ctx.createGain();                         // v3.4 : les musiques passent par ici (le bouton Musique la coupe)
+      this.mus.gain.value = this.musicOff ? 0 : 1;
+      this.mus.connect(this.out);
       const n = this.ctx.sampleRate;
       this.noiseBuf = this.ctx.createBuffer(1, n, n);
       const d = this.noiseBuf.getChannelData(0);
@@ -29,6 +33,10 @@ const Sound = {
   setMute(m) {                                   // 🔊 coupe tout, musique comprise
     this.muted = m; store.set('mute', m);
     this.level();
+  },
+  setMusic(on) {                                 // v3.4 : le bouton Musique (pause) coupe les musiques, pas les bruitages
+    this.musicOff = !on; store.set('music', !!on);
+    if (this.mus) this.mus.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.03);
   },
   level() {
     if (this.out) this.out.gain.setTargetAtTime(this.quiet ? 0 : 0.55, this.ctx.currentTime, this.hush.size ? 0.01 : 0.03);

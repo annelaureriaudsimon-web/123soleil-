@@ -1,4 +1,4 @@
-/* js/ui/pause.js — La pause : bouton ⏸, Échap / P, menu (Reprendre, Recommencer, Carte ou Accueil, Son),
+/* js/ui/pause.js — La pause : bouton ⏸, Échap / P, menu (Reprendre, Recommencer, Carte ou Accueil, Son, Musique),
    pause automatique (onglet caché, fenêtre quittée), seconde de grâce à la reprise, boutons ronds qui
    changent pendant la partie, et la page qui ne défile jamais (Espace, flèches, molette). */
 (function (S) {
@@ -45,7 +45,8 @@ function fillMenu() {
   if (pc) { pc.classList.toggle('hide', !w1); pc.textContent = w1 ? L.decorCredit || '' : ''; }
   soundLabel();
 }
-function soundLabel() { $('pSound').innerHTML = icon(Sound.muted ? 'soundOff' : 'soundOn') + esc(Sound.muted ? L.soundOff : L.soundOn); qualLabel(); }
+function soundLabel() { $('pSound').innerHTML = icon(Sound.muted ? 'soundOff' : 'soundOn') + esc(Sound.muted ? L.soundOff : L.soundOn); musicLabel(); qualLabel(); }
+function musicLabel() { $('pMusic').innerHTML = icon(Sound.musicOff ? 'musicOff' : 'musicOn') + esc(Sound.musicOff ? L.musicOff : L.musicOn); }   // v3.4
 function qualLabel() { $('pQual').textContent = L.qualityLbl(S.Q.mode); }   // qualité d'image : Auto / Haute / Basse (js/render/quality.js)
 function closeMenu() { clearTimeout(armT); menu.classList.add('hide'); menu.classList.remove('armed'); }
 function unpause() { S.paused = false; Sound.silence('pause', false); }
@@ -77,6 +78,7 @@ function exitGame() {                              // Carte (niveaux) ou Accueil
   S.syncGameplay(); S.refreshUI();
 }
 function toggleSound() { S.toggleMute(); soundLabel(); }
+function toggleMusic() { Sound.setMusic(Sound.musicOff); musicLabel(); }   // v3.4 : la musique seule (les bruitages restent)
 
 // La seconde de grâce : un anneau qui se remplit au-dessus du coureur
 function drawGrace() {
@@ -118,6 +120,7 @@ menu.addEventListener('click', e => {
   else if (b.id === 'pRestart') restartGame();
   else if (b.id === 'pExit') exitGame();
   else if (b.id === 'pSound') toggleSound();
+  else if (b.id === 'pMusic') toggleMusic();
   else if (b.id === 'pQual') { S.cycleQuality(); qualLabel(); S.dirty = true; }
 });
 document.addEventListener('visibilitychange', () => {   // onglet caché : son coupé, et pause si on jouait

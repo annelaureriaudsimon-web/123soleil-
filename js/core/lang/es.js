@@ -63,7 +63,7 @@ S.TXT.es = {
   rematch: 'Revancha', duoHomeBtn: 'Inicio', finish: 'META', ahead: (p, m) => `${p} ▲ +${m} m`,
   title2: '¡POLLITO!',
   pause: 'Pausa', pauseTitle: 'PAUSA', resume: 'Continuar', restart: 'Reiniciar', restartLevel: 'Reiniciar el nivel',
-  soundOn: 'Sonido: sí', soundOff: 'Sonido: no',
+  soundOn: 'Sonido: sí', soundOff: 'Sonido: no', musicOn: 'Música: sí', musicOff: 'Música: no',
   spaceKey: 'ESPACIO', holdWord: 'MANTÉN', oops: '¡UY!', oopsSun: '¡VISTO!',
   keyStart: 'Clic o Espacio para empezar', keyRetry: 'Clic o Espacio para reintentar', 
   contBtn: 'CONTINUAR', playBtn: 'JUGAR', contHint: (n, w) => `Nivel ${n} · ${w}`, levelsShort: 'Niveles', endlessShort: 'Infinito',

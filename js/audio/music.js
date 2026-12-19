@@ -61,7 +61,7 @@ const Music = {
   start(track = 'cool') {
     if (!Sound.ctx || this.on) return;
     this.T = TRACKS[track] || TRACKS.cool;
-    if (!this.gain) { this.gain = Sound.ctx.createGain(); this.gain.connect(Sound.out); }
+    if (!this.gain) { this.gain = Sound.ctx.createGain(); this.gain.connect(Sound.mus || Sound.out); }   // v3.4 : par la prise « musique » (bouton Musique)
     this.gain.gain.cancelScheduledValues(Sound.ctx.currentTime);
     this.gain.gain.setValueAtTime(VOL, Sound.ctx.currentTime);
     this.on = true; this.step = 0; this.next = Sound.ctx.currentTime + 0.1;
@@ -145,15 +145,21 @@ Object.assign(Sound, {
 // ni sur la carte, et se tait pendant un boss (il a sa musique 8-bit). Plus bas quand le soleil chante. Elle s'arrête
 // avec 🔊, en pause, pendant une pub et quand l'onglet est caché (Sound.quiet), puis reprend où elle en était ; une
 // nouvelle partie la reprend au début. Jouée par le code, comme celles des boss : aucun fichier à télécharger.
+// v3.4 : la version du monde qu'on joue (la cour, le parc, la plage, la montagne ; la course infinie et les 2 joueurs :
+// la cour), et le bouton Musique de la pause (Sound.musicOff) : elle se tait, les bruitages restent.
 const THEME_VOL = 0.045, THEME_DUCK = 0.028;   // aussi forte qu'une musique de boss (mesuré : ≈ -46 LUFS) ; pendant le chant : -4 dB (v3.3.1, avant -9)
 function chanting() {                       // le soleil chante-t-il en ce moment ?
   if (S.state === 'level') { const m = S.Levels && S.Levels.m; return !!(m && m.sun && m.sun.state === 'chant'); }
   return !!(S.watcher && S.watcher.state === 'chant');
 }
 const Theme = {
-  out: null, song: null, playing: false, duck: false, err: false,
+  out: null, song: null, playing: false, duck: false, err: false, style: 'cour',
   levels: { vol: THEME_VOL, duck: THEME_DUCK, boss: VOL, bossDuck: VOL_DUCK },   // (les tests : l'équilibre avec les bruitages)
   pos: 0, next: 0, steps: 0,                // le pas de la partition, l'heure du prochain, et combien ont été joués (les tests)
+  styleNow() {                              // v3.4 : la version du monde qu'on joue (course infinie, 2 joueurs : la cour)
+    const d = S.state === 'level' && S.Levels && S.Levels.def;
+    return S.Song && S.Song.styleOf ? S.Song.styleOf(d ? d.world || 1 : 1) : 'cour';
+  },
   wanted() {                                // pendant une partie ; pas dans un niveau de boss (il a sa musique 8-bit)
     const st = S.state;
     if (st === 'level') return !(S.Levels && S.Levels.def && S.Levels.def.boss) && !Music.on;
@@ -161,7 +167,8 @@ const Theme = {
   },
   sync() {                                  // à chaque image (js/main.js) : démarre, arrête, et programme les prochaines notes
     const c = Sound.ctx, Song = S.Song;
-    const play = !this.err && !!Song && this.wanted() && !Sound.quiet && !!c && c.state === 'running';
+    const play = !this.err && !!Song && this.wanted() && !Sound.quiet && !Sound.musicOff && !!c && c.state === 'running';
+    if (play && this.playing && this.styleNow() !== this.style) { this.end(); this.pos = 0; }   // un autre monde : sa version, du début
     if (play !== this.playing) { if (play) this.begin(); else this.end(); }
     if (!this.playing) { if (!this.wanted()) this.pos = 0; return; }   // partie finie : la prochaine repart du début
     const d = chanting();
@@ -169,7 +176,7 @@ const Theme = {
     if (this.next < c.currentTime - 0.1) this.next = c.currentTime + 0.05;   // image très en retard : pas de rafale de notes
     while (this.next < c.currentTime + AHEAD) {
       this.song.step(this.pos, this.next);
-      this.pos = (this.pos + 1) % Song.STEPS; this.next += Song.SIX; this.steps++;
+      this.pos = (this.pos + 1) % Song.STEPS; this.next += this.song.SIX; this.steps++;
     }
   },
   begin() {                                 // une prise toute neuve, branchée sur les haut-parleurs du jeu (🔊 la coupe aussi)
@@ -178,16 +185,17 @@ const Theme = {
       const g = c.createGain();
       this.duck = chanting();
       g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setTargetAtTime(this.duck ? THEME_DUCK : THEME_VOL, c.currentTime, 0.03);
-      g.connect(Sound.out);
-      this.song = S.Song.make(c, g); this.out = g;
+      g.connect(Sound.mus || Sound.out);
+      const st = this.styleNow();
+      this.song = S.Song.make(c, g, st); this.out = g; this.style = st;
     } catch (e) { this.err = true; this.out = this.song = null; return; }   // navigateur trop ancien : le jeu reste sans musique
     this.playing = true; this.next = c.currentTime + 0.05;
   },
   end() {                                   // fondu très court : les notes déjà programmées (0,25 s d'avance) ne s'entendent pas
-    const c = Sound.ctx, g = this.out;
+    const c = Sound.ctx, g = this.out, six = this.song ? this.song.SIX : S.Song.SIX;
     this.playing = false; this.out = this.song = null;
     if (!g || !c) return;
-    const ahead = Math.max(0, Math.round((this.next - c.currentTime) / S.Song.SIX));
+    const ahead = Math.max(0, Math.round((this.next - c.currentTime) / six));
     this.pos = (this.pos - ahead + S.Song.STEPS) % S.Song.STEPS;   // reprendra pile là où on l'a entendue s'arrêter
     g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.03);
     setTimeout(() => { try { g.disconnect(); } catch (e) { /* déjà débranchée */ } }, 600);
