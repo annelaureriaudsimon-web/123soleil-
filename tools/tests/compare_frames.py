@@ -52,6 +52,10 @@ EXPECTED_V25 = ('w1-1 ', 'w1-3 ', 'w1-5 ', 'w1-7 ', 'w1-8 ')
 # Vérifié : en retirant ces deux dessins (js/render/hud.js, drawBurst / drawStrike), les 94 images sont identiques à la v2.2.
 EXPECTED_CHANT = ('w1-3 image 320', 'w1-3 image 1600', 'w1-8 image 320')
 FRAMES = [20, 150, 320, 520, 760, 1000, 1300, 1600]
+# v3.6 (la direction artistique de la cour) : un seul style pour le décor 3D, donc l'arbre 3D de la course infinie (et de
+# l'écran d'accueil) est le nouvel arbre (godot/assets/models/cour.glb). Contre une version d'avant la v3.6, les images
+# de la course infinie changent, et c'est voulu, À CONDITION qu'elles redeviennent identiques sans les images 3D (le
+# test le vérifie : il redessine chaque image de la course infinie sans elles, dans les deux versions).
 
 async def frames(b, root, w, h):
     ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale='fr-FR')
@@ -63,13 +67,17 @@ async def frames(b, root, w, h):
     for z in ENDLESS_Z:
         await page.evaluate(f"""(() => {{ const S = Soleil; S.seedF = 0.37; if (S.state !== 'play') document.getElementById('freeBtn').click();
           S.runner.z = {z}; S.runner.v = 0; S.render(); }})()""")
-        out.append((f'course infinie {z} m', hashlib.md5((await page.evaluate(CANVAS)).encode()).hexdigest(), await page.evaluate(STATE)))
+        h = hashlib.md5((await page.evaluate(CANVAS)).encode()).hexdigest()
+        await page.evaluate("(() => { const S = Soleil, ds = S.decorSprite; S.decorSprite = () => false; S.render(); S.decorSprite = ds; })()")   # v3.6 : sans les images 3D
+        h2 = hashlib.md5((await page.evaluate(CANVAS)).encode()).hexdigest()
+        await page.evaluate("Soleil.render()")
+        out.append((f'course infinie {z} m', h, await page.evaluate(STATE), h2))
     for lv in LEVELS:
         await page.evaluate(f"Soleil.WorldMap.open(); Soleil.Levels.open('{lv}', false)")
         done = 0
         for f in FRAMES:
             await page.evaluate(f"(() => {{ for (let i = 0; i < {f - done}; i++) BOT(); Soleil.render(); }})()"); done = f
-            out.append((f'{lv} image {f}', hashlib.md5((await page.evaluate(CANVAS)).encode()).hexdigest(), await page.evaluate(STATE)))
+            out.append((f'{lv} image {f}', hashlib.md5((await page.evaluate(CANVAS)).encode()).hexdigest(), await page.evaluate(STATE), None))
     await ctx.close()
     return out
 
@@ -78,20 +86,22 @@ async def main():
         print(__doc__ or 'Usage : python3 tools/tests/compare_frames.py /chemin/vers/l/ancienne/version'); sys.exit(2)
     old = os.path.abspath(sys.argv[1])
     pre27 = not os.path.isfile(os.path.join(old, 'js', 'render', 'sprites.js'))   # l'ancienne version est d'avant les graphismes v2.7
+    pre36 = 'treeT' not in open(os.path.join(old, 'js', 'render', 'decor-data.js'), encoding='utf-8').read() if os.path.isfile(os.path.join(old, 'js', 'render', 'decor-data.js')) else False
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--disable-gpu'])
         same = tot = wanted = 0
         sameState = 0
         for (w, h) in SIZES:
             a, c = await frames(b, old, w, h), await frames(b, NEW, w, h)
-            for (name, h1, s1), (_, h2, s2) in zip(a, c):
+            for (name, h1, s1, n1), (_, h2, s2, n2) in zip(a, c):
                 tot += 1; same += h1 == h2; sameState += s1 == s2
                 if s1 != s2: print(f'  ❌ {w}×{h} {name} : l\'ÉTAT DU JEU est différent\n      avant {s1}\n      après {s2}')
                 if h1 != h2 and pre27: wanted += 1                  # v2.7 : les graphismes, partout (voulu)
                 elif h1 != h2 and (name.startswith(EXPECTED) or name.startswith(EXPECTED_V25) or name in EXPECTED_CHANT): wanted += 1; print(f'  ✳️  {w}×{h} {name} : différent (voulu)')
+                elif h1 != h2 and pre36 and n1 and n1 == n2: wanted += 1; print(f'  ✳️  {w}×{h} {name} : différent (voulu : l’arbre 3D de la v3.6 ; identique sans les images 3D)')
                 elif h1 != h2: print(f'  ❌ {w}×{h} {name} : différent')
         bad = tot - same - wanted
-        why = 'v2.7 : les graphismes (ombrage, reflets, lumière du soir, effets de Kenney)' if pre27 else 'niveaux : v2.5, plus de « SO » et coucher du soleil'
+        why = 'v2.7 : les graphismes (ombrage, reflets, lumière du soir, effets de Kenney)' if pre27 else 'niveaux : v2.5, plus de « SO » et coucher du soleil' + (' ; v3.6 : la cour et l’arbre 3D' if pre36 else '')
         extra = f', {wanted} différence{"s" if wanted > 1 else ""} voulue{"s" if wanted > 1 else ""} ({why})' if wanted else ''
         print(f'BILAN : {same}/{tot} images identiques{extra}, {bad} différence{"s" if bad > 1 else ""} non voulue{"s" if bad > 1 else ""}')
         print(f'ÉTAT DU JEU : {sameState}/{tot} images avec exactement le même état de partie')
