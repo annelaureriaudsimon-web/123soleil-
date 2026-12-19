@@ -1,4 +1,4 @@
-# 1, 2, 3… SOLEIL ! — v3.3.1
+# 1, 2, 3… SOLEIL ! — v3.4
 
 Maintiens pour courir vers le soleil. Il compte « 1… 2… 3… » puis dit un mot : si c'est « SOLEIL ! », lâche avant qu'il se retourne. S'il te voit bouger, tu es **GRILLÉ**.
 
@@ -146,12 +146,19 @@ joue pendant les parties (niveaux, course infinie, 2 joueurs), pas sur l'accueil
 sa musique) ; plus bas quand le soleil chante ; coupée par 🔊, en pause et pendant une pub, puis elle reprend où elle en
 était. Une nouvelle partie la reprend au début.
 
-- **La partition** : `js/audio/theme.js` (la mélodie note par note, les accords, les instruments ; une mesure = 16 pas).
+- **Une version par monde** (v3.4) : la même mélodie et les mêmes moments, d'autres instruments. La cour : celle
+  d'origine ; le parc : flûte, guitare, percussions en bois, oiseaux ; la plage : steel drum, accords reggae, vagues ;
+  la montagne : boîte à musique, nappes, grelots. La course infinie et les 2 joueurs : celle de la cour.
+- **Le bouton Musique** (v3.4), dans la pause : coupe la musique (et celles des boss), pas les bruitages ; le choix est
+  gardé. 🔊 coupe toujours tout.
+- **La partition** : `js/audio/theme.js` (la mélodie note par note, les accords ; les instruments de chaque version dans
+  `STYLES` et les fonctions `cour`, `parc`, `plage`, `neige` ; une mesure = 16 pas).
 - **Quand elle joue, et son volume** : `Music.theme` dans `js/audio/music.js`. `THEME_VOL` : son volume, celui des
   musiques de boss ; `THEME_DUCK` : pendant le chant (4 dB plus bas, v3.3.1).
 - **Les bruitages** (`js/audio/sounds.js`) sont réglés par rapport à elle (v3.3.1) : le chant environ 5 dB au-dessus, les
   sons fréquents au plus 6 dB, les plus rares 8 dB, le rayon qui grille 10 dB. Le test 35 le vérifie.
 - **L'écouter sans jouer** : `python3 tools/music/render.py` fait `dist/soleil_en_recre.mp3` (deux tours de suite, pour
-  entendre la boucle ; il faut Playwright et ffmpeg). Pratique après avoir changé une note.
-- Les tests 34 et 35 de `tools/tests/test_poki.py` vérifient la partition et tout ce qui précède.
+  entendre la boucle ; il faut Playwright et ffmpeg) ; `python3 tools/music/render.py 1 plage` : un tour de la version de
+  la plage (`parc`, `plage`, `neige`). Pratique après avoir changé une note.
+- Les tests 34, 35 et 36 de `tools/tests/test_poki.py` vérifient la partition, ses versions et tout ce qui précède.
 
