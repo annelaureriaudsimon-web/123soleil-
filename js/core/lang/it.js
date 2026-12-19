@@ -63,7 +63,7 @@ S.TXT.it = {
   rematch: 'Rivincita', duoHomeBtn: 'Inizio', finish: 'ARRIVO', ahead: (p, m) => `${p} ▲ +${m} m`,
   title2: 'STELLA!',
   pause: 'Pausa', pauseTitle: 'PAUSA', resume: 'Riprendi', restart: 'Ricomincia', restartLevel: 'Ricomincia il livello',
-  soundOn: 'Audio: sì', soundOff: 'Audio: no',
+  soundOn: 'Audio: sì', soundOff: 'Audio: no', musicOn: 'Musica: sì', musicOff: 'Musica: no',
   spaceKey: 'SPAZIO', holdWord: 'TIENI', oops: 'OPS!', oopsSun: 'VISTO!',
   keyStart: 'Clic o Spazio per iniziare', keyRetry: 'Clic o Spazio per riprovare', 
   contBtn: 'CONTINUA', playBtn: 'GIOCA', contHint: (n, w) => `Livello ${n} · ${w}`, levelsShort: 'Livelli', endlessShort: 'Infinito',

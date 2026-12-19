@@ -1142,10 +1142,12 @@ THEME_STATE = """(() => { const t = Soleil.Music.theme; return { joue: t.playing
 SCORE = """(() => { const G = Soleil.Song, bars = G.melody.map(b => b.reduce((a, n) => a + n[1], 0));
   return { titre: G.title, mesures: G.BARS, pas: G.STEPS, bpm: G.BPM, duree: +(G.STEPS * G.SIX).toFixed(2), faux: bars.filter(x => x !== 16).length,
            accords: G.chords.length, inconnus: G.chords.flat().filter(c => !G.chordNames.includes(c)).length }; })()"""
-RENDER = """(async () => {                    // un tour entier joué hors temps réel, puis « écouté » temps par temps
-  const G = Soleil.Song, sr = 22050, t0 = 0.02, off = new OfflineAudioContext(2, Math.ceil(sr * (t0 + G.STEPS * G.SIX + 0.5)), sr);
-  const p = G.make(off, off.destination); for (let i = 0; i < G.STEPS; i++) p.step(i, t0 + i * G.SIX);
-  const d = (await off.startRendering()).getChannelData(0), beat = 4 * G.SIX, rms = [];
+RENDER = """async (style) => {                    // un tour entier joué hors temps réel (par tranches de 0,25 s, comme dans le jeu), puis « écouté » temps par temps
+  const G = Soleil.Song, six = G.sixOf(style), sr = 22050, t0 = 0.02, CH = 0.25, len = t0 + G.STEPS * six + 0.5;
+  const off = new OfflineAudioContext(2, Math.ceil(sr * len), sr), p = G.make(off, off.destination, style);
+  let i = 0; const fill = until => { while (i < G.STEPS && t0 + i * six < until) { p.step(i, t0 + i * six); i++; } };
+  fill(2 * CH); for (let k = 1; k * CH < len - CH; k++) off.suspend(k * CH).then(() => { fill((k + 2) * CH); off.resume(); });
+  const d = (await off.startRendering()).getChannelData(0), beat = 4 * six, rms = [];
   for (let k = 0; k < G.STEPS / 4; k++) {
     let a = 0, n = 0;
     for (let j = Math.floor((t0 + k * beat) * sr); j < Math.floor((t0 + (k + 1) * beat) * sr); j++) { a += d[j] * d[j]; n++; }
@@ -1153,8 +1155,8 @@ RENDER = """(async () => {                    // un tour entier joué hors temps
   }
   let peak = 0; for (let j = 0; j < d.length; j++) peak = Math.max(peak, Math.abs(d[j]));
   const frozen = k => G.freeze.includes(k >> 2) && k % 4 === 3, played = rms.filter((_, k) => !frozen(k));
-  return { crete: +peak.toFixed(3), moyenne: +(played.reduce((a, b) => a + b) / played.length).toFixed(4), temps: rms.length,
-           plusCalme: +Math.min(...played).toFixed(4), fige: +Math.max(...rms.filter((_, k) => frozen(k))).toFixed(5) }; })()"""
+  return { crete: +peak.toFixed(3), temps: rms.length, plusCalme: +Math.min(...played).toFixed(4),
+           fige: +Math.max(...rms.filter((_, k) => frozen(k))).toFixed(5), duree: +(G.STEPS * six).toFixed(1) }; }"""
 
 async def t_v33(b):
     print('\n34) v3.3 — « Soleil en récré » : la musique du jeu, jouée par le code')
@@ -1163,9 +1165,10 @@ async def t_v33(b):
     check('la partition : 32 mesures de 16 pas, 124 battements par minute, une boucle de 62 s, des accords connus',
           s['titre'] == 'Soleil en récré' and s['mesures'] == 32 and s['pas'] == 512 and s['bpm'] == 124 and abs(s['duree'] - 61.94) < 0.01
           and s['faux'] == 0 and s['accords'] == 32 and s['inconnus'] == 0, json.dumps(s, ensure_ascii=False))
-    r = await page.evaluate(RENDER)
-    check('jouée en entier : jamais saturée, jamais muette… sauf les deux temps où elle se fige', 0.2 < r['crete'] < 0.99
-          and r['temps'] == 128 and r['plusCalme'] > 0.004 and r['fige'] < r['plusCalme'] / 10, json.dumps(r))
+    rs = {st: await page.evaluate(RENDER, st) for st in ('cour', 'parc', 'plage', 'neige')}   # v3.4 : ses 4 versions
+    check('jouée en entier, dans ses 4 versions : jamais saturée, jamais muette… sauf les deux temps où elle se fige',
+          all(0.2 < r['crete'] < 0.99 and r['temps'] == 128 and r['plusCalme'] > 0.004 and r['fige'] < r['plusCalme'] / 10 for r in rs.values()),
+          ' · '.join(f"{k} {json.dumps(r)}" for k, r in rs.items()))
     # en partie seulement : pas sur l'accueil ni la carte, ni pendant un boss, ni en pause, ni son coupé
     await page.evaluate("Soleil.Sound.unlock()"); await page.wait_for_timeout(300)
     home = await page.evaluate(THEME_STATE)
@@ -1225,9 +1228,13 @@ BALANCE_JS = """async () => {
     for (let i = 0; i + w <= d.length; i += h) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; out.push(-0.691 + 10 * Math.log10(s / w + 1e-12)); }
     return out;
   }
-  const music = (await M((off, out) => { const g = off.createGain(); g.gain.value = 0.55 * L.vol; g.connect(out);
-    const p = G.make(off, g); for (let i = 0; i < G.STEPS; i++) p.step(i, 0.05 + i * G.SIX); }, G.STEPS * G.SIX + 0.3)).sort((a, b) => a - b);
-  const med = music[music.length >> 1];
+  const median = async style => {                  // la force habituelle d'une version de la musique, au volume du jeu
+    const six = G.sixOf(style), M2 = (await M((off, out) => { const g = off.createGain(); g.gain.value = 0.55 * L.vol; g.connect(out);
+      const p = G.make(off, g, style); for (let i = 0; i < G.STEPS; i++) p.step(i, 0.05 + i * six); }, G.STEPS * six + 0.3)).sort((a, b) => a - b);
+    return M2[M2.length >> 1];
+  };
+  const med = await median('cour'), versions = {};
+  for (const st of ['parc', 'plage', 'neige']) versions[st] = +((await median(st)) - med).toFixed(1);
   const fx = async call => Math.max(...await M((off, out) => {
     const now = 0.05, ctx = new Proxy(off, { get(t, p) { if (p === 'currentTime') return now; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } });
     const So = Soleil.Sound; So.ctx = ctx; So.out = off.createGain(); So.out.gain.value = 0.55; So.out.connect(out);
@@ -1241,7 +1248,7 @@ BALANCE_JS = """async () => {
   const chant = {}, other = {};
   for (const [k, f] of Object.entries(C)) chant[k] = +(await fx(f)).toFixed(1);
   for (const [k, f] of Object.entries(O)) other[k] = +(await fx(f)).toFixed(1);
-  return { musique: +med.toFixed(1), chant, other, duck: +(20 * Math.log10(L.duck / L.vol)).toFixed(1), bossDuck: +(20 * Math.log10(L.bossDuck / L.boss)).toFixed(1) };
+  return { musique: +med.toFixed(1), versions, chant, other, duck: +(20 * Math.log10(L.duck / L.vol)).toFixed(1), bossDuck: +(20 * Math.log10(L.bossDuck / L.boss)).toFixed(1) };
 }"""
 
 async def t_balance(b):
@@ -1257,14 +1264,67 @@ async def t_balance(b):
     top = sorted(ot.items(), key=lambda x: -x[1])[:4]
     check('aucun autre bruitage à plus de 10,5 dB au-dessus de la musique (avant : jusqu’à 23, le rayon)', max(ot.values()) <= 10.5,
           ', '.join(f'{k} {v:+.1f}' for k, v in top) + ' …')
+    check('v3.4 : les 4 versions de la musique sonnent aussi fort (à 1 dB près) : l’équilibre tient dans chaque monde',
+          all(abs(v) <= 1 for v in r['versions'].values()), 'par rapport à la cour : ' + ', '.join(f'{k} {v:+.1f} dB' for k, v in r['versions'].items()))
     check('pendant le chant, les musiques (la nôtre et celles des boss) ne baissent que d’environ 4 dB (avant : 9)',
           -5 <= r['duck'] <= -3 and -5 <= r['bossDuck'] <= -3, f"musique du jeu {r['duck']} dB · boss {r['bossDuck']} dB")
+
+# v3.4 — une version de la musique par monde, et le bouton Musique de la pause (la musique seule, pas les bruitages)
+THEME_NOW = """(() => { const t = Soleil.Music.theme, S = Soleil.Sound; return { v: t.style, joue: t.playing, pos: t.pos, off: S.musicOff,
+  calme: S.quiet, prise: S.mus ? +S.mus.gain.value.toFixed(3) : null, label: (document.getElementById('pMusic').textContent || '').replace(/\\u00a0/g, ' ') }; })()"""
+
+async def t_v34(b):
+    print('\n36) v3.4 — une version de la musique par monde ; le bouton Musique de la pause')
+    ctx, page = await new_page(b)
+    v = await page.evaluate("""(() => { const G = Soleil.Song; return { noms: Object.keys(G.styles), titres: Object.values(G.styles).map(s => s.title),
+        tempos: Object.values(G.styles).map(s => s.bpm), mondes: [1, 2, 3, 4, 5].map(G.styleOf) }; })()""")
+    check('4 versions (la cour, le parc, la plage, la montagne), chacune son tempo ; le monde 5 prendra celle de la cour',
+          v['noms'] == ['cour', 'parc', 'plage', 'neige'] and len(set(v['tempos'])) == 4 and v['mondes'] == ['cour', 'parc', 'plage', 'neige', 'cour'],
+          json.dumps(v, ensure_ascii=False))
+    await page.evaluate("Soleil.Sound.unlock()"); await page.wait_for_timeout(300)
+    got = {}
+    for lv in ('w1-1', 'w2-1', 'w3-1', 'w4-1'):          # d'un niveau à l'autre sans repasser par la carte : elle change de version
+        await page.evaluate(f"Soleil.WorldMap.open(); Soleil.Levels.open('{lv}', false)"); await page.wait_for_timeout(500)
+        got[lv] = await page.evaluate(THEME_NOW)
+    await page.evaluate("Soleil.WorldMap.open(); Soleil.goHome()"); await page.wait_for_timeout(200)
+    await page.click('#freeBtn'); await page.wait_for_timeout(500)
+    inf = await page.evaluate(THEME_NOW)
+    check('chaque monde a sa version, qui repart du début ; la course infinie : celle de la cour',
+          [got[k]['v'] for k in got] == ['cour', 'parc', 'plage', 'neige'] and all(g['joue'] and 0 < g['pos'] < 16 for g in got.values())
+          and inf['v'] == 'cour' and inf['joue'], ' · '.join(f"{k} {g['v']} (pas {g['pos']})" for k, g in got.items()) + f" · infini {inf['v']}")
+    # le bouton Musique, dans la pause de la course infinie
+    on, off = await page.evaluate("[Soleil.L.musicOn, Soleil.L.musicOff].map(t => t.replace(/\\u00a0/g, ' '))")
+    await page.keyboard.press('Escape'); await page.wait_for_timeout(300)
+    p0 = await page.evaluate(THEME_NOW)
+    await page.click('#pMusic'); await page.wait_for_timeout(200)
+    p1 = await page.evaluate(THEME_NOW); saved = await page.evaluate("localStorage.getItem('soleil.music')")
+    await page.click('#pResume'); await page.wait_for_timeout(1500)
+    run = await page.evaluate(THEME_NOW)
+    check('« Musique : non » dans la pause : la musique se tait, les bruitages restent, et le choix est gardé',
+          p0['label'] == on and p1['label'] == off and p1['off'] and saved == 'false' and not run['joue'] and not run['calme']
+          and run['prise'] < 0.01, f"{p0['label']} → {p1['label']} · après la pause {run} · sauvegarde {saved}")
+    await page.reload(wait_until='domcontentloaded')
+    await page.wait_for_function("window.Soleil && Soleil.Poki && Soleil.Poki.loaded", timeout=8000, polling=50)
+    await page.evaluate(BOT); await page.evaluate("Soleil.Sound.unlock()"); await page.wait_for_timeout(200)
+    await page.evaluate("Soleil.WorldMap.open(); Soleil.Levels.open('w1-8', false); LVBOT('none', 15); Soleil.Levels.press(); LVBOT('none', 60 * 3 + 30)")
+    await page.wait_for_timeout(300)
+    boss = await page.evaluate("(() => ({ on: Soleil.Music.on, off: Soleil.Sound.musicOff, prise: +Soleil.Sound.mus.gain.value.toFixed(3) }))()")
+    check('toujours coupée après un rechargement, et la musique d’un boss aussi (sa prise reste à zéro)',
+          boss['off'] and boss['on'] and boss['prise'] < 0.01, json.dumps(boss))
+    await page.evaluate("Soleil.WorldMap.open(); Soleil.goHome()"); await page.wait_for_timeout(200)
+    await page.click('#freeBtn'); await page.wait_for_timeout(400)
+    await page.keyboard.press('Escape'); await page.wait_for_timeout(300)
+    await page.click('#pMusic'); await page.wait_for_timeout(200)
+    await page.click('#pResume'); await page.wait_for_timeout(1500)
+    back = await page.evaluate(THEME_NOW)
+    check('« Musique : oui » : elle revient', not back['off'] and back['joue'] and back['label'] == on and back['prise'] > 0.9, json.dumps(back, ensure_ascii=False))
+    await done(page, ctx)
 
 TESTS = [t_new_player, t_soft_level1, t_returning, t_pause_endless, t_pause_level, t_ads, t_fail_retry, t_hidden_blur,
          t_casier_duo, t_sdk_modes, t_scroll_debug, t_iframe_share, t_build,
          t_fix_toast, t_fix_pill, t_fix_late_ad, t_fix_typo,
          t_reward_revive_level, t_reward_refused, t_reward_hidden, t_reward_endless, t_reward_double, t_reward_trial,
-         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_v33, t_balance, t_event_log]
+         t_bigscreen, t_fps_fair, t_quality, t_colorblind, t_languages, t_no_so, t_night_revive, t_finitions, t_v32, t_v33, t_balance, t_v34, t_event_log]
 
 async def main():
     only = sys.argv[1:]

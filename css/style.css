@@ -294,11 +294,15 @@
 #pause #pResume { font-size:23px; padding:12px 14px 13px; border-radius:20px; }
 #pause.armed .btn { pointer-events:auto; opacity:1; }
 #pause #pQual { font-size:14px; padding:6px 12px 7px; border-radius:14px; width:auto; align-self:center; }   /* qualité d'image : petit, en dessous */
+#pause .prow { display:grid; grid-template-columns:1fr 1fr; gap:12px; }   /* v3.4 : Son et Musique, côte à côte */
+#pause .prow .btn { font-size:16px; padding:10px 8px 11px; white-space:normal; line-height:1.1; }
 #pause .credit { margin-top:10px; font-size:12px; font-weight:600; line-height:1.25; opacity:.72; }   /* v3.0 : crédit du décor 3D (monde 1) */
 @media (max-height:440px) {                      /* téléphone en paysage, petite fenêtre : boutons sur deux lignes */
   #pause .pcard { width:min(92vw,560px); padding:8px 14px 14px; }
   #pause .ttl { font-size:28px; }
-  #pause .pbtns { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:8px; }
+  #pause .pbtns { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:8px; }
+  #pause .prow { display:contents; }               /* v3.4 : Recommencer, Carte, Son, Musique sur une ligne */
+  #pause .prow .btn { font-size:15px; padding:8px 8px 9px; }
   #pause #pResume { grid-column:1 / -1; font-size:20px; padding:9px 12px 10px; }
   #pause .btn { font-size:15px; padding:8px 8px 9px; white-space:normal; line-height:1.1; }
   #pause #pQual { grid-column:1 / -1; justify-self:center; font-size:13px; padding:5px 12px 6px; }

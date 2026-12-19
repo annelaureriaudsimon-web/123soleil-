@@ -81,7 +81,7 @@ const TXT = {
     title2: 'SOLEIL !',
     // pause, consignes selon l'appareil, premiers pas, accueil (v2.2)
     pause: 'Pause', pauseTitle: 'PAUSE', resume: 'Reprendre', restart: 'Recommencer', restartLevel: 'Recommencer le niveau',
-    soundOn: 'Son : oui', soundOff: 'Son : non',
+    soundOn: 'Son : oui', soundOff: 'Son : non', musicOn: 'Musique : oui', musicOff: 'Musique : non',
     spaceKey: 'ESPACE', holdWord: 'MAINTIENS', oops: 'OUPS !', oopsSun: 'VU !',
     keyStart: 'Clic ou Espace pour commencer', keyRetry: 'Clic ou Espace pour réessayer', 
     contBtn: 'CONTINUER', playBtn: 'JOUER', contHint: (n, w) => `Niveau ${n} · ${w}`, levelsShort: 'Niveaux', endlessShort: 'Infini',
@@ -157,7 +157,7 @@ const TXT = {
     title2: 'RED LIGHT!',
     // pause, device-specific hints, first steps, home (v2.2)
     pause: 'Pause', pauseTitle: 'PAUSED', resume: 'Resume', restart: 'Restart', restartLevel: 'Restart level',
-    soundOn: 'Sound: on', soundOff: 'Sound: off',
+    soundOn: 'Sound: on', soundOff: 'Sound: off', musicOn: 'Music: on', musicOff: 'Music: off',
     spaceKey: 'SPACE', holdWord: 'HOLD', oops: 'OOPS!', oopsSun: 'SEEN!',
     keyStart: 'Click or Space to start', keyRetry: 'Click or Space to try again', 
     contBtn: 'CONTINUE', playBtn: 'PLAY', contHint: (n, w) => `Level ${n} · ${w}`, levelsShort: 'Levels', endlessShort: 'Endless',

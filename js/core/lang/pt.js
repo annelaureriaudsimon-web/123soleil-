@@ -63,7 +63,7 @@ S.TXT.pt = {
   rematch: 'Revanche', duoHomeBtn: 'Início', finish: 'CHEGADA', ahead: (p, m) => `${p} ▲ +${m} m`,
   title2: 'BATATINHA!',
   pause: 'Pausa', pauseTitle: 'PAUSA', resume: 'Continuar', restart: 'Recomeçar', restartLevel: 'Recomeçar a fase',
-  soundOn: 'Som: sim', soundOff: 'Som: não',
+  soundOn: 'Som: sim', soundOff: 'Som: não', musicOn: 'Música: sim', musicOff: 'Música: não',
   spaceKey: 'ESPAÇO', holdWord: 'SEGURE', oops: 'OPA!', oopsSun: 'VI!',
   keyStart: 'Clique ou Espaço para começar', keyRetry: 'Clique ou Espaço para tentar de novo', 
   contBtn: 'CONTINUAR', playBtn: 'JOGAR', contHint: (n, w) => `Fase ${n} · ${w}`, levelsShort: 'Fases', endlessShort: 'Infinito',
